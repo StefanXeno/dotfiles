@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Add entries to the Claude Code auto mode configuration (the "autoMode" block in
+# ~/.claude/settings.json), so a rule Claude suggests can be added with one command.
+#
+#   claude-automode add SECTION TEXT   append TEXT to SECTION (soft_deny, hard_deny, allow,
+#                                      environment); skips exact duplicates
+#   claude-automode list [SECTION]     print the custom entries (all sections by default)
+#
+# Claude Code reads auto mode rules only from the user settings, and the auto mode classifier
+# blocks Claude from editing them itself, so the user runs this script. A new soft_deny or
+# allow list starts with "$defaults": without it the built-in rules of that list are dropped.
+set -euo pipefail
+
+SETTINGS="${CLAUDE_SETTINGS:-$HOME/.claude/settings.json}"
+SECTIONS="soft_deny hard_deny allow environment"
+
+usage() {
+    echo "usage: claude-automode add soft_deny|hard_deny|allow|environment TEXT" >&2
+    echo "       claude-automode list [SECTION]" >&2
+    exit 2
+}
+
+check_section() {
+    [[ " $SECTIONS " == *" $1 "* ]] || {
+        echo "claude-automode: unknown section '$1' (one of: $SECTIONS)" >&2
+        exit 2
+    }
+}
+
+cmd_add() {
+    local section="$1" text="$2" backup tmp
+    check_section "$section"
+    [[ -n "$text" ]] || usage
+    [[ -f "$SETTINGS" ]] || echo '{}' >"$SETTINGS"
+    if jq -e --arg s "$section" --arg t "$text" '(.autoMode[$s] // []) | index($t)' "$SETTINGS" >/dev/null; then
+        echo "Already in autoMode.$section, nothing to do."
+        return 0
+    fi
+    backup="$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
+    cp "$SETTINGS" "$backup"
+    tmp="$(mktemp "$SETTINGS.XXXXXX")"
+    chmod --reference="$SETTINGS" "$tmp"
+    if jq --indent 2 --arg s "$section" --arg t "$text" '
+        .autoMode[$s] = ((.autoMode[$s] // (if $s == "soft_deny" or $s == "allow" then ["$defaults"] else [] end)) + [$t])
+    ' "$SETTINGS" >"$tmp"; then
+        mv "$tmp" "$SETTINGS"
+    else
+        rm -f "$tmp"
+        exit 1
+    fi
+    echo "Added to autoMode.$section (backup: $backup)."
+    echo "Check the effective rules with: claude auto-mode config"
+}
+
+cmd_list() {
+    local section
+    for section in ${1:-$SECTIONS}; do
+        check_section "$section"
+        jq -r --arg s "$section" '(.autoMode[$s] // [])[] | select(. != "$defaults") | "[\($s)] \(.)"' "$SETTINGS"
+    done
+}
+
+command -v jq >/dev/null || {
+    echo "claude-automode: jq is required" >&2
+    exit 1
+}
+
+case "${1:-}" in
+    add)
+        (($# == 3)) || usage
+        cmd_add "$2" "$3"
+        ;;
+    list)
+        (($# <= 2)) || usage
+        cmd_list "${2:-}"
+        ;;
+    *) usage ;;
+esac

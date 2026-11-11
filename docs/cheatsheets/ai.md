@@ -44,3 +44,5 @@ Ollama runs on the Windows host, opencode in WSL. One AI provider serves every r
 | `opencode run "PROMPT"` | One-shot prompt without the TUI |
 | `opencode service get` | Show the env of the opencode background service (Ollama host, web search) |
 | `opencode reload` | Reload the opencode config in the background service |
+| `claude-automode add SECTION "TEXT"` | Add a Claude Code auto mode rule (`soft_deny`, `hard_deny`, `allow`, `environment`) to `~/.claude/settings.json`, with a backup |
+| `claude-automode list` | List the custom Claude Code auto mode rules |
