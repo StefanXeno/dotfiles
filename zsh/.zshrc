@@ -75,6 +75,16 @@ eval "$(direnv hook zsh)"
 # Must run after mise activate so the binary is on PATH.
 if command -v kxd &>/dev/null; then
     eval "$(kxd init zsh)"
+    # "unset" only runs `unset KUBECONFIG`, so kubectl and starship fall back to
+    # ~/.kube/config and its current-context. Point KUBECONFIG at an empty file instead.
+    # Without ~/.kxd (nothing selected yet) the ~/.kube/config fallback is kept.
+    _kxd_no_fallback() { [[ -v KUBECONFIG || ! -e ~/.kxd ]] || export KUBECONFIG=/dev/null; }
+    kxd() {
+        command kxd "$@" || return
+        eval "$(command kxd shellenv zsh)"
+        _kxd_no_fallback
+    }
+    _kxd_no_fallback
 fi
 
 # fzf shell integration (fzf 0.48+) — Ctrl+R, Ctrl+T, Alt+C (Ctrl+K → kxd; Ctrl+H → cheatsheets.zsh)
