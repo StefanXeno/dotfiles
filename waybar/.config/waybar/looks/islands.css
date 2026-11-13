@@ -36,9 +36,9 @@ window#waybar {
   background: @background;
   border-radius: 20px;
   padding: 0 14px;
-  /* room inside the bar for the shadow, otherwise the bar cuts it off */
-  margin: 4px 0 8px 0;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+  /* room on every side for the shadow, otherwise the widget edge cuts it off */
+  margin: 4px 5px 10px 5px;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
 }
 
 #workspaces {

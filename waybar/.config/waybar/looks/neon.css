@@ -30,8 +30,8 @@ window#waybar {
   border: 2px solid @pink;
   border-radius: 10px;
   padding: 0 12px;
-  /* room inside the bar for the glow, otherwise the bar cuts it off */
-  margin: 6px 0;
+  /* room on every side for the glow, otherwise the widget edge cuts it off */
+  margin: 6px;
   box-shadow: 0 0 6px alpha(@pink, 0.8);
 }
 
