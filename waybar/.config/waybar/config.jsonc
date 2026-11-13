@@ -1,4 +1,4 @@
-// Waybar (https://github.com/Alexays/Waybar/wiki): layout of the "default" look.
+// Waybar (https://github.com/Alexays/Waybar/wiki): layout of the "classic" look.
 // Modules are defined in modules.jsonc; other looks live in looks/ (switch with hypr-look).
 {
   "layer": "top",

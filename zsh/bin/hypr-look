@@ -3,15 +3,15 @@
 # Waybar layout and style (waybar/.config/waybar/looks/) and the wallpaper.
 #
 #   hypr-look            pick a look in walker (bound to Super + A, then t)
-#   hypr-look <name>     switch to a look: default, glass, neon, islands
+#   hypr-look <name>     switch to a look: islands (standard), classic, glass, neon
 #   hypr-look start      start Waybar and set the wallpaper for the saved look (autostart)
 #
 # The choice is saved in ~/.local/state/hypr/look; hyprland.lua reads it on every (re)load.
 set -uo pipefail
 
-LOOKS=(default glass neon islands)
+LOOKS=(islands classic glass neon)
 declare -A WALLPAPER=(
-    [default]=dracula-mnt-bd93f9
+    [classic]=dracula-mnt-bd93f9
     [glass]=dracula-galaxy-bd93f9
     [neon]=dracula-spooky-ff79c6
     [islands]=dracula-cat-282a36
@@ -23,12 +23,12 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/hypr/look"
 saved_look() {
     local look
     look="$(cat "$STATE" 2>/dev/null)"
-    [[ -n "${WALLPAPER[$look]:-}" ]] && echo "$look" || echo default
+    [[ -n "${WALLPAPER[$look]:-}" ]] && echo "$look" || echo islands
 }
 
 start_bar_and_wallpaper() {
     local look="$1" cfg="$BAR/config.jsonc" css="$BAR/style.css" _
-    if [[ "$look" != default ]]; then
+    if [[ "$look" != classic ]]; then
         cfg="$BAR/looks/$look.jsonc"
         css="$BAR/looks/$look.css"
     fi

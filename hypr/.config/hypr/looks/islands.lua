@@ -1,9 +1,9 @@
--- Look "islands": opaque windows, big rounding and deep shadows; calm and easy to read.
+-- Look "islands" (the standard look): opaque windows, big rounding and deep shadows, tight gaps.
 
 hl.config({
     general = {
-        gaps_in = 10,
-        gaps_out = 24,
+        gaps_in = 6,
+        gaps_out = 14,
         border_size = 2,
         col = {
             active_border = DRACULA_PURPLE,
