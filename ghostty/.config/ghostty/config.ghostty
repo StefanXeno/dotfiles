@@ -6,3 +6,12 @@ window-decoration = false
 confirm-close-surface = false
 # Slightly transparent; Hyprland blurs what is behind the window
 background-opacity = 0.88
+# Space between the text and the window edges
+window-padding-x = 12
+window-padding-y = 12
+window-padding-balance = true
+# Cursor trail like kitty's (Neovide-style); "always" keeps it working with the line cursor
+custom-shader = ~/.config/ghostty/shaders/cursor_warp.glsl
+custom-shader-animation = always
+# One process per window, so zsh/bin/hypr-nav can match a tmux client to its window
+gtk-single-instance = false
