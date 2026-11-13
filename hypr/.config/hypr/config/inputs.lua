@@ -4,8 +4,10 @@ hl.config({
     input = {
         -- sensitivity = -0.25,
         accel_profile = "flat",
-        -- Right Alt is the compose key (replaces WinCompose): RAlt, ", a -> ä; RAlt, s, s -> ß
-        kb_options = "compose:ralt",
+        -- Caps Lock is the compose key, as in WinCompose: Caps, ", a -> ä; Caps, s, s -> ß
+        kb_options = "compose:caps",
+        -- Click to focus like on Windows (hovering does not move the keyboard focus)
+        follow_mouse = 2,
     },
     -- Uncomment the section below to enable software cursors; this can help with cursor display or behavior issues
     -- cursor = {
