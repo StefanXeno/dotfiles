@@ -79,6 +79,7 @@ hl.bind(mainMod .. " + code:86", function() zoomfunction(0.3) end, { repeating =
 ------------------
 
 hl.bind(mainMod .. " + Return",     hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
+hl.bind("CONTROL + ALT + T",        hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
 hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER))
 hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. EDITOR))
 hl.bind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
@@ -88,9 +89,6 @@ hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. 
 hl.bind(mainMod .. " + Space",      hl.dsp.exec_cmd("walker"))
 hl.bind(mainMod .. " + period",     hl.dsp.exec_cmd("walker -m symbols"))
 hl.bind(mainMod .. " + L",          hl.dsp.exec_cmd("hyprlock"))
-
--- F1: drop-down terminal (pyprland scratchpad, see pyprland.toml)
-hl.bind("F1",                       hl.dsp.exec_cmd("pypr toggle term"))
 
 ---------------------------
 ---- HARDWARE CONTROLS ----
