@@ -4,6 +4,9 @@
 hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("waybar")
+    -- walker needs its backend (elephant) first; service mode makes walker open instantly
+    hl.exec_cmd("elephant")
+    hl.exec_cmd("walker --gapplication-service")
     hl.exec_cmd("mako")
     hl.exec_cmd("pypr")
     hl.exec_cmd("wl-paste --watch cliphist store")
