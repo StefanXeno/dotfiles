@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Keep the hyprpm plugins in step with Hyprland; runs at login (hypr/.config/hypr/config/autostart.lua).
+# hyprpm only loads plugins that were built against the running Hyprland, and after an update
+# `hyprpm update` has to rebuild the headers with sudo. A pacman hook cannot do that (it runs as
+# root without the user's session), so on a version mismatch this opens a terminal that runs the
+# update and asks for the sudo password there. Without hyprpm plugins it does nothing.
+set -uo pipefail
+
+command -v hyprpm >/dev/null || exit 0
+state="/var/cache/hyprpm/$USER/state.toml"
+[[ -f "$state" ]] || exit 0
+
+running="$(hyprctl version -j 2>/dev/null | sed -n 's/.*"commit": "\([0-9a-f]*\)".*/\1/p' | head -n1)"
+built="$(sed -n "s/^hash = '\([0-9a-f]*\)_.*/\1/p" "$state")"
+
+if [[ -z "$running" || "$running" == "$built" ]]; then
+    exec hyprpm reload -n
+fi
+
+notify-send -a hyprpm "Hyprland was updated" "Rebuilding the plugins: enter your password in the terminal." 2>/dev/null
+exec ghostty --title="hyprpm update" -e bash -c \
+    'hyprpm update && hyprpm reload; echo; read -rp "Done. Press Enter to close."'
