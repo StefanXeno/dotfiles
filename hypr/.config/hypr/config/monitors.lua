@@ -7,8 +7,10 @@
 --     scale     = "1",
 -- })
 
+-- Fallback for every output without its own rule. Machine-specific rules with a named output go
+-- into ~/.config/hypr/hyprland.local and win over this one.
 hl.monitor({
-    output    = MONITOR1,
+    output    = "",
     mode      = "preferred",
     position  = "auto",
     scale     = "auto",
