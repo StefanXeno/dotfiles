@@ -24,7 +24,8 @@ window#waybar {
 #pulseaudio,
 #network,
 #tray,
-#custom-notification {
+#custom-notification,
+#custom-power {
   background: alpha(@background, 0.9);
   border: 2px solid @pink;
   border-radius: 10px;
@@ -63,4 +64,9 @@ window#waybar {
 #custom-notification.notification,
 #custom-notification.dnd-notification {
   color: #ff79c6;
+}
+
+/* Power button */
+#custom-power {
+  color: #ff5555;
 }

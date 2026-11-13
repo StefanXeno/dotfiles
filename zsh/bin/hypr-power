@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Power menu: lock, log out, suspend, reboot or shut down. Opened by the power button in Waybar
+# and by Super + A, then p (hypr/.config/hypr/config/binds.lua).
+set -uo pipefail
+
+LOCK=$'\uf023  Lock'
+LOGOUT=$'\uf2f5  Log out'
+SUSPEND=$'\uf186  Suspend'
+REBOOT=$'\uf2f9  Reboot'
+POWEROFF=$'\uf011  Shut down'
+
+choice="$(printf '%s\n' "$LOCK" "$LOGOUT" "$SUSPEND" "$REBOOT" "$POWEROFF" \
+    | walker --dmenu --placeholder "Power")" || exit 0
+
+case "$choice" in
+    "$LOCK") exec hyprlock ;;
+    "$LOGOUT") exec uwsm stop ;;
+    "$SUSPEND") exec systemctl suspend ;;
+    "$REBOOT") exec systemctl reboot ;;
+    "$POWEROFF") exec systemctl poweroff ;;
+esac

@@ -171,7 +171,7 @@ hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
 
 -- Like tmux's Ctrl + A: press Super + A, then one key. Esc leaves without doing anything.
 --   r: resize mode (h/j/k/l or arrows, Esc or Enter leaves)   z: zoom (fullscreen with bar)
---   t: pick a look (zsh/bin/hypr-look)   1-9: workspace 1-9
+--   t: pick a look (zsh/bin/hypr-look)   p: power menu (zsh/bin/hypr-power)   1-9: workspace 1-9
 local function then_reset(dispatcher)
     return function()
         hl.dispatch(dispatcher)
@@ -183,6 +183,7 @@ hl.define_submap("prefix", function()
     hl.bind("R",      hl.dsp.submap("resize"))
     hl.bind("Z",      then_reset(hl.dsp.window.fullscreen({ mode = 1 })))
     hl.bind("T",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-look")))
+    hl.bind("P",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-power")))
     for i = 1, 9 do
         hl.bind(digitCode(i), then_reset(hl.dsp.focus({ workspace = i })))
     end

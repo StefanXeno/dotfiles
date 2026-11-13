@@ -15,6 +15,7 @@ on:
       - 'zsh/bin/hypr-nav'
       - 'zsh/bin/hyprpm-sync'
       - 'zsh/bin/hypr-look'
+      - 'zsh/bin/hypr-power'
       - 'ai/sync'
       - 'ai/link-skills'
       - 'zsh/bin/wt-settings'
@@ -33,6 +34,7 @@ on:
       - 'zsh/bin/hypr-nav'
       - 'zsh/bin/hyprpm-sync'
       - 'zsh/bin/hypr-look'
+      - 'zsh/bin/hypr-power'
       - 'ai/sync'
       - 'ai/link-skills'
       - 'zsh/bin/wt-settings'
@@ -60,4 +62,4 @@ jobs:
             zsh/.zsh/tmux.zsh
 
       - name: Run shellcheck on zsh/bin scripts
-        run: shellcheck -x zsh/bin/notify-send zsh/bin/ai-chooser zsh/bin/ollama-ai zsh/bin/ai-lib.sh zsh/bin/wt-settings zsh/bin/claude-usage zsh/bin/claude-automode zsh/bin/tmux-ai-status zsh/bin/hypr-nav zsh/bin/hyprpm-sync zsh/bin/hypr-look ai/sync ai/link-skills
+        run: shellcheck -x zsh/bin/notify-send zsh/bin/ai-chooser zsh/bin/ollama-ai zsh/bin/ai-lib.sh zsh/bin/wt-settings zsh/bin/claude-usage zsh/bin/claude-automode zsh/bin/tmux-ai-status zsh/bin/hypr-nav zsh/bin/hyprpm-sync zsh/bin/hypr-look zsh/bin/hypr-power ai/sync ai/link-skills

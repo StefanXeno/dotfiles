@@ -45,6 +45,12 @@
     "on-click-right": "swaync-client -d -sw",
     "escape": true
   },
+  // Power menu: lock, log out, suspend, reboot, shut down (zsh/bin/hypr-power)
+  "custom/power": {
+    "format": "\uf011",
+    "tooltip-format": "Power menu",
+    "on-click": "~/bin/hypr-power"
+  },
   // Extra modules for the richer bar of the "islands" look
   "cpu": { "format": "\uf2db {usage}%", "interval": 5 },
   "memory": { "format": "\udb80\udf5b {percentage}%", "interval": 5 },

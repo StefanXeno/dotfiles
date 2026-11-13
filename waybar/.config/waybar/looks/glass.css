@@ -47,3 +47,9 @@ window#waybar {
 #custom-notification.dnd-notification {
   color: #ff79c6;
 }
+
+/* Power button */
+#custom-power {
+  color: #ff5555;
+  padding: 0 12px;
+}

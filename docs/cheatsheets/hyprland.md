@@ -41,6 +41,7 @@
 |---|---|---|
 | Resize mode | `Super` + `A`, then `r` | `h`/`j`/`k`/`l` or arrows resize the window; `Esc` or `Enter` leaves |
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
+| Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
 | Switch look | `Super` + `A`, then `t` | Pick a desktop look: islands (standard), classic, glass, neon |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
 | Leave the prefix | `Esc` | Back to normal keys without doing anything |
@@ -88,6 +89,7 @@
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |
 | Volume | Media keys or click the volume in Waybar | Click mutes |
+| Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
 
 ## Commands
 

@@ -10,6 +10,6 @@
   "margin-right": 14,
   "modules-left": ["hyprland/workspaces"],
   "modules-center": ["clock"],
-  "modules-right": ["idle_inhibitor", "pulseaudio", "network", "tray", "custom/notification"],
+  "modules-right": ["idle_inhibitor", "pulseaudio", "network", "tray", "custom/notification", "custom/power"],
   "include": ["~/.config/waybar/modules.jsonc"]
 }
