@@ -2,7 +2,11 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 30,
+  "height": 34,
+  // Floating bar: gaps to the screen edges match Hyprland's gaps_out
+  "margin-top": 8,
+  "margin-left": 14,
+  "margin-right": 14,
   "modules-left": ["hyprland/workspaces"],
   "modules-center": ["clock"],
   "modules-right": ["idle_inhibitor", "pulseaudio", "network", "tray"],
