@@ -8,7 +8,7 @@ description: Stow package layout, secrets policy, and dotfiles repo structure
 ## Stow packages
 
 - Top-level dirs (`git/`, `zsh/`, `tmux/`, `starship/`, `mise/`, `nvim/`, `opencode/`, `lazygit/`, `claude/`) are **Stow packages** — mirror `~/$path` inside each package.
-- Desktop packages (`hypr/`, `pypr/`, `waybar/`, `ghostty/`) are listed in `DESKTOP_STOW_PACKAGES` and only stowed where Hyprland is installed (not on WSL). The Hyprland config is Lua (`hyprland.lua` + `config/*.lua`), based on the CachyOS defaults.
+- Desktop packages (`hypr/`, `pypr/`, `waybar/`, `ghostty/`, `walker/`, `mako/`, `gtk/`, `qt6ct/`, `uwsm/`) are listed in `DESKTOP_STOW_PACKAGES` and only stowed where Hyprland is installed (not on WSL). The Hyprland config is Lua (`hyprland.lua` + `config/*.lua`), based on the CachyOS defaults. The desktop theme is Dracula everywhere; GTK settings that live in dconf are set by `configure_desktop_theme` in `install.sh`.
 - New packages: add dir + entry in `STOW_PACKAGES` (or `DESKTOP_STOW_PACKAGES`) in `install.sh`.
 - Always stow with: `stow --no-folding -d "$DOTFILES_DIR" -t "$HOME" <package>` (`--no-folding` is required for shared `~/.config/`).
 

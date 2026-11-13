@@ -60,7 +60,7 @@ declare -A TPM_PLUGIN_REFS=(
 # Stow packages to install (= top-level directories in this repo)
 STOW_PACKAGES=(git zsh tmux starship mise nvim opencode lazygit claude)
 # Desktop packages, stowed only where Hyprland is installed (not on WSL or servers)
-DESKTOP_STOW_PACKAGES=(hypr pypr waybar ghostty)
+DESKTOP_STOW_PACKAGES=(hypr pypr waybar ghostty walker mako gtk qt6ct uwsm)
 
 MISE_CORE_TOOLS=(
     fzf    # Used in .zshrc for Ctrl+R / Ctrl+T / Alt+C key bindings
@@ -511,6 +511,24 @@ link_ai_skills() {
     "$DOTFILES_DIR/ai/link-skills"
 }
 
+# ---------- 7b2. Desktop theme ----------
+
+# GTK apps read the theme from dconf (gsettings), which stow cannot manage. The theme packages
+# (Dracula GTK, icons, cursors) come from atlas-setup. Only where Hyprland is installed.
+configure_desktop_theme() {
+    if ! command_exists Hyprland || ! command_exists gsettings; then
+        return
+    fi
+    section "Desktop Theme"
+    local key value
+    for key in gtk-theme:Dracula icon-theme:Dracula cursor-theme:Dracula-cursors color-scheme:prefer-dark; do
+        value="${key#*:}"
+        key="${key%%:*}"
+        gsettings set org.gnome.desktop.interface "$key" "$value"
+    done
+    log "GTK theme, icons and cursor set to Dracula."
+}
+
 # ---------- 7c. Claude Code statusLine ----------
 
 # `claude-usage record` is the statusLine command that feeds the 5-hour usage shown in the prompt
@@ -685,6 +703,7 @@ main() {
     # That file only exists after stow creates the symlink.
     stow_dotfiles
     link_ai_skills
+    configure_desktop_theme
 
     # Now mise can find its config and install all tools (including fzf)
     install_mise
