@@ -11,7 +11,7 @@ hl.on("hyprland.start", function ()
     -- walker needs its backend (elephant) first; service mode makes walker open instantly
     hl.exec_cmd("elephant")
     hl.exec_cmd("walker --gapplication-service")
-    hl.exec_cmd("mako")
+    hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("xhost +SI:localuser:root")

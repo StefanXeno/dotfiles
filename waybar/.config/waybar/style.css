@@ -77,6 +77,11 @@ window#waybar {
   color: @orange;
 }
 
+#custom-notification {
+  padding: 0 12px 0 8px;
+  color: @purple;
+}
+
 tooltip {
   background: alpha(@background, 0.95);
   border: 2px solid @purple;

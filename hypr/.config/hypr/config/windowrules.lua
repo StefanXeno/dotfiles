@@ -118,7 +118,7 @@ hl.window_rule({
 hl.layer_rule({
   name = "blur-shell",
   match = {
-    namespace = "^(waybar|walker|notifications)$",
+    namespace = "^(waybar|walker|swaync-control-center|swaync-notification-window)$",
   },
   blur = true,
   ignore_alpha = 0.3,
