@@ -113,3 +113,13 @@ hl.window_rule({
     },
     no_focus = true,
 })
+
+-- Blur behind the semi-transparent bar, launcher and notifications
+hl.layer_rule({
+  name = "blur-shell",
+  match = {
+    namespace = "^(waybar|walker|notifications)$",
+  },
+  blur = true,
+  ignore_alpha = 0.3,
+})
