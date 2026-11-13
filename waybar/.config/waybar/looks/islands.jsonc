@@ -1,0 +1,14 @@
+// Look "islands": every module on its own pill, plus CPU, memory and media (modules in modules.jsonc)
+{
+  "layer": "top",
+  "position": "top",
+  "height": 38,
+  "margin-top": 10,
+  "margin-left": 24,
+  "margin-right": 24,
+  "spacing": 10,
+  "modules-left": ["hyprland/workspaces", "mpris"],
+  "modules-center": ["clock"],
+  "modules-right": ["cpu", "memory", "idle_inhibitor", "pulseaudio", "network", "tray", "custom/notification"],
+  "include": ["~/.config/waybar/modules.jsonc"]
+}

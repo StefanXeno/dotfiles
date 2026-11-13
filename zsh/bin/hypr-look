@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Switch between desktop looks: Hyprland decorations and animations (hypr/.config/hypr/looks/),
+# Waybar layout and style (waybar/.config/waybar/looks/) and the wallpaper.
+#
+#   hypr-look            pick a look in walker (bound to Super + A, then t)
+#   hypr-look <name>     switch to a look: default, glass, neon, islands
+#   hypr-look start      start Waybar and set the wallpaper for the saved look (autostart)
+#
+# The choice is saved in ~/.local/state/hypr/look; hyprland.lua reads it on every (re)load.
+set -uo pipefail
+
+LOOKS=(default glass neon islands)
+declare -A WALLPAPER=(
+    [default]=dracula-mnt-bd93f9
+    [glass]=dracula-galaxy-bd93f9
+    [neon]=dracula-spooky-ff79c6
+    [islands]=dracula-cat-282a36
+)
+HYPR="$HOME/.config/hypr"
+BAR="$HOME/.config/waybar"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/hypr/look"
+
+saved_look() {
+    local look
+    look="$(cat "$STATE" 2>/dev/null)"
+    [[ -n "${WALLPAPER[$look]:-}" ]] && echo "$look" || echo default
+}
+
+start_bar_and_wallpaper() {
+    local look="$1" cfg="$BAR/config.jsonc" css="$BAR/style.css" _
+    if [[ "$look" != default ]]; then
+        cfg="$BAR/looks/$look.jsonc"
+        css="$BAR/looks/$look.css"
+    fi
+    pkill -x waybar
+    setsid waybar -c "$cfg" -s "$css" >/dev/null 2>&1 &
+    # hyprpaper may still be starting at login
+    for _ in {1..20}; do
+        hyprctl hyprpaper wallpaper ",$HYPR/wallpapers/${WALLPAPER[$look]}.png" >/dev/null 2>&1 && break
+        sleep 0.25
+    done
+}
+
+case "${1:-}" in
+    start)
+        start_bar_and_wallpaper "$(saved_look)"
+        ;;
+    "")
+        pick="$(printf '%s\n' "${LOOKS[@]}" | walker --dmenu --placeholder "Look (now: $(saved_look))")" || exit 0
+        [[ -n "$pick" ]] && exec "$0" "$pick"
+        ;;
+    *)
+        if [[ -z "${WALLPAPER[$1]:-}" ]]; then
+            echo "hypr-look: unknown look '$1' (${LOOKS[*]})" >&2
+            exit 2
+        fi
+        mkdir -p "${STATE%/*}"
+        echo "$1" >"$STATE"
+        hyprctl reload >/dev/null
+        start_bar_and_wallpaper "$1"
+        notify-send -a hypr-look "Look: $1" 2>/dev/null
+        ;;
+esac

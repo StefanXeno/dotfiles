@@ -1,0 +1,89 @@
+/* Look "islands": opaque pills with deep shadows; workspaces as colored pills. */
+@define-color background #282a36;
+@define-color current-line #44475a;
+@define-color foreground #f8f8f2;
+@define-color comment #6272a4;
+@define-color cyan #8be9fd;
+@define-color green #50fa7b;
+@define-color orange #ffb86c;
+@define-color pink #ff79c6;
+@define-color purple #bd93f9;
+@define-color yellow #f1fa8c;
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+  font-weight: bold;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @foreground;
+}
+
+#workspaces,
+#mpris,
+#clock,
+#cpu,
+#memory,
+#idle_inhibitor,
+#pulseaudio,
+#network,
+#tray,
+#custom-notification {
+  background: @background;
+  border-radius: 20px;
+  padding: 0 14px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+#workspaces {
+  padding: 4px;
+}
+
+#workspaces button {
+  padding: 0 10px;
+  margin: 0 2px;
+  border-radius: 16px;
+  color: @comment;
+  background: @current-line;
+}
+
+#workspaces button.active {
+  background: @purple;
+  color: @background;
+}
+
+#clock {
+  background: @purple;
+  color: @background;
+}
+
+#mpris {
+  color: @green;
+}
+
+#cpu {
+  color: @orange;
+}
+
+#memory {
+  color: @yellow;
+}
+
+#pulseaudio {
+  color: @cyan;
+}
+
+#network {
+  color: @pink;
+}
+
+#idle_inhibitor.activated {
+  color: @green;
+}
+
+#custom-notification {
+  color: @purple;
+}

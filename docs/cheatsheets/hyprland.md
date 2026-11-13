@@ -41,6 +41,7 @@
 |---|---|---|
 | Resize mode | `Super` + `A`, then `r` | `h`/`j`/`k`/`l` or arrows resize the window; `Esc` or `Enter` leaves |
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
+| Switch look | `Super` + `A`, then `t` | Pick a desktop look: default, glass, neon, islands |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
 | Leave the prefix | `Esc` | Back to normal keys without doing anything |
 
@@ -99,3 +100,4 @@
 | Evaluate Lua | `hyprctl repl 'return hl.get_cursor_pos().x'` | Run Lua in the running Hyprland |
 | Rebuild plugins | `hyprpm update` | After a Hyprland update (also offered automatically at login) |
 | Re-stow dotfiles | `cd ~/dotfiles && make stow` | Link new files from the repo |
+| Switch look | `hypr-look glass` | Switch to a look directly (default, glass, neon, islands) |

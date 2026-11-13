@@ -22,3 +22,13 @@ require("config.mouse")
 require("config.monitors")
 require("config.windowrules")
 require("config.workspaces")
+
+-- Look (decorations, animations) on top of the base config: chosen with hypr-look and saved in
+-- ~/.local/state/hypr/look. An unknown or broken look falls back to the default one.
+local state_dir = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
+local look_file = io.open(state_dir .. "/hypr/look", "r")
+local look = look_file and look_file:read("l") or "default"
+if look_file then look_file:close() end
+if not pcall(require, "looks." .. look) then
+    require("looks.default")
+end

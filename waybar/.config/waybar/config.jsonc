@@ -1,4 +1,5 @@
-// Waybar (https://github.com/Alexays/Waybar/wiki)
+// Waybar (https://github.com/Alexays/Waybar/wiki): layout of the "default" look.
+// Modules are defined in modules.jsonc; other looks live in looks/ (switch with hypr-look).
 {
   "layer": "top",
   "position": "top",
@@ -10,50 +11,5 @@
   "modules-left": ["hyprland/workspaces"],
   "modules-center": ["clock"],
   "modules-right": ["idle_inhibitor", "pulseaudio", "network", "tray", "custom/notification"],
-
-  "clock": {
-    "format": "{:%a %d.%m. %H:%M}",
-    "tooltip-format": "<tt>{calendar}</tt>"
-  },
-  // Keep-awake toggle (replaces PowerToys Awake)
-  "idle_inhibitor": {
-    "format": "{icon}",
-    "format-icons": { "activated": "\uf06e", "deactivated": "\uf070" },
-    "tooltip-format-activated": "Keep awake: on",
-    "tooltip-format-deactivated": "Keep awake: off"
-  },
-  "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "\uf6a9 muted",
-    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-  },
-  "network": {
-    "format-ethernet": "\uf0e8",
-    "format-wifi": "\uf1eb {essid}",
-    "format-disconnected": "offline",
-    "tooltip-format": "{ifname} {ipaddr}"
-  },
-  "tray": { "spacing": 8 },
-  // Notification center (swaync): click opens the panel, right click toggles do-not-disturb
-  "custom/notification": {
-    "tooltip": false,
-    "format": "{icon}",
-    "format-icons": {
-      "notification": "\uf0f3<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "none": "\uf0f3",
-      "dnd-notification": "\uf1f6<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "dnd-none": "\uf1f6",
-      "inhibited-notification": "\uf0f3<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "inhibited-none": "\uf0f3",
-      "dnd-inhibited-notification": "\uf1f6<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "dnd-inhibited-none": "\uf1f6"
-    },
-    "return-type": "json",
-    "exec-if": "which swaync-client",
-    "exec": "swaync-client -swb",
-    "on-click": "swaync-client -t -sw",
-    "on-click-right": "swaync-client -d -sw",
-    "escape": true
-  }
+  "include": ["~/.config/waybar/modules.jsonc"]
 }

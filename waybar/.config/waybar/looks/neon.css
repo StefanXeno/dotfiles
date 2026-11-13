@@ -1,0 +1,60 @@
+/* Look "neon": dark modules with glowing pink and cyan borders and glowing text. */
+@define-color background #282a36;
+@define-color foreground #f8f8f2;
+@define-color cyan #8be9fd;
+@define-color green #50fa7b;
+@define-color pink #ff79c6;
+@define-color purple #bd93f9;
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 14px;
+  font-weight: bold;
+  min-height: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @foreground;
+}
+
+#workspaces,
+#clock,
+#idle_inhibitor,
+#pulseaudio,
+#network,
+#tray,
+#custom-notification {
+  background: alpha(@background, 0.9);
+  border: 2px solid @pink;
+  border-radius: 10px;
+  padding: 0 12px;
+  box-shadow: 0 0 8px alpha(@pink, 0.8);
+}
+
+#clock,
+#pulseaudio {
+  border-color: @cyan;
+  box-shadow: 0 0 8px alpha(@cyan, 0.8);
+  color: @cyan;
+  text-shadow: 0 0 6px alpha(@cyan, 0.9);
+}
+
+#workspaces button {
+  padding: 0 6px;
+  color: alpha(@foreground, 0.5);
+}
+
+#workspaces button.active {
+  color: @pink;
+  text-shadow: 0 0 8px @pink;
+}
+
+#idle_inhibitor.activated {
+  color: @green;
+  text-shadow: 0 0 6px @green;
+}
+
+#custom-notification {
+  color: @purple;
+}
