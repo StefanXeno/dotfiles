@@ -72,6 +72,7 @@ dotfiles/
 │   │   ├── zsh-fzf.md
 │   │   ├── ai.md               # Local AI: Ctrl+, / Ctrl+. / Ctrl+O, ai-chooser, opencode
 │   │   ├── windows-terminal.md # Windows Terminal shortcuts, wt-settings
+│   │   ├── hyprland.md         # Hyprland keys, mouse, compose key, bar (CachyOS desktop)
 │   │   └── git.md
 │   ├── tmux.md                 # Full tmux key binding reference
 │   ├── zsh.md                  # Plugins, fzf bindings, shell options
@@ -106,6 +107,7 @@ Quick command reference (searchable via `cs` / `Ctrl+H`):
 - [tmux](docs/cheatsheets/tmux.md) — shell commands
 - [zsh](docs/cheatsheets/zsh-fzf.md) — aliases and helpers
 - [git](docs/cheatsheets/git.md) — aliases and signing commands
+- [Hyprland](docs/cheatsheets/hyprland.md) — keys, mouse, compose key and bar on the CachyOS desktop
 
 Detailed guides:
 

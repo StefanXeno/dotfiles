@@ -1,0 +1,101 @@
+# Hyprland Cheatsheet
+
+**Super** is the Windows key. Keys are defined in `hypr/.config/hypr/config/binds.lua` and `mouse.lua`;
+`hyprctl binds` lists everything that is active.
+
+## Apps and launcher
+
+| Action | Keys | What it does |
+|---|---|---|
+| Launcher | `Super` + `Space` | walker: apps, calculator, files, web search |
+| Emoji picker | `Super` + `.` | walker with emoji and symbols |
+| Window switcher | `Super` + `Tab` | walker with all open windows |
+| Terminal | `Super` + `Enter` or `Ctrl` + `Alt` + `T` | Open Ghostty |
+| Browser | `Super` + `W` | Open Firefox |
+| File manager | `Super` + `E` | Open Dolphin |
+| Calculator | `Super` + `C` | Open the GNOME calculator |
+| Text editor | `Super` + `T` | Open the GNOME text editor |
+| Task manager | `Ctrl` + `Shift` + `Esc` | btop in a terminal |
+| Lock screen | `Super` + `L` | hyprlock; also locks itself after 10 minutes idle |
+
+## Windows
+
+| Action | Keys | What it does |
+|---|---|---|
+| Close window | `Super` + `Q` | Close the focused window (`Ctrl` + `Q` stays the app's own quit) |
+| Kill a frozen app | `Super` + `Esc` | Then click the window to kill it |
+| Move focus (tmux-aware) | `Alt` + `h`/`j`/`k`/`l` | Next tmux pane in that direction, otherwise the next window |
+| Move focus | `Super` + arrow keys | Focus the window in that direction |
+| Move window | `Alt` + `Shift` + `h`/`j`/`k`/`l` or `Super` + `Shift` + arrows | Swap the window with its neighbor in that direction |
+| Cycle windows | `Alt` + `Tab` | Focus the next window |
+| Fullscreen | `Super` + `F` | Real fullscreen (games, videos) |
+| Maximize | `Super` + `D` | Fill the screen, bar stays visible |
+| Float / tile | `Super` + `Alt` + `Space` | Toggle between floating and tiled |
+| Split direction | `Super` + `J` | Switch the split of the current pair between side by side and stacked |
+| Drag window | `Super` + left mouse button | Move the window with the mouse |
+| Resize window | `Super` + right mouse button | Resize the window with the mouse |
+
+## Super + A prefix (like tmux Ctrl + A)
+
+| Action | Keys | What it does |
+|---|---|---|
+| Resize mode | `Super` + `A`, then `r` | `h`/`j`/`k`/`l` or arrows resize the window; `Esc` or `Enter` leaves |
+| Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
+| Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
+| Leave the prefix | `Esc` | Back to normal keys without doing anything |
+
+## Workspaces and monitors
+
+| Action | Keys | What it does |
+|---|---|---|
+| Workspace 1–3 | `Super` + `Alt` + `1`–`3` | Jump to workspace 1–3 |
+| Next / previous workspace | `Super` + `Ctrl` + `→` / `←` | Also `Super` + mouse wheel |
+| Next empty workspace | `Super` + `Ctrl` + `↓` | Open an empty workspace on this monitor |
+| Window to workspace | `Super` + `Shift` + `Ctrl` + `1`–`3` | Move the focused window there and follow it |
+| Window to workspace, stay | `Super` + `Shift` + `Alt` + `1`–`3` | Move the window without following it |
+| Focus monitor | `Super` + `1`–`3` | Monitor 1–3 (not workspaces) |
+| Window to monitor | `Super` + `Shift` + `1`–`3` | Move the focused window to monitor 1–3 |
+| Scratchpad | `Super` + `S` | Show or hide the scratchpad workspace |
+| Window to scratchpad | `Super` + `Shift` + `S` | Park the window in the scratchpad |
+
+## Screenshots, clipboard, small tools
+
+| Action | Keys | What it does |
+|---|---|---|
+| Screenshot of an area | `Print` | Select an area; the image goes to the clipboard |
+| Screenshot of the screen | `Super` + `Print` | Whole screen to the clipboard |
+| Clipboard history | `Super` + `V` | Pick an older clipboard entry |
+| Color picker | `Super` + `P` | Click a pixel; the color code goes to the clipboard |
+| Screen zoom | `Super` + `+` / `-` | Magnify around the cursor |
+| Find the mouse | Shake the mouse or tap `Ctrl` twice | The cursor gets big for a moment |
+| Cursor wrap | Push the cursor past a screen edge | It comes back on the opposite side (`WRAP_VERTICAL` in `mouse.lua`) |
+
+## Typing special characters (compose key)
+
+| Action | Keys | What it does |
+|---|---|---|
+| Umlauts | `Caps Lock`, `"`, `a` | ä (also ö, ü, Ä, Ö, Ü) |
+| Sharp s | `Caps Lock`, `s`, `s` | ß |
+| Euro | `Caps Lock`, `=`, `e` | € |
+| Emoji by name | `Caps Lock`, `Caps Lock`, name | For example `winking` gives 😉 (WinCompose names, `~/.XCompose`) |
+
+## Bar and notifications
+
+| Action | Keys | What it does |
+|---|---|---|
+| Keep awake | Click the eye in Waybar | Green: no lock and no screen off while it is on |
+| Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
+| Do not disturb | Right-click the bell | Toggle do-not-disturb |
+| Volume | Media keys or click the volume in Waybar | Click mutes |
+
+## Commands
+
+| Task | Command | What it does |
+|---|---|---|
+| Reload the config | `hyprctl reload` | Usually not needed: Hyprland reloads when a config file is saved |
+| Show all keys | `hyprctl binds` | List every active key binding |
+| Show monitors | `hyprctl monitors` | Output names for the monitor rules in `~/.config/hypr/hyprland.local` |
+| Config errors | `hyprctl configerrors` | Show what is wrong in the config |
+| Evaluate Lua | `hyprctl repl 'return hl.get_cursor_pos().x'` | Run Lua in the running Hyprland |
+| Rebuild plugins | `hyprpm update` | After a Hyprland update (also offered automatically at login) |
+| Re-stow dotfiles | `cd ~/dotfiles && make stow` | Link new files from the repo |
