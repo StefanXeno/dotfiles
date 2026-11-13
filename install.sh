@@ -85,12 +85,16 @@ is_wsl() { grep -qi microsoft /proc/version 2>/dev/null; }
 is_docker() { [[ -f /.dockerenv ]]; }
 command_exists() { command -v "$1" &>/dev/null; }
 
-# Backup a file/dir if it exists and is not already a symlink.
+# Backup a file/dir if it exists and is not already a symlink into this repo. Foreign symlinks
+# count too (e.g. nwg-look links ~/.config/gtk-4.0/gtk.css to the theme), stow refuses them.
 # Preserves paths relative to $HOME so e.g. ~/.config/mise/config.toml does not
 # collide with another file named config.toml from a different directory.
 backup_if_exists() {
     local target="$1" rel backup_dest
-    if [[ -e "$target" && ! -L "$target" ]]; then
+    if [[ -L "$target" && "$(readlink -f "$target")" == "$DOTFILES_DIR"/* ]]; then
+        return
+    fi
+    if [[ -e "$target" || -L "$target" ]]; then
         if [[ "$target" == "$HOME"/* ]]; then
             rel="${target#"$HOME"/}"
         else
@@ -100,7 +104,7 @@ backup_if_exists() {
         backup_dest="$BACKUP_DIR/$rel"
         mkdir -p "$(dirname "$backup_dest")"
         warn "Backing up: $target → $backup_dest"
-        cp -r "$target" "$backup_dest"
+        cp -a "$target" "$backup_dest"
         rm -rf "$target"
     fi
 }
