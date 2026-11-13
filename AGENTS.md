@@ -5,7 +5,8 @@ git, Neovim, lazygit, opencode, plus a local AI layer (Ollama on the Windows hos
 
 ## Layout
 - Top-level directories `git/ zsh/ tmux/ starship/ mise/ nvim/ opencode/ lazygit/ claude/` are
-  Stow packages mirroring `~/...`. Stow with `stow --no-folding -d ~/dotfiles -t ~ <package>`;
+  Stow packages mirroring `~/...`. Desktop packages `hypr/ pypr/ waybar/ ghostty/` are only stowed
+  where Hyprland is installed. Stow with `stow --no-folding -d ~/dotfiles -t ~ <package>`;
   new files or packages need a re-stow (`make stow`).
 - Not stowed: `docs/`, `test/`, `ai/`, `install.sh`, `windows-terminal/` (synced with
   `zsh/bin/wt-settings`) and the tooling files in the root.

@@ -7,7 +7,8 @@ description: Stow package layout, secrets policy, and dotfiles repo structure
 ## Stow packages
 
 - Top-level dirs (`git/`, `zsh/`, `tmux/`, `starship/`, `mise/`, `nvim/`, `opencode/`, `lazygit/`, `claude/`) are **Stow packages** — mirror `~/$path` inside each package.
-- New packages: add dir + entry in `STOW_PACKAGES` in `install.sh`.
+- Desktop packages (`hypr/`, `pypr/`, `waybar/`, `ghostty/`) are listed in `DESKTOP_STOW_PACKAGES` and only stowed where Hyprland is installed (not on WSL). The Hyprland config is Lua (`hyprland.lua` + `config/*.lua`), based on the CachyOS defaults.
+- New packages: add dir + entry in `STOW_PACKAGES` (or `DESKTOP_STOW_PACKAGES`) in `install.sh`.
 - Always stow with: `stow --no-folding -d "$DOTFILES_DIR" -t "$HOME" <package>` (`--no-folding` is required for shared `~/.config/`).
 
 ## Not stowed
@@ -24,10 +25,11 @@ Never commit: `*.local`, `.env`, `.shellsecrets`, anything under `.ssh/`.
 |---|---|
 | `git/.gitconfig` | `~/.gitconfig.local` |
 | `zsh/.zshrc` + modules | `~/.zshrc.local` |
+| `hypr/.config/hypr/` | `~/.config/hypr/hyprland.local` (Lua: monitor outputs, layout, scale) |
 | `opencode/.config/opencode/` (config, rules) | `opencode/.config/opencode/memory/` (gitignored; `install.sh` creates it empty, the Docker test never copies it) |
 
 ## After changes
 
 - Config edits via symlinks: `git pull` + `exec zsh` is usually enough.
-- Re-stow only when **new files** or **new packages** are added (`make stow` stows every package in `STOW_PACKAGES`).
+- Re-stow only when **new files** or **new packages** are added (`make stow` stows every package in `STOW_PACKAGES`, plus `DESKTOP_STOW_PACKAGES` where Hyprland is installed).
 - Re-run `install.sh` only for pinned tooling (OMZ, TPM, mise, APT) — not for normal config edits.

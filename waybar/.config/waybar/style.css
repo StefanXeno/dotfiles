@@ -1,0 +1,44 @@
+/* Dracula colors (https://draculatheme.com/contribute) */
+@define-color background #282a36;
+@define-color current-line #44475a;
+@define-color foreground #f8f8f2;
+@define-color comment #6272a4;
+@define-color purple #bd93f9;
+@define-color pink #ff79c6;
+@define-color green #50fa7b;
+
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+}
+
+window#waybar {
+  background: @background;
+  color: @foreground;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: @comment;
+}
+
+#workspaces button.active {
+  color: @purple;
+  border-bottom: 2px solid @purple;
+}
+
+#clock,
+#idle_inhibitor,
+#pulseaudio,
+#network,
+#tray {
+  padding: 0 10px;
+}
+
+#idle_inhibitor.activated {
+  color: @green;
+}
+
+#pulseaudio.muted {
+  color: @pink;
+}

@@ -59,6 +59,8 @@ declare -A TPM_PLUGIN_REFS=(
 
 # Stow packages to install (= top-level directories in this repo)
 STOW_PACKAGES=(git zsh tmux starship mise nvim opencode lazygit claude)
+# Desktop packages, stowed only where Hyprland is installed (not on WSL or servers)
+DESKTOP_STOW_PACKAGES=(hypr pypr waybar ghostty)
 
 MISE_CORE_TOOLS=(
     fzf    # Used in .zshrc for Ctrl+R / Ctrl+T / Alt+C key bindings
@@ -474,7 +476,12 @@ stow_dotfiles() {
         fi
     done
 
-    for package in "${STOW_PACKAGES[@]}"; do
+    local -a packages=("${STOW_PACKAGES[@]}")
+    if command_exists Hyprland; then
+        packages+=("${DESKTOP_STOW_PACKAGES[@]}")
+    fi
+
+    for package in "${packages[@]}"; do
         info "Stowing: $package"
 
         # Back up any conflicting files before stowing

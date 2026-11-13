@@ -1,0 +1,34 @@
+// Waybar (https://github.com/Alexays/Waybar/wiki)
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["clock"],
+  "modules-right": ["idle_inhibitor", "pulseaudio", "network", "tray"],
+
+  "clock": {
+    "format": "{:%a %d.%m. %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  // Keep-awake toggle (replaces PowerToys Awake)
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "\uf06e", "deactivated": "\uf070" },
+    "tooltip-format-activated": "Keep awake: on",
+    "tooltip-format-deactivated": "Keep awake: off"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "\uf6a9 muted",
+    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+  },
+  "network": {
+    "format-ethernet": "\uf0e8",
+    "format-wifi": "\uf1eb {essid}",
+    "format-disconnected": "offline",
+    "tooltip-format": "{ifname} {ipaddr}"
+  },
+  "tray": { "spacing": 8 }
+}
