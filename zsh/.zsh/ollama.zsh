@@ -1,11 +1,16 @@
 # shellcheck shell=bash
 # Sourced by zsh — keep syntax bash-compatible where possible.
-# Local AI: Ollama runs on the Windows host, opencode runs in WSL. The AI provider (Ollama or an
+# Local AI: Ollama runs on the Windows host (WSL) or locally (native Linux). The AI provider (Ollama or an
 # OpenAI-compatible server from ~/.config/ai/providers.local.json) is picked with Ctrl+,
 # (see zsh/bin/ai-chooser).
 
 # WSL2 NAT mode: the Windows host is the default gateway (changes after reboots).
-OLLAMA_WIN_HOST="$(ip route show default 2>/dev/null | awk '{print $3; exit}')"
+# Native Linux: Ollama runs locally. The name stays for the opencode config and service env.
+if grep -qi microsoft /proc/version 2>/dev/null; then
+    OLLAMA_WIN_HOST="$(ip route show default 2>/dev/null | awk '{print $3; exit}')"
+else
+    OLLAMA_WIN_HOST=127.0.0.1
+fi
 export OLLAMA_WIN_HOST
 
 [[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"

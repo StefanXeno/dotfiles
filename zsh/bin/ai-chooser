@@ -60,7 +60,11 @@ win_ps() {
 
 cmd_up() {
     api_up && return 0
-    command -v powershell.exe >/dev/null || die "Ollama unreachable at $OLLAMA_URL and no Windows interop"
+    if ! command -v powershell.exe >/dev/null; then
+        # Native Linux: Ollama is a system service, starting it needs root.
+        command -v ollama >/dev/null && die "Ollama unreachable at $OLLAMA_URL — start it: sudo systemctl enable --now ollama"
+        die "Ollama unreachable at $OLLAMA_URL and no Windows interop"
+    fi
     # Start the server directly instead of the tray app: the app does not bring up its server when
     # it is launched through WSL interop. Per-user and machine-wide installs are both found.
     # shellcheck disable=SC2016 # the variables are expanded by PowerShell, not bash

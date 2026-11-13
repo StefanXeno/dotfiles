@@ -115,8 +115,15 @@ ai_load() {
         return 1
     fi
     if [[ "$P_TYPE" == ollama && -z "$P_URL" ]]; then
-        # WSL2 NAT mode: the Windows host is the default gateway (changes after reboots).
-        OLLAMA_WIN_HOST="${OLLAMA_WIN_HOST:-$(ip route show default 2>/dev/null | awk '{print $3; exit}')}"
+        # Normally exported by ollama.zsh. WSL2 NAT mode: the Windows host is the default gateway
+        # (changes after reboots); native Linux: Ollama runs locally.
+        if [[ -z "${OLLAMA_WIN_HOST:-}" ]]; then
+            if grep -qi microsoft /proc/version 2>/dev/null; then
+                OLLAMA_WIN_HOST="$(ip route show default 2>/dev/null | awk '{print $3; exit}')"
+            else
+                OLLAMA_WIN_HOST=127.0.0.1
+            fi
+        fi
         P_URL="${OLLAMA_URL:-http://${OLLAMA_WIN_HOST}:11434}"
     fi
     P_URL="${P_URL%/}"
