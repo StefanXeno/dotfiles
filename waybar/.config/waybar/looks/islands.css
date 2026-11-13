@@ -87,3 +87,9 @@ window#waybar {
 #custom-notification {
   color: @purple;
 }
+
+/* Unread notifications: pink bell (swaync sets the state as CSS class) */
+#custom-notification.notification,
+#custom-notification.dnd-notification {
+  color: #ff79c6;
+}

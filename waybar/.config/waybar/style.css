@@ -87,3 +87,9 @@ tooltip {
   border: 2px solid @purple;
   border-radius: 10px;
 }
+
+/* Unread notifications: pink bell (swaync sets the state as CSS class) */
+#custom-notification.notification,
+#custom-notification.dnd-notification {
+  color: #ff79c6;
+}

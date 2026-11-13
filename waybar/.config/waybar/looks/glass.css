@@ -41,3 +41,9 @@ window#waybar {
 #idle_inhibitor.activated {
   color: @purple;
 }
+
+/* Unread notifications: pink bell (swaync sets the state as CSS class) */
+#custom-notification.notification,
+#custom-notification.dnd-notification {
+  color: #ff79c6;
+}

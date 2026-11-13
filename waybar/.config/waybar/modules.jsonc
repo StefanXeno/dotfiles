@@ -18,7 +18,7 @@
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
   "network": {
-    "format-ethernet": "\uf0e8",
+    "format-ethernet": "\udb80\ude00",
     "format-wifi": "\uf1eb {essid}",
     "format-disconnected": "offline",
     "tooltip-format": "{ifname} {ipaddr}"
@@ -29,14 +29,14 @@
     "tooltip": false,
     "format": "{icon}",
     "format-icons": {
-      "notification": "\uf0f3<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "none": "\uf0f3",
-      "dnd-notification": "\uf1f6<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "dnd-none": "\uf1f6",
-      "inhibited-notification": "\uf0f3<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "inhibited-none": "\uf0f3",
-      "dnd-inhibited-notification": "\uf1f6<span foreground='#ff79c6'><sup>\uf111</sup></span>",
-      "dnd-inhibited-none": "\uf1f6"
+      "notification": "\udb84\udd6b",
+      "none": "\udb80\udc9a",
+      "dnd-notification": "\udb80\udc9b",
+      "dnd-none": "\udb80\udc9b",
+      "inhibited-notification": "\udb84\udd6b",
+      "inhibited-none": "\udb80\udc9a",
+      "dnd-inhibited-notification": "\udb80\udc9b",
+      "dnd-inhibited-none": "\udb80\udc9b"
     },
     "return-type": "json",
     "exec-if": "which swaync-client",
@@ -47,7 +47,7 @@
   },
   // Extra modules for the richer bar of the "islands" look
   "cpu": { "format": "\uf2db {usage}%", "interval": 5 },
-  "memory": { "format": "\uf538 {percentage}%", "interval": 5 },
+  "memory": { "format": "\udb80\udf5b {percentage}%", "interval": 5 },
   "mpris": {
     "format": "{player_icon} {dynamic}",
     "format-paused": "{status_icon} {dynamic}",
