@@ -4,6 +4,8 @@ hl.config({
     input = {
         -- sensitivity = -0.25,
         accel_profile = "flat",
+        -- Right Alt is the compose key (replaces WinCompose): RAlt, ", a -> ä; RAlt, s, s -> ß
+        kb_options = "compose:ralt",
     },
     -- Uncomment the section below to enable software cursors; this can help with cursor display or behavior issues
     -- cursor = {
