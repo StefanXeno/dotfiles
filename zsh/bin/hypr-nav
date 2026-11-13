@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Seamless Alt + h/j/k/l navigation across tmux panes and Hyprland windows (bound in
+# hypr/.config/hypr/config/binds.lua). If the focused window is a terminal running tmux and the
+# active pane has a neighbor in that direction, select that pane; otherwise move the Hyprland
+# focus. A zoomed pane counts as the edge, so the key leaves tmux instead of unzooming.
+#
+#   hypr-nav left|right|up|down
+#
+# The tmux client is matched to the window by process: it has to be a descendant of the window's
+# process, so every Ghostty window runs as its own process (gtk-single-instance = false).
+set -uo pipefail
+
+dir="${1:-}"
+case "$dir" in
+    left) tmux_flag=-L edge=pane_at_left ;;
+    right) tmux_flag=-R edge=pane_at_right ;;
+    up) tmux_flag=-U edge=pane_at_top ;;
+    down) tmux_flag=-D edge=pane_at_bottom ;;
+    *)
+        echo "usage: hypr-nav left|right|up|down" >&2
+        exit 2
+        ;;
+esac
+
+hypr_focus() {
+    hyprctl dispatch "hl.dsp.focus({ direction = \"$dir\" })" >/dev/null
+}
+
+# Is $1 the same process as $2 or one of its descendants?
+descends_from() {
+    local pid="$1" ancestor="$2"
+    while [[ -n "$pid" && "$pid" -gt 1 ]]; do
+        [[ "$pid" == "$ancestor" ]] && return 0
+        pid="$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')"
+    done
+    return 1
+}
+
+window="$(hyprctl activewindow 2>/dev/null)"
+win_pid="$(awk '/^\tpid:/ {print $2; exit}' <<<"$window")"
+win_class="$(awk '/^\tclass:/ {print $2; exit}' <<<"$window")"
+
+if [[ "$win_class" != *ghostty* ]] || ! command -v tmux >/dev/null || [[ -z "$win_pid" ]]; then
+    hypr_focus
+    exit 0
+fi
+
+client_tty=""
+while read -r client_pid tty; do
+    if descends_from "$client_pid" "$win_pid"; then
+        client_tty="$tty"
+        break
+    fi
+done < <(tmux list-clients -F '#{client_pid} #{client_tty}' 2>/dev/null)
+
+if [[ -z "$client_tty" ]]; then
+    hypr_focus
+    exit 0
+fi
+
+read -r at_edge zoomed < <(tmux display-message -c "$client_tty" -p "#{$edge} #{window_zoomed_flag}" 2>/dev/null)
+if [[ "$at_edge" == 1 || "$zoomed" == 1 ]]; then
+    hypr_focus
+else
+    pane="$(tmux display-message -c "$client_tty" -p '#{pane_id}')"
+    tmux select-pane -t "$pane" "$tmux_flag"
+fi

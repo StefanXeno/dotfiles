@@ -26,6 +26,13 @@ hl.bind(mainMod .. " + Right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + Up",    hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + Down",  hl.dsp.focus({ direction = "down" }))
 hl.bind("ALT + Tab",           hl.dsp.window.cycle_next())
+
+-- Alt + h/j/k/l like in tmux: moves between tmux panes and Hyprland windows (zsh/bin/hypr-nav)
+local nav = os.getenv("HOME") .. "/bin/hypr-nav "
+hl.bind("ALT + H", hl.dsp.exec_cmd(nav .. "left"))
+hl.bind("ALT + J", hl.dsp.exec_cmd(nav .. "down"))
+hl.bind("ALT + K", hl.dsp.exec_cmd(nav .. "up"))
+hl.bind("ALT + L", hl.dsp.exec_cmd(nav .. "right"))
 hl.bind(mainMod .. " + Tab",   hl.dsp.exec_cmd("walker -m windows"))
 
 -- Move active window around workspaces & monitors
@@ -33,6 +40,10 @@ hl.bind(mainMod .. " + SHIFT + Up",                   hl.dsp.window.move({ direc
 hl.bind(mainMod .. " + SHIFT + Right",                hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + SHIFT + Left",                 hl.dsp.window.move({ direction = "l" }))
 hl.bind(mainMod .. " + SHIFT + Down",                 hl.dsp.window.move({ direction = "d" }))
+hl.bind("ALT + SHIFT + H",                            hl.dsp.window.move({ direction = "l" }))
+hl.bind("ALT + SHIFT + J",                            hl.dsp.window.move({ direction = "d" }))
+hl.bind("ALT + SHIFT + K",                            hl.dsp.window.move({ direction = "u" }))
+hl.bind("ALT + SHIFT + L",                            hl.dsp.window.move({ direction = "r" }))
 hl.bind(mainMod .. " + SHIFT + " .. digitCode(1),     hl.dsp.window.move({ monitor = MONITOR1 }))
 hl.bind(mainMod .. " + SHIFT + " .. digitCode(2),     hl.dsp.window.move({ monitor = MONITOR2 }))
 hl.bind(mainMod .. " + SHIFT + " .. digitCode(3),     hl.dsp.window.move({ monitor = MONITOR3 }))
@@ -118,9 +129,6 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd([[sh -c 'grim - | wl-copy']]))
 -- Clipboard history (cliphist, filled by autostart.lua)
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd([[sh -c 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy']]))
 
--- Notifications: show the last dismissed one again
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("makoctl restore"))
-
 -------------------------------
 ---- WORKSPACES & MONITORS ----
 -------------------------------
@@ -156,3 +164,38 @@ hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m+1" }
 -- Special workspace (scratchpad)
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special" }))
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
+
+---------------------------------
+---- SUPER + A: TMUX-LIKE PREFIX ----
+---------------------------------
+
+-- Like tmux's Ctrl + A: press Super + A, then one key. Esc leaves without doing anything.
+--   r: resize mode (h/j/k/l or arrows, Esc or Enter leaves)   z: zoom (fullscreen with bar)
+--   1-9: workspace 1-9
+local function then_reset(dispatcher)
+    return function()
+        hl.dispatch(dispatcher)
+        hl.dispatch(hl.dsp.submap("reset"))
+    end
+end
+
+hl.define_submap("prefix", function()
+    hl.bind("R",      hl.dsp.submap("resize"))
+    hl.bind("Z",      then_reset(hl.dsp.window.fullscreen({ mode = 1 })))
+    for i = 1, 9 do
+        hl.bind(digitCode(i), then_reset(hl.dsp.focus({ workspace = i })))
+    end
+    hl.bind("Escape", hl.dsp.submap("reset"))
+end)
+
+hl.define_submap("resize", function()
+    local step = 40
+    for _, key in ipairs({ { "H", -step, 0 }, { "Left", -step, 0 }, { "L", step, 0 }, { "Right", step, 0 },
+                           { "K", 0, -step }, { "Up", 0, -step }, { "J", 0, step }, { "Down", 0, step } }) do
+        hl.bind(key[1], hl.dsp.window.resize({ x = key[2], y = key[3], relative = true }), { repeating = true })
+    end
+    hl.bind("Escape", hl.dsp.submap("reset"))
+    hl.bind("Return", hl.dsp.submap("reset"))
+end)
+
+hl.bind(mainMod .. " + A", hl.dsp.submap("prefix"))
