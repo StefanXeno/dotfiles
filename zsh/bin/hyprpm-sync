@@ -14,7 +14,7 @@ running="$(hyprctl version -j 2>/dev/null | sed -n 's/.*"commit": "\([0-9a-f]*\)
 built="$(sed -n "s/^hash = '\([0-9a-f]*\)_.*/\1/p" "$state")"
 
 if [[ -z "$running" || "$running" == "$built" ]]; then
-    exec hyprpm reload -n
+    exec hyprpm reload
 fi
 
 notify-send -a hyprpm "Hyprland was updated" "Rebuilding the plugins: enter your password in the terminal." 2>/dev/null
