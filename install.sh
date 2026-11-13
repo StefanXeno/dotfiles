@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================
 # Dotfiles Install Script
-# Supports: Ubuntu 22.04+ (native & WSL2)
+# Supports: Ubuntu 22.04+ (native & WSL2), Arch Linux / CachyOS
 # Usage:    bash ~/dotfiles/install.sh
 # ============================================================
 
@@ -117,7 +117,17 @@ backup_stow_conflicts() {
     done < <(find "$package_dir" -type f)
 }
 
-# ---------- 1. APT Packages ----------
+# ---------- 1. System Packages ----------
+
+install_system_packages() {
+    if command_exists pacman; then
+        install_pacman_packages
+    elif command_exists apt-get; then
+        install_apt_packages
+    else
+        err "Neither pacman nor apt-get found — unsupported distro."
+    fi
+}
 
 install_apt_packages() {
     section "APT Packages"
@@ -145,6 +155,34 @@ install_apt_packages() {
 
     sudo apt-get install -y "${packages[@]}"
     log "APT packages installed."
+}
+
+# Same tools as install_apt_packages, with Arch package names.
+install_pacman_packages() {
+    section "pacman Packages"
+
+    local packages=(
+        git
+        curl
+        wget
+        stow
+        zsh
+        tmux
+        fd
+        bat
+        tree             # Directory tree viewer (used in fzf preview)
+        wl-clipboard     # Clipboard tool (Wayland)
+        python           # Includes venv, required by mise pipx backends
+        python-pygments  # Syntax highlighting for the OMZ colorize plugin
+        source-highlight # Syntax highlighting for 'less' (LESSOPEN)
+        sl               # Important. Very important.
+        unzip
+        base-devel
+        starship # Packaged on Arch, so install_starship skips the curl installer
+    )
+
+    sudo pacman -S --needed --noconfirm "${packages[@]}"
+    log "pacman packages installed."
 }
 
 # ---------- 2. Oh-My-Zsh ----------
@@ -592,7 +630,7 @@ set_default_shell() {
             log "Running in Docker — skipping chsh."
             info "To get a zsh session, run: ./test/run.sh shell"
         else
-            err "zsh not found — something went wrong with APT install."
+            err "zsh not found — something went wrong with the package install."
         fi
         return
     fi
@@ -609,7 +647,9 @@ set_default_shell() {
     if ! grep -q "$zsh_path" /etc/shells; then
         echo "$zsh_path" | sudo tee -a /etc/shells
     fi
-    chsh -s "$zsh_path"
+    # sudo: no second password prompt (sudo is still cached from the package step), and it works
+    # without a terminal.
+    sudo chsh -s "$zsh_path" "$USER"
     log "Default shell set to zsh. Takes effect on next login."
 }
 
@@ -629,7 +669,7 @@ main() {
     echo "╚══════════════════════════════════════╝"
     echo ""
 
-    install_apt_packages
+    install_system_packages
     install_omz
     install_omz_plugins
 

@@ -1,7 +1,7 @@
 # dotfiles
 
 Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/).
-Built for Ubuntu (WSL2 + native), themed with Dracula. 🧛
+Built for Ubuntu (WSL2 + native) and Arch / CachyOS, themed with Dracula. 🧛
 
 I vibe coded my dotfiles. Let's see if this was a good idea... - StefanXeno
 

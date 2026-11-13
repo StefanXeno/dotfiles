@@ -23,7 +23,7 @@ alwaysApply: false
 ## Install order (do not reorder lightly)
 
 ```
-APT → OMZ → OMZ plugins → stow → mise → starship → TPM → (WSL) notifications / Windows Terminal → git hooks → local templates → chsh
+APT or pacman → OMZ → OMZ plugins → stow → mise → starship → TPM → (WSL) notifications / Windows Terminal → git hooks → local templates → chsh
 ```
 
 `stow_dotfiles` **must** run before `install_mise` so `~/.config/mise/config.toml` exists.
@@ -36,7 +36,7 @@ APT → OMZ → OMZ plugins → stow → mise → starship → TPM → (WSL) not
 
 ## Target environment
 
-Ubuntu 22.04+ (native and WSL2). `curl | sh` (OMZ, mise, Starship) is acceptable here but prefer pinned refs where possible.
+Ubuntu 22.04+ (native and WSL2) and Arch / CachyOS (`install_system_packages` picks apt or pacman; keep both package lists in sync). `curl | sh` (OMZ, mise, Starship) is acceptable here but prefer pinned refs where possible; on Arch prefer the pacman package (Starship comes from pacman there).
 
 ## Updating pins
 

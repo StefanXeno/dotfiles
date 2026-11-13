@@ -1,6 +1,6 @@
 # dotfiles
 
-Public GNU Stow dotfiles for Ubuntu (native and WSL2): zsh + oh-my-zsh, tmux, starship, mise,
+Public GNU Stow dotfiles for Ubuntu (native and WSL2) and Arch / CachyOS: zsh + oh-my-zsh, tmux, starship, mise,
 git, Neovim, lazygit, opencode, plus a local AI layer (Ollama on the Windows host).
 
 ## Layout
