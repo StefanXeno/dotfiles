@@ -11,11 +11,11 @@ hl.config({
             splash = DRACULA_PURPLE,
         },
         middle_click_paste = false,
-        -- First frames before the wallpaper and the lock screen: plain Dracula background instead of
-        -- Hyprland's own wallpaper and splash text
+        -- First frames before the wallpaper and the lock screen: black like the end of the boot
+        -- splash, instead of Hyprland's own wallpaper and splash text, so hyprlock fades in from it
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
-        background_color = "rgb(282a36)",
+        background_color = "rgb(000000)",
         enable_swallow = true,
         swallow_regex = "(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)",
         vrr = 3,

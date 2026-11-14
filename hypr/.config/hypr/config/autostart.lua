@@ -27,8 +27,8 @@ local LOCK_FIRST_DELAY_MS = 1500
 hl.on("hyprland.start", function ()
     local autologin = autologin_enabled()
     if autologin then
-        -- Draw at once: no waiting for resources, no fade-in, no grace period
-        hl.exec_cmd("hyprlock --immediate-render --no-fade-in --grace 0")
+        -- Draw at once (no waiting for resources, no grace period) and fade in from black
+        hl.exec_cmd("hyprlock --immediate-render --grace 0")
     end
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     -- walker needs its backend (elephant) first; service mode makes walker open instantly
