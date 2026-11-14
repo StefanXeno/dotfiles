@@ -11,9 +11,25 @@ local function autologin_enabled()
     return config:find('user%s*=%s*"' .. (os.getenv("USER") or "") .. '"') ~= nil
 end
 
+-- With autologin the cursor stays hidden until the lock screen is up, so it does not pop up on
+-- the black screen. It is hidden while the config is parsed (before the first frame), but only
+-- until this Hyprland instance has started the shell: config reloads later must not hide it.
+local started_marker = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-shell-started-"
+    .. (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "none")
+local marker_file = io.open(started_marker, "r")
+if marker_file then
+    marker_file:close()
+elseif autologin_enabled() then
+    hl.config({ cursor = { invisible = true } })
+end
+
 -- What can be seen: wallpaper, Waybar, and hyprpm-sync (opens a terminal after Hyprland updates).
 -- With autologin it starts only after hyprlock is up, so the desktop never shows before the lock.
 local function start_visible_shell()
+    -- hyprlock hides the cursor on the lock screen itself from here on
+    local f = io.open(started_marker, "w")
+    if f then f:close() end
+    hl.config({ cursor = { invisible = false } })
     hl.exec_cmd("hyprpaper")
     -- Waybar and wallpaper for the chosen look (zsh/bin/hypr-look in the dotfiles)
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr-look start")
