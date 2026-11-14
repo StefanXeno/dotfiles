@@ -643,6 +643,22 @@ EOF
         info "Created ~/.ssh/allowed_signers (empty — add your public keys here)"
         info "Format: 'your@email.com ssh-ed25519 AAAA... key-comment'"
     fi
+
+    # ~/.config/hypr/hyprland.local — machine-specific monitor layout (only with Hyprland)
+    if command_exists Hyprland && [[ ! -f "$HOME/.config/hypr/hyprland.local" ]]; then
+        mkdir -p "$HOME/.config/hypr"
+        cat >"$HOME/.config/hypr/hyprland.local" <<'EOF'
+-- ~/.config/hypr/hyprland.local
+-- Machine-specific Hyprland config (Lua), loaded right after config/variables.lua.
+-- This file is NOT tracked in git. Output names: hyprctl monitors
+-- Without a rule here every output uses "preferred" mode and scale "auto"; outputs that report
+-- no physical size (for example in a VM) end up at scale 2.
+
+-- MONITOR1 = "DP-1"
+-- hl.monitor({ output = "DP-1", mode = "3440x1440@144", position = "0x0", scale = "1" })
+EOF
+        info "Created ~/.config/hypr/hyprland.local template (monitor layout)"
+    fi
 }
 
 # ---------- 9. Default Shell ----------
