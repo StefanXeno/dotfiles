@@ -43,6 +43,7 @@
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
 | Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
 | Switch look | `Super` + `A`, then `t` | Pick a desktop look: islands (standard), classic, glass, neon |
+| Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
 | Leave the prefix | `Esc` | Back to normal keys without doing anything |
 
@@ -88,7 +89,8 @@
 | Keep awake | Click the eye in Waybar | Green: no lock and no screen off while it is on |
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |
-| Volume | Media keys or click the volume in Waybar | Click mutes |
+| Volume | Media keys or click the volume in Waybar | Click mutes; the media keys show a popup |
+| Media | Click the track in Waybar (islands look) | Click play/pause, right-click next, middle-click previous, scroll seeks |
 | Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
 
 ## Commands
@@ -97,6 +99,7 @@
 |---|---|---|
 | Reload the config | `hyprctl reload` | Usually not needed: Hyprland reloads when a config file is saved |
 | Show all keys | `hyprctl binds` | List every active key binding |
+| Night light off | `hyprctl hyprsunset identity` | Normal colors until the next scheduled change (warmer from 20:30) |
 | Show monitors | `hyprctl monitors` | Output names for the monitor rules in `~/.config/hypr/hyprland.local` |
 | Config errors | `hyprctl configerrors` | Show what is wrong in the config |
 | Evaluate Lua | `hyprctl repl 'return hl.get_cursor_pos().x'` | Run Lua in the running Hyprland |
