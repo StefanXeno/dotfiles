@@ -31,7 +31,7 @@ declare -A OMZ_CUSTOM_PLUGIN_REFS=(
     ["zsh-syntax-highlighting"]="0.8.0"
 )
 
-# Pin OMZ core for reproducible installs (ohmyzsh/ohmyzsh commit SHA)
+# Pin OMZ core for reproducible installs (ohmyzsh/ohmyzsh commit SHA, bumped by Renovate)
 OMZ_REF="677a4592b18c08ddea737f8aca70bac0e9fc9313"
 
 # TPM plugins (directory name under ~/.tmux/plugins/ → git URL)
@@ -196,8 +196,20 @@ install_pacman_packages() {
 install_omz() {
     section "Oh-My-Zsh"
 
+    if [[ -d "$HOME/.oh-my-zsh/.git" ]]; then
+        if [[ "$(git -C "$HOME/.oh-my-zsh" rev-parse HEAD 2>/dev/null)" == "$OMZ_REF" ]]; then
+            log "Oh-My-Zsh already at the pinned ref — skipping."
+            return
+        fi
+        info "Updating Oh-My-Zsh to the pinned ref ${OMZ_REF}..."
+        git -C "$HOME/.oh-my-zsh" fetch --quiet --depth 1 origin "$OMZ_REF" \
+            || err "Failed to fetch oh-my-zsh at ref: ${OMZ_REF}"
+        git -C "$HOME/.oh-my-zsh" checkout --quiet FETCH_HEAD
+        log "Oh-My-Zsh updated."
+        return
+    fi
     if [[ -d "$HOME/.oh-my-zsh" ]]; then
-        log "Oh-My-Zsh already installed — skipping."
+        log "Oh-My-Zsh already installed (not a git checkout) — skipping."
         return
     fi
 

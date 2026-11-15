@@ -11,6 +11,16 @@
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\n\\s*\\[\"[^\"]+\"\\]=\"(?<currentValue>[^\"]+)\""
       ]
+    },
+    {
+      "customType": "regex",
+      "description": "oh-my-zsh commit pin in install.sh (OMZ_REF, follows the master branch)",
+      "managerFilePatterns": ["/^install\\.sh$/"],
+      "matchStrings": ["OMZ_REF=\"(?<currentDigest>[0-9a-f]{40})\""],
+      "datasourceTemplate": "git-refs",
+      "depNameTemplate": "ohmyzsh",
+      "packageNameTemplate": "https://github.com/ohmyzsh/ohmyzsh",
+      "currentValueTemplate": "master"
     }
   ]
 }
