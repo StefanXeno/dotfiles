@@ -1,0 +1,12 @@
+[Desktop Entry]
+# Replaces /usr/share/applications/waypaper.desktop: start in the wallpaper folder with the awww
+# backend, like Super + A, then w (otherwise waypaper opens ~/Pictures)
+Type=Application
+Exec=sh -c "waypaper --folder \\"\\$HOME/.config/hypr/wallpapers\\" --backend awww"
+Name=Waypaper
+Icon=waypaper
+Terminal=false
+GenericName=Waypaper wallpaper setter
+Categories=Utility;GTK;DesktopSettings;
+Keywords=wallpapers;
+Comment=Change wallpaper on Wayland and X11
