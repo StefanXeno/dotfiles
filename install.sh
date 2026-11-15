@@ -58,9 +58,9 @@ declare -A TPM_PLUGIN_REFS=(
 )
 
 # Stow packages to install (= top-level directories in this repo)
-STOW_PACKAGES=(git zsh tmux starship mise nvim opencode lazygit claude)
+STOW_PACKAGES=(git zsh tmux starship mise nvim opencode lazygit claude btop fastfetch)
 # Desktop packages, stowed only where Hyprland is installed (not on WSL or servers)
-DESKTOP_STOW_PACKAGES=(hypr waybar ghostty walker swaync gtk qt6ct uwsm xcompose)
+DESKTOP_STOW_PACKAGES=(hypr waybar ghostty walker swaync gtk qt6ct qt5ct kvantum kde fontconfig swayosd cava vesktop uwsm xcompose)
 
 MISE_CORE_TOOLS=(
     fzf    # Used in .zshrc for Ctrl+R / Ctrl+T / Alt+C key bindings
@@ -525,12 +525,13 @@ configure_desktop_theme() {
     fi
     section "Desktop Theme"
     local key value
-    for key in gtk-theme:Dracula icon-theme:Dracula cursor-theme:Dracula-cursors color-scheme:prefer-dark; do
+    for key in gtk-theme:Dracula icon-theme:Dracula cursor-theme:Dracula-cursors color-scheme:prefer-dark \
+        "font-name:Inter 11" "document-font-name:Inter 11" "monospace-font-name:JetBrainsMono Nerd Font 11"; do
         value="${key#*:}"
         key="${key%%:*}"
         gsettings set org.gnome.desktop.interface "$key" "$value"
     done
-    log "GTK theme, icons and cursor set to Dracula."
+    log "GTK theme, icons and cursor set to Dracula, interface font to Inter."
 }
 
 # ---------- 7c. Claude Code statusLine ----------
