@@ -37,9 +37,11 @@ window#waybar {
   background: @background;
   border-radius: 20px;
   padding: 0 14px;
-  /* room on every side for the shadow, otherwise the widget edge cuts it off */
+  /* room below for the shadow, otherwise the widget edge cuts it off */
   margin: 4px 5px 10px 5px;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  /* downward only, the same on every pill: the media pill is two halves, and a sideways
+     shadow would draw a seam between them */
+  box-shadow: 0 6px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
 #workspaces {
@@ -138,8 +140,7 @@ window#waybar.empty #window {
 #custom-media {
   background: @background;
   margin: 4px 0 10px 0;
-  /* shadow only downwards: a sideways one would draw a dark seam between the two halves */
-  box-shadow: 0 5px 4px -4px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 6px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
 #image.cover image {
