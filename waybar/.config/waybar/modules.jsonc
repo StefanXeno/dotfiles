@@ -116,12 +116,13 @@
     "return-type": "json",
     "interval": 5
   },
+  // GPU temperature, load and VRAM (scripts/gpu.sh)
   "custom/gpu": {
     "format": "\udb82\udcae {}",
-    "exec": "nvidia-smi --query-gpu=temperature.gpu,utilization.gpu --format=csv,noheader,nounits | awk -F', ' '{printf \"%.0f\u00b0C %s%%\", $1, $2}'",
+    "exec": "~/.config/waybar/scripts/gpu.sh",
     "exec-if": "command -v nvidia-smi",
-    "interval": 5,
-    "tooltip-format": "GPU temperature and load"
+    "return-type": "json",
+    "interval": 5
   },
   // Title of the focused window
   "hyprland/window": {
