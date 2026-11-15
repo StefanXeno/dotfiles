@@ -8,8 +8,8 @@
   "margin-left": 14,
   "margin-right": 14,
   "spacing": 0,
-  "modules-left": ["hyprland/workspaces", "hyprland/window"],
-  "modules-center": ["clock", "group/media"],
+  "modules-left": ["hyprland/workspaces", "hyprland/window", "group/media"],
+  "modules-center": ["clock"],
   "modules-right": ["custom/ai-model", "custom/claude", "custom/cpu", "memory", "custom/gpu", "idle_inhibitor", "pulseaudio", "network", "tray", "custom/notification", "custom/power"],
   // Cover and track share one pill
   "group/media": { "orientation": "horizontal", "modules": ["image#cover", "custom/media"] },

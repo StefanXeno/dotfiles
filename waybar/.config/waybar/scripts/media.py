@@ -1,13 +1,13 @@
 #!/usr/bin/python3
 """Waybar media module: what is playing right now, from any MPRIS player (playerctl).
 
-Prints one JSON line per second for a "custom/media" module (return-type json):
+Prints a JSON line every half second for a "custom/media" module (return-type json):
 player icon, "Title · Artist" and, if the player reports it, "1:23 / 3:45".
 The cover art is copied to $XDG_RUNTIME_DIR/waybar-cover.png for the "image#cover" module,
 which is told to reload with SIGRTMIN+8. Nothing playing gives empty text, so Waybar hides it.
 
 Browsers (Firefox, Chrome) report the length of a web video only after a play/pause, so the
-script does one short pause + play per new track (see nudge_for_length). Players that still
+script does a short pause + play when a new track starts (see nudge_for_length). Players that still
 report no length get only the title instead of a time stuck at 00:00.
 """
 import html
@@ -27,7 +27,7 @@ import gi
 gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import GdkPixbuf, GLib  # noqa: E402
 
-MAX_LEN = 48
+MAX_LEN = 40
 COVER_SIGNAL = 8
 COVER = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "waybar-cover.png")
 FIELDS = ["status", "playerName", "title", "artist", "album", "position", "mpris:length", "mpris:artUrl"]
@@ -96,15 +96,25 @@ def progress(p):
     return f"{fmt_time(position)} / {fmt_time(length)}"
 
 
-def nudge_for_length(p, nudged):
-    """Browsers report the length of a web video only after a play/pause: do one short
-    pause + play per track (a 0.1 s gap at its start) so the time shows without a click."""
-    key = (p["playerName"], p["title"])
-    if key in nudged or p["status"] != "Playing" or progress(p):
+NUDGE_AFTER = 1.0     # seconds a new track plays before the first nudge (it must really play)
+NUDGE_EVERY = 2.5     # seconds between tries while the length is still missing
+NUDGE_TRIES = 3
+
+
+def nudge_for_length(p, nudges):
+    """Browsers report the length of a web video only after a play/pause: do a short pause +
+    play (a 0.1 s gap) once the new track plays, and again a few times if the length is still
+    missing, so the time shows without a click. nudges maps track -> (first seen, tries, last try)."""
+    if p["status"] != "Playing" or progress(p):
         return
     if not any(b in p["playerName"].lower() for b in BROWSERS):
         return
-    nudged.add(key)
+    key = (p["playerName"], p["title"])
+    now = time.monotonic()
+    seen, tries, last = nudges.setdefault(key, (now, 0, 0.0))
+    if tries >= NUDGE_TRIES or now - seen < NUDGE_AFTER or now - last < NUDGE_EVERY:
+        return
+    nudges[key] = (seen, tries + 1, now)
     player = ["playerctl", "--player", p["playerName"]]
     subprocess.run(player + ["pause"], check=False)
     time.sleep(0.1)
@@ -159,7 +169,7 @@ def update_cover(art_url, last):
 def main():
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     last_art = None
-    nudged = set()
+    nudges = {}
     while True:
         found = [p for p in players() if p["status"] in ("Playing", "Paused")]
         if not found:
@@ -167,7 +177,7 @@ def main():
             last_art = update_cover("", last_art)
         else:
             p = found[0]
-            nudge_for_length(p, nudged)
+            nudge_for_length(p, nudges)
             name = p["playerName"].lower()
             icon = PAUSED_ICON if p["status"] == "Paused" else next(
                 (i for key, i in PLAYER_ICONS.items() if key in name), DEFAULT_ICON)
@@ -182,7 +192,7 @@ def main():
             classes = [p["status"].lower()] + ([] if os.path.exists(COVER) else ["nocover"])
             out = {"text": text, "tooltip": tooltip, "class": classes, "alt": name}
         print(json.dumps(out), flush=True)
-        time.sleep(1)
+        time.sleep(0.5)
 
 
 if __name__ == "__main__":

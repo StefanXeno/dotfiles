@@ -101,7 +101,7 @@
   // Title of the focused window
   "hyprland/window": {
     "format": "{title}",
-    "max-length": 50,
+    "max-length": 40,
     "separate-outputs": true
   },
   // Media: cover art plus "Title \u00b7 Artist" from any MPRIS player (scripts/media.py).
@@ -115,7 +115,7 @@
   "custom/media": {
     "exec": "~/.config/waybar/scripts/media.py",
     "return-type": "json",
-    "max-length": 70,
+    "max-length": 60,
     "escape": false,
     "on-click": "playerctl play-pause",
     "on-click-right": "playerctl next",
