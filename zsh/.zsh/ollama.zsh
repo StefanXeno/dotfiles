@@ -67,8 +67,8 @@ opencode() {
     command opencode "$@"
 }
 
-# Ctrl+, — AI chooser (provider and Ollama models). Windows Terminal sends CSI-u "\e[44;5u" for Ctrl+,
-# (sendInput action); tmux re-sends it to the pane (see tmux/.tmux.conf).
+# Ctrl+, — AI chooser (provider and Ollama models). Windows Terminal (sendInput action) and Ghostty
+# (keybind) send CSI-u "\e[44;5u" for Ctrl+,; tmux re-sends it to the pane (see tmux/.tmux.conf).
 # shellcheck disable=SC1073,SC1072,SC1009 # zle widget bindings are zsh-only
 _ollama_menu_widget() {
     local cmd_file cmd
@@ -111,7 +111,7 @@ if [[ -o interactive ]]; then
 fi
 
 # Ctrl+. — explain the current command line with the active local model.
-# Windows Terminal sends CSI-u "\e[46;5u" (tmux re-sends it). A spinner runs behind the
+# Windows Terminal and Ghostty send CSI-u "\e[46;5u" (tmux re-sends it). A spinner runs behind the
 # cursor while the answer streams into an uncolored box below the prompt (zle -M prints
 # colors raw); when done, the colored box is printed into the scrollback. Any key cancels
 # and is replayed.

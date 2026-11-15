@@ -15,3 +15,7 @@ custom-shader = ~/.config/ghostty/shaders/cursor_warp.glsl
 custom-shader-animation = always
 # One process per window, so zsh/bin/hypr-nav can match a tmux client to its window
 gtk-single-instance = false
+# Ctrl+, → AI chooser, Ctrl+. → explain the command line (zsh/.zsh/ollama.zsh). Send the CSI-u
+# sequences zsh binds, like Windows Terminal does (tmux re-sends them to the pane).
+keybind = ctrl+comma=text:\x1b[44;5u
+keybind = ctrl+period=text:\x1b[46;5u
