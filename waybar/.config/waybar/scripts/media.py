@@ -5,11 +5,14 @@ Prints a JSON line every half second for a "custom/media" module (return-type js
 player icon, "Title · Artist" and, if the player reports it, "1:23 / 3:45".
 The cover art is copied to $XDG_RUNTIME_DIR/waybar-cover.png for the "image#cover" module,
 which is told to reload with SIGRTMIN+8. Nothing playing gives empty text, so Waybar hides it.
+The shown player is written to $XDG_RUNTIME_DIR/waybar-media-player for the click actions.
 
 Browsers (Firefox, Chrome) report the length of a web video only after a play/pause, so the
 script does a short pause + play when a new track starts (see nudge_for_length). Players that still
 report no length get only the title instead of a time stuck at 00:00.
 """
+import contextlib
+import hashlib
 import html
 import json
 import os
@@ -18,6 +21,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -29,7 +33,10 @@ from gi.repository import GdkPixbuf, GLib  # noqa: E402
 
 MAX_LEN = 40
 COVER_SIGNAL = 8
-COVER = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "waybar-cover.png")
+RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
+COVER = os.path.join(RUNTIME, "waybar-cover.png")
+CACHE = os.path.join(RUNTIME, "waybar-covers")
+PLAYER_FILE = os.path.join(RUNTIME, "waybar-media-player")
 FIELDS = ["status", "playerName", "title", "artist", "album", "position", "mpris:length", "mpris:artUrl"]
 SEP = "\x1f"
 
@@ -140,43 +147,88 @@ def round_cover(path, size=64, radius=14):
     ).savev(path, "png", [], [])
 
 
-def update_cover(art_url, last):
-    """Copy the cover to COVER and signal Waybar when it changed. Returns the art URL now shown."""
-    if art_url == last:
-        return last
-    try:
-        if art_url.startswith("file://"):
-            shutil.copyfile(urllib.parse.unquote(art_url[7:]), COVER + ".tmp")
-        elif art_url.startswith(("http://", "https://")):
-            with urllib.request.urlopen(art_url, timeout=5) as r, open(COVER + ".tmp", "wb") as f:
-                f.write(r.read())
+class Covers:
+    """Shows the cover of the current track in COVER without blocking the text: a new cover is
+    fetched and rounded in a background thread into a cache, the old one stays until it is ready.
+    Covers seen before (switching players, repeated tracks) come from the cache at once."""
+
+    def __init__(self):
+        self.shown = None
+        self.wanted = None
+        self.pending = set()
+        self.lock = threading.Lock()
+        os.makedirs(CACHE, exist_ok=True)
+
+    def cached(self, url):
+        return os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest() + ".png")
+
+    def install(self, path):
+        """Put a cover in place (path None removes it) and tell Waybar to reload the image."""
+        if path:
+            shutil.copyfile(path, COVER + ".tmp")
+            os.replace(COVER + ".tmp", COVER)
         else:
-            raise OSError("no cover")
-        round_cover(COVER + ".tmp")
-        os.replace(COVER + ".tmp", COVER)
-        done = art_url
-    except (OSError, GLib.Error):
+            try:
+                os.remove(COVER)
+            except FileNotFoundError:
+                pass
+        subprocess.run(["pkill", f"-RTMIN+{COVER_SIGNAL}", "-x", "waybar"], check=False)
+
+    def fetch(self, url):
+        tmp = self.cached(url) + f".{threading.get_ident()}.tmp"
         try:
-            os.remove(COVER)
-        except FileNotFoundError:
-            pass
-        # Browsers write the cover file a moment after the track changes: try again next time
-        done = None if art_url else art_url
-    subprocess.run(["pkill", f"-RTMIN+{COVER_SIGNAL}", "-x", "waybar"], check=False)
-    return done
+            if url.startswith("file://"):
+                shutil.copyfile(urllib.parse.unquote(url[7:]), tmp)
+            else:
+                with urllib.request.urlopen(url, timeout=5) as r, open(tmp, "wb") as f:
+                    f.write(r.read())
+            round_cover(tmp)
+            os.replace(tmp, self.cached(url))
+        except (OSError, GLib.Error):
+            # Browsers write the cover file a moment after the track changes: the next
+            # show() call tries again
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(tmp)
+        with self.lock:
+            self.pending.discard(url)
+            if self.wanted == url and os.path.exists(self.cached(url)):
+                self.install(self.cached(url))
+                self.shown = url
+
+    def show(self, url):
+        """Show the cover of url ("" = none)."""
+        with self.lock:
+            self.wanted = url
+            if url == self.shown:
+                return
+            if not url.startswith(("file://", "http://", "https://")):
+                self.install(None)
+                self.shown = url
+            elif os.path.exists(self.cached(url)):
+                self.install(self.cached(url))
+                self.shown = url
+            elif url not in self.pending:
+                self.pending.add(url)
+                threading.Thread(target=self.fetch, args=(url,), daemon=True).start()
+
+    def visible(self):
+        return bool(self.shown) and os.path.exists(COVER)
 
 
 def main():
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
-    last_art = None
+    covers = Covers()
     nudges = {}
     while True:
         found = [p for p in players() if p["status"] in ("Playing", "Paused")]
         if not found:
             out = {"text": "", "class": "stopped"}
-            last_art = update_cover("", last_art)
+            covers.show("")
         else:
             p = found[0]
+            # The click actions (play/pause, next, ...) act on the player shown here
+            with open(PLAYER_FILE, "w") as f:
+                f.write(p["playerName"])
             nudge_for_length(p, nudges)
             name = p["playerName"].lower()
             icon = PAUSED_ICON if p["status"] == "Paused" else next(
@@ -187,9 +239,9 @@ def main():
                 text += f"  <span alpha='60%'>{time_text}</span>"
             tooltip = "\n".join(html.escape(x) for x in (
                 p["title"], p["artist"], p["album"]) if x.strip()) + f"\n<i>{html.escape(p['playerName'])}</i>"
-            last_art = update_cover(p["mpris:artUrl"], last_art)
+            covers.show(p["mpris:artUrl"])
             # "nocover": no image next to the text, so the CSS rounds both ends of the pill
-            classes = [p["status"].lower()] + ([] if os.path.exists(COVER) else ["nocover"])
+            classes = [p["status"].lower()] + ([] if covers.visible() else ["nocover"])
             out = {"text": text, "tooltip": tooltip, "class": classes, "alt": name}
         print(json.dumps(out), flush=True)
         time.sleep(0.5)

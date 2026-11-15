@@ -33,7 +33,7 @@
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
-    "format-muted": "\uf6a9 muted",
+    "format-muted": "\udb81\udf5f muted",
     "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
     "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
   },
@@ -72,7 +72,30 @@
     "on-click": "~/bin/hypr-power"
   },
   // Extra modules for the richer bar of the "islands" look
-  "memory": { "format": "\udb80\udf5b {percentage}%", "interval": 5 },
+  "memory": { "format": "\udb80\udf5b {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB" },
+  // CPU, RAM and GPU share one pill
+  "group/stats": { "orientation": "horizontal", "modules": ["custom/cpu", "memory", "custom/gpu"] },
+  // Volume: click the level to slide out a slider and a mute button, click again to hide them.
+  // Scrolling on the level changes the volume as before.
+  "group/audio": {
+    "orientation": "horizontal",
+    "drawer": { "click-to-reveal": true, "transition-duration": 250, "transition-left-to-right": true },
+    "modules": ["pulseaudio#level", "pulseaudio/slider", "custom/mute"]
+  },
+  "pulseaudio#level": {
+    "format": "{icon} {volume}%",
+    "format-muted": "\udb81\udf5f muted",
+    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
+    "tooltip-format": "{desc}: {volume}%"
+  },
+  "pulseaudio/slider": { "min": 0, "max": 100, "orientation": "horizontal" },
+  "custom/mute": {
+    "exec": "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo '\udb81\udf5f' || echo '\udb81\udd7e'",
+    "interval": 2,
+    "signal": 9,
+    "tooltip-format": "Mute / unmute",
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; pkill -RTMIN+9 -x waybar"
+  },
   // AI: Claude Code usage and the loaded local model, like the tmux status bar (scripts/ai.sh)
   "custom/claude": {
     "exec": "~/.config/waybar/scripts/ai.sh claude",
@@ -105,22 +128,23 @@
     "separate-outputs": true
   },
   // Media: cover art plus "Title \u00b7 Artist" from any MPRIS player (scripts/media.py).
-  // Click play/pause, right click next, middle click previous, scroll seeks.
+  // Click play/pause, right click next, middle click previous, scroll seeks; all act on the
+  // shown player (scripts/media-ctl.sh).
   "image#cover": {
     "exec": "f=\"$XDG_RUNTIME_DIR/waybar-cover.png\"; [ -f \"$f\" ] && echo \"$f\"",
     "size": 26,
     "signal": 8,
-    "on-click": "playerctl play-pause"
+    "on-click": "~/.config/waybar/scripts/media-ctl.sh play-pause"
   },
   "custom/media": {
     "exec": "~/.config/waybar/scripts/media.py",
     "return-type": "json",
     "max-length": 60,
     "escape": false,
-    "on-click": "playerctl play-pause",
-    "on-click-right": "playerctl next",
-    "on-click-middle": "playerctl previous",
-    "on-scroll-up": "playerctl position 5+",
-    "on-scroll-down": "playerctl position 5-"
+    "on-click": "~/.config/waybar/scripts/media-ctl.sh play-pause",
+    "on-click-right": "~/.config/waybar/scripts/media-ctl.sh next",
+    "on-click-middle": "~/.config/waybar/scripts/media-ctl.sh previous",
+    "on-scroll-up": "~/.config/waybar/scripts/media-ctl.sh position 5+",
+    "on-scroll-down": "~/.config/waybar/scripts/media-ctl.sh position 5-"
   }
 }

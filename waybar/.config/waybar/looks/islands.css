@@ -27,11 +27,9 @@ window#waybar {
 #clock,
 #custom-ai-model,
 #custom-claude,
-#custom-cpu,
-#memory,
-#custom-gpu,
+#stats,
 #idle_inhibitor,
-#pulseaudio,
+#audio,
 #network,
 #tray,
 #custom-notification,
@@ -46,6 +44,56 @@ window#waybar {
 
 #workspaces {
   padding: 4px;
+}
+
+/* One pill for CPU, RAM and GPU */
+#stats {
+  padding: 0 6px;
+}
+
+#custom-cpu,
+#memory,
+#custom-gpu {
+  padding: 0 8px;
+}
+
+/* Volume pill: level, then (after a click) slider and mute button */
+#audio {
+  padding: 0 6px;
+}
+
+#pulseaudio,
+#custom-mute {
+  padding: 0 8px;
+}
+
+#pulseaudio-slider {
+  min-width: 110px;
+  margin: 0 4px;
+}
+
+#pulseaudio-slider slider {
+  min-height: 12px;
+  min-width: 12px;
+  border-radius: 50%;
+  background: @foreground;
+  box-shadow: none;
+  border: none;
+}
+
+#pulseaudio-slider trough {
+  min-height: 6px;
+  border-radius: 3px;
+  background: @current-line;
+}
+
+#pulseaudio-slider highlight {
+  border-radius: 3px;
+  background: linear-gradient(90deg, @purple, @pink);
+}
+
+#custom-mute {
+  color: @pink;
 }
 
 #workspaces button {
@@ -146,6 +194,10 @@ window#waybar.empty #window {
 
 #pulseaudio {
   color: @cyan;
+}
+
+#pulseaudio.muted {
+  color: @comment;
 }
 
 #network {
