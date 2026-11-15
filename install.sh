@@ -649,6 +649,18 @@ EOF
         log "${HOME}/.gitconfig.local already exists — skipping."
     fi
 
+    # .tmux.local — private tmux settings (weather location of the Dracula theme)
+    if [[ ! -f "$HOME/.tmux.local" ]]; then
+        cat >"$HOME/.tmux.local" <<'EOF'
+# ~/.tmux.local
+# Machine-specific tmux config, sourced by ~/.tmux.conf before the plugins load.
+# This file is NOT tracked in git.
+
+# set -g @dracula-fixed-location "Berlin"
+EOF
+        log "Created ${HOME}/.tmux.local"
+    fi
+
     # ~/.ssh/allowed_signers — required for local signature verification
     if [[ ! -f "$HOME/.ssh/allowed_signers" ]]; then
         mkdir -p "$HOME/.ssh"
