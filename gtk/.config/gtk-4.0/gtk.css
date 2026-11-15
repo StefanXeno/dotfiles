@@ -1,2 +1,14 @@
 /* GTK 4 / libadwaita apps ignore gtk-theme-name; load the Dracula styles directly. */
 @import url("file:///usr/share/themes/Dracula/gtk-4.0/gtk-dark.css");
+
+/* Dracula draws every focus outline dashed; Ghostty showed it as a dashed line along the top
+   of the focused terminal. Solid outlines elsewhere, none on the terminal surface (glarea). */
+* {
+  outline-style: solid;
+}
+
+glarea,
+glarea:focus,
+glarea:focus-visible {
+  outline: none;
+}
