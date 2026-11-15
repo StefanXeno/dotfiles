@@ -14,7 +14,7 @@ description: Stow package layout, secrets policy, and dotfiles repo structure
 
 ## Not stowed
 
-These live only in the repo clone (see `.stow-global-ignore`): `docs/`, `test/`, `ai/`, `install.sh`, `README.md`, `.github/`, `windows-terminal/` (synced with `zsh/bin/wt-settings`), and the tooling files in the root (`Makefile`, `.pre-commit-config.yaml`, `.editorconfig`, `renovate.json`, `AGENTS.md`, `CLAUDE.md`, `opencode.json`).
+These live only in the repo clone (stow only ever runs on the package directories): `docs/`, `test/`, `ai/`, `install.sh`, `README.md`, `.github/`, `windows-terminal/` (synced with `zsh/bin/wt-settings`), and the tooling files in the root (`Makefile`, `.pre-commit-config.yaml`, `.editorconfig`, `renovate.json`, `AGENTS.md`, `CLAUDE.md`, `opencode.json`).
 
 `docs/cheatsheets/` is **not** symlinked — `cs` / `Ctrl+H` need `DOTFILES_DIR` (default `~/dotfiles`, set in `~/.zshrc.local` by `install.sh`).
 
