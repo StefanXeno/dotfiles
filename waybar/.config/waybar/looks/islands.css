@@ -23,10 +23,12 @@ window#waybar {
 }
 
 #workspaces,
-#mpris,
+#window,
+#media,
 #clock,
 #cpu,
 #memory,
+#custom-gpu,
 #idle_inhibitor,
 #pulseaudio,
 #network,
@@ -53,6 +55,12 @@ window#waybar {
   background: @current-line;
 }
 
+/* Shown on the other monitor, not focused */
+#workspaces button.visible {
+  color: @purple;
+  box-shadow: inset 0 0 0 2px alpha(@purple, 0.6);
+}
+
 #workspaces button.active {
   background: @purple;
   color: @background;
@@ -63,7 +71,35 @@ window#waybar {
   color: @background;
 }
 
-#mpris {
+/* Focused window title; the pill disappears on an empty workspace */
+#window {
+  color: @foreground;
+  font-weight: normal;
+}
+
+window#waybar.empty #window {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Media pill: round cover on the left, track in green, dimmed when paused */
+#media {
+  padding: 0 14px 0 5px;
+}
+
+#image.cover {
+  margin-right: 8px;
+}
+
+#custom-media {
+  color: @green;
+}
+
+#custom-media.paused {
+  color: @comment;
+}
+
+#custom-gpu {
   color: @green;
 }
 

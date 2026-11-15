@@ -1,4 +1,5 @@
-// Look "islands": every module on its own pill, plus CPU, memory and media (modules in modules.jsonc)
+// Look "islands": every module on its own pill, plus window title, media, CPU, memory and GPU
+// (modules in modules.jsonc)
 {
   "layer": "top",
   "position": "top",
@@ -7,8 +8,10 @@
   "margin-left": 14,
   "margin-right": 14,
   "spacing": 0,
-  "modules-left": ["hyprland/workspaces", "mpris"],
-  "modules-center": ["clock"],
-  "modules-right": ["cpu", "memory", "idle_inhibitor", "pulseaudio", "network", "tray", "custom/notification", "custom/power"],
+  "modules-left": ["hyprland/workspaces", "hyprland/window"],
+  "modules-center": ["clock", "group/media"],
+  "modules-right": ["cpu", "memory", "custom/gpu", "idle_inhibitor", "pulseaudio", "network", "tray", "custom/notification", "custom/power"],
+  // Cover and track share one pill
+  "group/media": { "orientation": "horizontal", "modules": ["image#cover", "custom/media"] },
   "include": ["~/.config/waybar/modules.jsonc"]
 }

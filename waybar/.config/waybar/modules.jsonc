@@ -1,5 +1,25 @@
 // Waybar module definitions shared by every look (config.jsonc and looks/*.jsonc)
 {
+  // Workspace number plus an icon per open app (unknown apps get a generic window icon)
+  "hyprland/workspaces": {
+    "format": "{name} {windows}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "",
+    "window-rewrite": {
+      "class<firefox>": "󰈹",
+      "class<google-chrome>": "",
+      "class<com.mitchellh.ghostty>": "",
+      "class<org.kde.dolphin>": "",
+      "class<spotify|Spotify>": "",
+      "class<vesktop>": "",
+      "class<steam>": "",
+      "class<steam_app_.*>": "",
+      "class<heroic>": "",
+      "class<net.lutris.Lutris|lutris>": "",
+      "class<code|cursor>": "󰨞",
+      "class<Bitwarden>": ""
+    }
+  },
   "clock": {
     "format": "{:%a %d.%m. %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>"
@@ -54,11 +74,36 @@
   // Extra modules for the richer bar of the "islands" look
   "cpu": { "format": "\uf2db {usage}%", "interval": 5 },
   "memory": { "format": "\udb80\udf5b {percentage}%", "interval": 5 },
-  "mpris": {
-    "format": "{player_icon} {dynamic}",
-    "format-paused": "{status_icon} {dynamic}",
-    "dynamic-len": 40,
-    "player-icons": { "default": "\uf04b" },
-    "status-icons": { "paused": "\uf04c" }
+  "custom/gpu": {
+    "format": "\udb82\udcae {}",
+    "exec": "nvidia-smi --query-gpu=temperature.gpu,utilization.gpu --format=csv,noheader,nounits | awk -F', ' '{printf \"%.0f\u00b0C %s%%\", $1, $2}'",
+    "exec-if": "command -v nvidia-smi",
+    "interval": 5,
+    "tooltip-format": "GPU temperature and load"
+  },
+  // Title of the focused window
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 50,
+    "separate-outputs": true
+  },
+  // Media: cover art plus "Title \u00b7 Artist" from any MPRIS player (scripts/media.py).
+  // Click play/pause, right click next, middle click previous, scroll seeks.
+  "image#cover": {
+    "exec": "f=\"$XDG_RUNTIME_DIR/waybar-cover.png\"; [ -f \"$f\" ] && echo \"$f\"",
+    "size": 26,
+    "signal": 8,
+    "on-click": "playerctl play-pause"
+  },
+  "custom/media": {
+    "exec": "~/.config/waybar/scripts/media.py",
+    "return-type": "json",
+    "max-length": 70,
+    "escape": false,
+    "on-click": "playerctl play-pause",
+    "on-click-right": "playerctl next",
+    "on-click-middle": "playerctl previous",
+    "on-scroll-up": "playerctl position 5+",
+    "on-scroll-down": "playerctl position 5-"
   }
 }
