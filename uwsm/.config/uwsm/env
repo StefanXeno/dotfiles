@@ -6,6 +6,9 @@ export QT_QPA_PLATFORMTHEME="qt6ct"
 export ELECTRON_OZONE_PLATFORM_HINT=auto
 # GTK handles compose itself; its Wayland IM module ignores Caps compose under Hyprland
 export GTK_IM_MODULE=simple
+# Firefox: nvidia-vaapi-driver refuses to start inside the RDD sandbox, so video decoding falls
+# back to the CPU. Trade-off: the media decoder process runs unsandboxed (web content stays sandboxed)
+export MOZ_DISABLE_RDD_SANDBOX=1
 export HYPRCURSOR_THEME="Dracula-cursors"
 export HYPRCURSOR_SIZE=24
 export XCURSOR_THEME="Dracula-cursors"
