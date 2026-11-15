@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Exit 0 while a Waybar pill shows <what> (claude-usage, ai-model), so the prompt and the tmux
+# status bar can leave it out instead of showing it twice. The pills (waybar scripts/ai.sh) touch
+# $XDG_RUNTIME_DIR/waybar-<what> on every refresh; a marker older than 90 s means no bar shows it
+# (other look, Waybar not running). Without Hyprland there is no marker at all.
+#
+#   waybar-shows claude-usage && echo "the bar shows it"
+marker="${XDG_RUNTIME_DIR:-/tmp}/waybar-${1:?usage: waybar-shows <what>}"
+[[ -f "$marker" ]] && (($(date +%s) - $(stat -c %Y "$marker") < 90))

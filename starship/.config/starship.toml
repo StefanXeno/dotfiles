@@ -43,10 +43,10 @@ style   = 'bold #d97757'
 shell   = ['bash', '--noprofile', '--norc']
 
 # Local AI: name of the model currently loaded in Ollama. Empty output (hidden) when
-# Ollama is off or no model is loaded.
+# Ollama is off or no model is loaded, and hidden while the Waybar pill shows it.
 [custom.ollama]
 command = 'ollama-ai active'
-when    = '[ -z "${TMUX:-}" ]'
+when    = '[ -z "${TMUX:-}" ] && ! waybar-shows ai-model'
 format  = '([󰧑 $output]($style) )'
 style   = 'bold #7aa2f7'
 shell   = ['bash', '--noprofile', '--norc']
