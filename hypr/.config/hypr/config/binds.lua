@@ -185,6 +185,7 @@ hl.define_submap("prefix", function()
     hl.bind("T",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-look")))
     hl.bind("P",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-power")))
     hl.bind("W",      then_reset(hl.dsp.exec_cmd("waypaper --folder ~/.config/hypr/wallpapers --backend awww")))
+    hl.bind("V",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/waybar/scripts/vpn.sh menu")))
     for i = 1, 9 do
         hl.bind(digitCode(i), then_reset(hl.dsp.focus({ workspace = i })))
     end

@@ -44,6 +44,7 @@
 | Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
 | Switch look | `Super` + `A`, then `t` | Pick a desktop look: islands (standard), classic, glass, neon |
 | Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor |
+| VPN | `Super` + `A`, then `v` | Pick a WireGuard tunnel to connect or disconnect |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
 | Leave the prefix | `Esc` | Back to normal keys without doing anything |
 
@@ -89,7 +90,9 @@
 | Keep awake | Click the eye in Waybar | Green: no lock and no screen off while it is on |
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |
-| Volume | Media keys or click the volume in Waybar | Click mutes; the media keys show a popup |
+| Volume | Media keys or click the volume in Waybar | Click slides out a slider and a mute button; the media keys show a popup |
+| VPN | Click the shield in Waybar (islands look) | Click connects/disconnects the tunnel, right-click picks one; green while connected |
+| Calendar | Click the clock in Waybar | Opens a calendar, click again (or Escape) to close |
 | Media | Click the track in Waybar (islands look) | Click play/pause, right-click next, middle-click previous, scroll seeks |
 | Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
 

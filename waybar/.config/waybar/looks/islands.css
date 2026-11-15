@@ -30,6 +30,7 @@ window#waybar {
 #stats,
 #idle_inhibitor,
 #audio,
+#custom-vpn,
 #network,
 #tray,
 #custom-notification,
@@ -203,6 +204,15 @@ window#waybar.empty #window {
 
 #network {
   color: @pink;
+}
+
+/* VPN: dim while off, green while a tunnel is up */
+#custom-vpn {
+  color: @comment;
+}
+
+#custom-vpn.up {
+  color: @green;
 }
 
 #idle_inhibitor.activated {

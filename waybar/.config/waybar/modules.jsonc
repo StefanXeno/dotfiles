@@ -75,6 +75,14 @@
   },
   // Extra modules for the richer bar of the "islands" look
   "memory": { "format": "\udb80\udf5b {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB" },
+  // WireGuard (scripts/vpn.sh): green with the tunnel name while connected. Click switches the
+  // tunnel on/off, right click picks one in walker (also Super + A, then v)
+  "custom/vpn": {
+    "exec": "~/.config/waybar/scripts/vpn.sh status",
+    "return-type": "json",
+    "on-click": "~/.config/waybar/scripts/vpn.sh toggle",
+    "on-click-right": "~/.config/waybar/scripts/vpn.sh menu"
+  },
   // CPU, RAM and GPU share one pill
   "group/stats": { "orientation": "horizontal", "modules": ["custom/cpu", "memory", "custom/gpu"] },
   // Volume: click the level to slide out a slider and a mute button, click again to hide them.
