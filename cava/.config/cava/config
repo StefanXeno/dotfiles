@@ -1,0 +1,21 @@
+# cava (https://github.com/karlstav/cava): audio visualizer in Dracula colors
+[general]
+framerate = 60
+bar_width = 2
+bar_spacing = 1
+
+[input]
+method = pipewire
+
+[output]
+method = noncurses
+
+[color]
+gradient = 1
+gradient_color_1 = '#8be9fd'
+gradient_color_2 = '#bd93f9'
+gradient_color_3 = '#ff79c6'
+gradient_color_4 = '#ff5555'
+
+[smoothing]
+noise_reduction = 77
