@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# What is playing, for the lock screen (hypr/.config/hypr/hyprlock.conf):
+#
+#   hyprlock-media cover   path of the cover art (a local copy, also for http covers like Spotify's)
+#   hyprlock-media text    "Title · Artist", empty when nothing plays
+#   hyprlock-media weather condition and temperature from wttr.in; the place comes from
+#                          ~/.config/hypr/weather.local (one line, e.g. "Berlin"), else from the IP
+set -uo pipefail
+
+CACHE="${XDG_RUNTIME_DIR:-/tmp}/hyprlock-cover"
+
+playing() {
+    [[ "$(playerctl status 2>/dev/null)" =~ ^(Playing|Paused)$ ]]
+}
+
+case "${1:-}" in
+    cover)
+        playing || exit 0
+        url="$(playerctl metadata mpris:artUrl 2>/dev/null)"
+        case "$url" in
+            file://*) path="${url#file://}"; printf '%s\n' "${path//%20/ }" ;;
+            http*)
+                if [[ "$(cat "$CACHE.url" 2>/dev/null)" != "$url" ]]; then
+                    curl -fsSL --max-time 5 -o "$CACHE.img" "$url" && printf '%s' "$url" >"$CACHE.url"
+                fi
+                [[ -f "$CACHE.img" ]] && echo "$CACHE.img"
+                ;;
+        esac
+        ;;
+    text)
+        playing || exit 0
+        title="$(playerctl metadata --format '{{markup_escape(trunc(title, 60))}}' 2>/dev/null)"
+        artist="$(playerctl metadata --format '{{markup_escape(artist)}}' 2>/dev/null)"
+        printf '%s%s\n' "$title" "${artist:+ · $artist}"
+        ;;
+    weather)
+        place="$(head -n1 "$HOME/.config/hypr/weather.local" 2>/dev/null)"
+        curl -fsS --max-time 5 "https://wttr.in/${place// /+}?format=%c+%t" 2>/dev/null | sed 's/+//; s/  */ /g'
+        ;;
+    *)
+        echo "usage: hyprlock-media cover|text|weather" >&2
+        exit 2
+        ;;
+esac
