@@ -22,6 +22,8 @@ These apply to every project on every machine. Project rules (`AGENTS.md`, `.cla
   success for something you did not run.
 - Keep changes small and in the style of the surrounding code (naming, comment density, idiom).
   No unrequested refactors.
+- When a change makes docs stale (README, docs, cheatsheets, agent rules, comments, checklists),
+  update them in the same change, or say which ones still need it.
 - Ask only when needed: 1-2 targeted questions if a request is vague, one with a recommendation
   if a decision is really mine. Otherwise act on sensible defaults and tell me what you chose.
 
@@ -43,10 +45,12 @@ These apply to every project on every machine. Project rules (`AGENTS.md`, `.cla
   me to run, never edit `autoMode` yourself. Repo-specific: offer a bullet for that repo's `AGENTS.md`.
 
 ## My machines
-- WSL2 Ubuntu on Windows, and Ubuntu in Docker. Shell: zsh. Tools come from mise.
+- Main PC: CachyOS with Hyprland (native Linux). Elsewhere: WSL2 Ubuntu on Windows and Ubuntu in
+  Docker. Shell: zsh. Tools come from mise.
 - Config files in `~` are GNU Stow symlinks into `~/dotfiles` (a public repo): edit the repo
   file, never append to `~/.zshrc`. Private or machine-specific settings go into `*.local` files.
-- Local AI: Ollama runs on the Windows host, opencode runs in WSL.
+- Local AI: Ollama runs locally on the main PC (systemd service, localhost:11434); under WSL it
+  runs on the Windows host. opencode runs next to the shell.
 
 ## Adding global rules
 - To add or change a rule for all projects, use the `add-global-rule` skill (`/add-global-rule <rule>`).
