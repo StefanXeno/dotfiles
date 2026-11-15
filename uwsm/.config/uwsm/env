@@ -2,7 +2,8 @@
 export BROWSER=firefox
 export TERM=xterm-kitty
 export QT_QPA_PLATFORM="wayland;xcb"
-export QT_QPA_PLATFORMTHEME="qt6ct"
+# "qt5ct" reaches both: Qt 5 apps (VLC) load qt5ct, and qt6ct answers to the name too
+export QT_QPA_PLATFORMTHEME="qt5ct"
 export ELECTRON_OZONE_PLATFORM_HINT=auto
 # GTK handles compose itself; its Wayland IM module ignores Caps compose under Hyprland
 export GTK_IM_MODULE=simple
