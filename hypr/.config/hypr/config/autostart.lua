@@ -58,8 +58,14 @@ end
 
 hl.on("hyprland.start", function ()
     local autologin = autologin_enabled()
-    if autologin then
-        hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr-autolock")
+    local autolock = os.getenv("HOME") .. "/bin/hypr-autolock"
+    local autolock_file = autologin and io.open(autolock, "r")
+    if autolock_file then
+        autolock_file:close()
+        hl.exec_cmd(autolock)
+    elseif autologin then
+        -- Script not stowed yet (make stow): lock directly, the shell starts after a fixed delay
+        hl.exec_cmd("hyprlock --immediate-render --grace 0")
     end
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     -- walker needs its backend (elephant) first; service mode makes walker open instantly
@@ -73,8 +79,10 @@ hl.on("hyprland.start", function ()
     -- copied passwords do not stay in ~/.cache/cliphist
     hl.exec_cmd("sh -c 'cliphist wipe; exec wl-paste --watch cliphist store'")
     hl.exec_cmd("xhost +SI:localuser:root")
-    if autologin then
+    if autolock_file then
         start_shell_when_locked(LOCK_POLL_TRIES)
+    elseif autologin then
+        hl.timer(start_visible_shell, { timeout = 1500, type = "oneshot" })
     else
         start_visible_shell()
     end
