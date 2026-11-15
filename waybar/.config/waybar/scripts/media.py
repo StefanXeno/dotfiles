@@ -37,6 +37,9 @@ RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 COVER = os.path.join(RUNTIME, "waybar-cover.png")
 CACHE = os.path.join(RUNTIME, "waybar-covers")
 PLAYER_FILE = os.path.join(RUNTIME, "waybar-media-player")
+# Larger square copy of the current cover for the lock screen (hypr/.config/hypr/hyprlock.conf),
+# kept up to date so hyprlock shows it at once instead of after its first reload
+LOCK_COVER = os.path.expanduser("~/.cache/hyprlock/cover.png")
 FIELDS = ["status", "playerName", "title", "artist", "album", "position", "mpris:length", "mpris:artUrl"]
 SEP = "\x1f"
 
@@ -128,6 +131,14 @@ def nudge_for_length(p, nudges):
     subprocess.run(player + ["play"], check=False)
 
 
+def square_cover(src, dst, size=256):
+    """Centered square crop of the cover as PNG (hyprlock rounds the corners itself)."""
+    pb = GdkPixbuf.Pixbuf.new_from_file(src)
+    side = min(pb.get_width(), pb.get_height())
+    pb = pb.new_subpixbuf((pb.get_width() - side) // 2, (pb.get_height() - side) // 2, side, side)
+    pb.scale_simple(size, size, GdkPixbuf.InterpType.BILINEAR).savev(dst, "png", [], [])
+
+
 def round_cover(path, size=64, radius=14):
     """Crop the cover to a centered square (video thumbnails are wide) with rounded corners."""
     pb = GdkPixbuf.Pixbuf.new_from_file(path)
@@ -158,20 +169,21 @@ class Covers:
         self.pending = set()
         self.lock = threading.Lock()
         os.makedirs(CACHE, exist_ok=True)
+        os.makedirs(os.path.dirname(LOCK_COVER), exist_ok=True)
 
     def cached(self, url):
         return os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest() + ".png")
 
     def install(self, path):
-        """Put a cover in place (path None removes it) and tell Waybar to reload the image."""
-        if path:
-            shutil.copyfile(path, COVER + ".tmp")
-            os.replace(COVER + ".tmp", COVER)
-        else:
-            try:
-                os.remove(COVER)
-            except FileNotFoundError:
-                pass
+        """Put a cover in place (path None removes it), with its lock screen copy, and tell
+        Waybar to reload the image."""
+        for src, dst in ((path, COVER), (path and path[:-4] + "-lock.png", LOCK_COVER)):
+            if src and os.path.exists(src):
+                shutil.copyfile(src, dst + ".tmp")
+                os.replace(dst + ".tmp", dst)
+            else:
+                with contextlib.suppress(FileNotFoundError):
+                    os.remove(dst)
         subprocess.run(["pkill", f"-RTMIN+{COVER_SIGNAL}", "-x", "waybar"], check=False)
 
     def fetch(self, url):
@@ -182,6 +194,7 @@ class Covers:
             else:
                 with urllib.request.urlopen(url, timeout=5) as r, open(tmp, "wb") as f:
                     f.write(r.read())
+            square_cover(tmp, self.cached(url)[:-4] + "-lock.png")
             round_cover(tmp)
             os.replace(tmp, self.cached(url))
         except (OSError, GLib.Error):

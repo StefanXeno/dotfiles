@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # What is playing, for the lock screen (hypr/.config/hypr/hyprlock.conf):
 #
-#   hyprlock-media cover   path of the cover art (a local copy, also for http covers like Spotify's)
+#   hyprlock-media cover   path of the cover art: the Waybar media module's copy, else a local
+#                          copy (also for http covers like Spotify's)
 #   hyprlock-media text    "Title · Artist", empty when nothing plays
 #   hyprlock-media weather condition and temperature from wttr.in; the place comes from
 #                          ~/.config/hypr/weather.local (one line, e.g. "Berlin"), else from the IP
@@ -31,6 +32,12 @@ case "${1:-}" in
     cover)
         pick_player || exit 0
         url="$(meta mpris:artUrl)"
+        # The Waybar media module keeps a lock screen copy of every cover (waybar scripts/media.py)
+        bar_cover="${XDG_RUNTIME_DIR:-/tmp}/waybar-covers/$(printf '%s' "$url" | sha1sum | cut -d' ' -f1)-lock.png"
+        if [[ -n "$url" && -f "$bar_cover" ]]; then
+            echo "$bar_cover"
+            exit 0
+        fi
         case "$url" in
             file://*) path="${url#file://}"; printf '%s\n' "${path//%20/ }" ;;
             http*)
