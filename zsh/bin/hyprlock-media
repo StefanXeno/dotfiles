@@ -39,7 +39,11 @@ case "${1:-}" in
             exit 0
         fi
         case "$url" in
-            file://*) path="${url#file://}"; printf '%s\n' "${path//%20/ }" ;;
+            file://*)
+                # Percent-decode the whole path (umlauts arrive as %C3%A4, not only %20)
+                path="${url#file://}"
+                printf '%b\n' "${path//%/\\x}"
+                ;;
             http*)
                 # hyprlock picks the image decoder by the file extension
                 if [[ "$(cat "$CACHE.url" 2>/dev/null)" != "$url" ]]; then
