@@ -16,6 +16,8 @@ json() {
 
 case "${1:-}" in
     claude)
+        # Tells the prompt and tmux that the bar shows the usage (claude-usage show --terminal)
+        touch "${XDG_RUNTIME_DIR:-/tmp}/waybar-claude-usage"
         usage="$("$HOME/bin/claude-usage" show 2>/dev/null)"
         json "✻" "$usage" "Claude Code: 5-hour usage, time until it resets"
         ;;

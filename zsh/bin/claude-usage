@@ -5,12 +5,17 @@
 #                         stores the 5-hour window (used %, reset time) in a small cache file
 #   claude-usage show     print "42% 2h13m" for the prompt; prints nothing when the window has
 #                         no usage yet or already reset (so the prompt module disappears)
+#   claude-usage show --terminal
+#                         the same for the prompt and tmux, but nothing while the Waybar pill
+#                         shows it (Hyprland only; it refreshes BAR_MARKER every 30 s)
 #
 # Claude Code only exposes rate limits to the statusLine command, so the prompt shows the
 # state of the last Claude Code update — the reset time check keeps stale data from showing.
 set -uo pipefail
 
 CACHE_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/claude-usage.json"
+# Touched by the Waybar Claude pill (waybar/.config/waybar/scripts/ai.sh) on every refresh
+BAR_MARKER="${XDG_RUNTIME_DIR:-/tmp}/waybar-claude-usage"
 
 command -v jq >/dev/null || exit 0
 
@@ -32,8 +37,14 @@ cmd_record() {
     printf '5h: %.0f%%\n' "$pct"
 }
 
+# True while the Waybar pill shows the usage (marker refreshed within the last 90 s)
+shown_in_bar() {
+    [[ -f "$BAR_MARKER" ]] && (($(date +%s) - $(stat -c %Y "$BAR_MARKER") < 90))
+}
+
 cmd_show() {
     local pct reset now left
+    [[ "${1:-}" == --terminal ]] && shown_in_bar && return 0
     [[ -r "$CACHE_FILE" ]] || return 0
     pct="$(jq -r '.used_percentage // 0 | floor' "$CACHE_FILE" 2>/dev/null)" || return 0
     reset="$(jq -r '.resets_at // 0 | floor' "$CACHE_FILE" 2>/dev/null)" || return 0
@@ -49,9 +60,9 @@ cmd_show() {
 
 case "${1:-}" in
     record) cmd_record ;;
-    show) cmd_show ;;
+    show) cmd_show "${2:-}" ;;
     *)
-        echo "usage: claude-usage record|show" >&2
+        echo "usage: claude-usage record|show [--terminal]" >&2
         exit 2
         ;;
 esac

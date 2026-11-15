@@ -10,7 +10,8 @@ set -uo pipefail
 # Resolve the real directory: ~/bin/tmux-ai-status is a stow symlink into the repo.
 HERE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 
-usage="$("$HERE/claude-usage" show 2>/dev/null)"
+# --terminal: nothing while the Waybar pill shows the usage (Hyprland)
+usage="$("$HERE/claude-usage" show --terminal 2>/dev/null)"
 model="$("$HERE/ollama-ai" active 2>/dev/null)"
 
 out=""
