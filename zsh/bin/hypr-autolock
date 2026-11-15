@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# First lock of an autologin session (started by hypr/.config/hypr/config/autostart.lua): greetd
+# logs in without a password, so hyprlock is the login screen. Fail closed: the desktop only starts
+# once hyprlock runs (the marker below, which autostart.lua waits for); if hyprlock does not come
+# up, the session ends instead of staying open without a lock. greetd then starts a new session,
+# so a broken hyprlock means a restart loop: switch to another console (Ctrl + Alt + F2), log in
+# there and fix it (journalctl -t hypr-autolock).
+set -uo pipefail
+
+READY="${XDG_RUNTIME_DIR:-/tmp}/hypr-lock-ready-${HYPRLAND_INSTANCE_SIGNATURE:-none}"
+# hyprlock exits at once on a broken config or a missing library; give it this long to lock
+CHECK_AFTER_S=1
+
+rm -f "$READY"
+# Draw at once (no waiting for resources, no grace period) and fade in from black
+hyprlock --immediate-render --grace 0 &
+pid=$!
+sleep "$CHECK_AFTER_S"
+if kill -0 "$pid" 2>/dev/null; then
+    touch "$READY"
+    wait "$pid"
+else
+    logger -t hypr-autolock "hyprlock did not start: ending the session instead of leaving it unlocked"
+    exec uwsm stop
+fi

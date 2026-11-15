@@ -486,7 +486,7 @@ stow_dotfiles() {
     fi
 
     local bin_script
-    for bin_script in notify-send ai-chooser ollama-ai wt-settings claude-usage claude-automode tmux-ai-status hypr-nav hyprpm-sync hypr-look hypr-power; do
+    for bin_script in notify-send ai-chooser ollama-ai wt-settings claude-usage claude-automode tmux-ai-status hypr-nav hyprpm-sync hypr-look hypr-power hypr-autolock; do
         # Only when needed: chmod fails with EPERM on files we do not own (rootless Docker maps
         # the host user to root, so the repo mount is not owned by the container user).
         if [[ -f "$DOTFILES_DIR/zsh/bin/$bin_script" && ! -x "$DOTFILES_DIR/zsh/bin/$bin_script" ]]; then

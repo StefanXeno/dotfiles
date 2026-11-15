@@ -24,7 +24,7 @@ elseif autologin_enabled() then
 end
 
 -- What can be seen: wallpaper, Waybar, and hyprpm-sync (opens a terminal after Hyprland updates).
--- With autologin it starts only after hyprlock is up, so the desktop never shows before the lock.
+-- With autologin it starts only once hyprlock is up, so the desktop never shows without the lock.
 local function start_visible_shell()
     -- hyprlock hides the cursor on the lock screen itself from here on
     local f = io.open(started_marker, "w")
@@ -39,13 +39,27 @@ local function start_visible_shell()
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hyprpm-sync")
 end
 
-local LOCK_FIRST_DELAY_MS = 1500
+-- Autologin: zsh/bin/hypr-autolock starts hyprlock and touches this marker once it runs; without
+-- hyprlock it ends the session. The shell starts only after the marker shows up (fail closed).
+local lock_ready = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-lock-ready-"
+    .. (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "none")
+local LOCK_POLL_MS = 250
+local LOCK_POLL_TRIES = 40 -- 10 s; hypr-autolock decides after 1 s
+
+local function start_shell_when_locked(tries)
+    local f = io.open(lock_ready, "r")
+    if f then
+        f:close()
+        start_visible_shell()
+    elseif tries > 0 then
+        hl.timer(function() start_shell_when_locked(tries - 1) end, { timeout = LOCK_POLL_MS, type = "oneshot" })
+    end
+end
 
 hl.on("hyprland.start", function ()
     local autologin = autologin_enabled()
     if autologin then
-        -- Draw at once (no waiting for resources, no grace period) and fade in from black
-        hl.exec_cmd("hyprlock --immediate-render --grace 0")
+        hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr-autolock")
     end
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     -- walker needs its backend (elephant) first; service mode makes walker open instantly
@@ -58,7 +72,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wl-paste --watch cliphist store")
     hl.exec_cmd("xhost +SI:localuser:root")
     if autologin then
-        hl.timer(start_visible_shell, { timeout = LOCK_FIRST_DELAY_MS, type = "oneshot" })
+        start_shell_when_locked(LOCK_POLL_TRIES)
     else
         start_visible_shell()
     end
