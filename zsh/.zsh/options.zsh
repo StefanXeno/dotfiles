@@ -26,8 +26,15 @@ export PATH="$HOME/.local/bin:$PATH"
 # (e.g. decrypting files, password managers). Remove if you go fully SSH-only.
 export GPG_TTY=$(tty)
 
-# less with syntax highlighting (requires source-highlight package)
-export LESSOPEN="| /usr/share/source-highlight/src-hilite-lesspipe.sh %s"
+# less with syntax highlighting (requires source-highlight package; Ubuntu and Arch install the
+# lesspipe script in different places)
+for _lesspipe in /usr/share/source-highlight/src-hilite-lesspipe.sh /usr/bin/src-hilite-lesspipe.sh; do
+    if [[ -x "$_lesspipe" ]]; then
+        export LESSOPEN="| $_lesspipe %s"
+        break
+    fi
+done
+unset _lesspipe
 export LESS=' -R '
 
 # colorize plugin config (requires python3-pygments package)
