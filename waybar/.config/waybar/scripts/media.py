@@ -12,6 +12,7 @@ script does a short pause + play when a new track starts (see nudge_for_length).
 report no length get only the title instead of a time stuck at 00:00.
 """
 import contextlib
+import fcntl
 import hashlib
 import html
 import json
@@ -228,21 +229,46 @@ class Covers:
         return bool(self.shown) and os.path.exists(COVER)
 
 
+class Leader:
+    """Waybar runs this script once per bar (monitor). Only the instance holding the lock fetches
+    covers, nudges browsers and records the player; the others only print the text, so two
+    instances never race over the cover files or nudge the same track twice. When the leader
+    exits (Waybar restart), another instance takes the lock over."""
+
+    def __init__(self):
+        self.file = open(os.path.join(RUNTIME, "waybar-media.lock"), "w")
+        self.held = False
+
+    def check(self):
+        if not self.held:
+            try:
+                fcntl.flock(self.file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.held = True
+            except BlockingIOError:
+                pass
+        return self.held
+
+
 def main():
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     covers = Covers()
+    leader = Leader()
     nudges = {}
     while True:
+        lead = leader.check()
         found = [p for p in players() if p["status"] in ("Playing", "Paused")]
         if not found:
             out = {"text": "", "class": "stopped"}
-            covers.show("")
+            if lead:
+                covers.show("")
         else:
             p = found[0]
-            # The click actions (play/pause, next, ...) act on the player shown here
-            with open(PLAYER_FILE, "w") as f:
-                f.write(p["playerName"])
-            nudge_for_length(p, nudges)
+            if lead:
+                # The click actions (play/pause, next, ...) act on the player shown here
+                with open(PLAYER_FILE, "w") as f:
+                    f.write(p["playerName"])
+                nudge_for_length(p, nudges)
+                covers.show(p["mpris:artUrl"])
             name = p["playerName"].lower()
             icon = PAUSED_ICON if p["status"] == "Paused" else next(
                 (i for key, i in PLAYER_ICONS.items() if key in name), DEFAULT_ICON)
@@ -252,13 +278,12 @@ def main():
                 text += f"  <span alpha='60%'>{time_text}</span>"
             tooltip = "\n".join(html.escape(x) for x in (
                 p["title"], p["artist"], p["album"]) if x.strip()) + f"\n<i>{html.escape(p['playerName'])}</i>"
-            covers.show(p["mpris:artUrl"])
             # "nocover": no image next to the text, so the CSS rounds both ends of the pill
-            classes = [p["status"].lower()] + ([] if covers.visible() else ["nocover"])
+            has_cover = covers.visible() if lead else os.path.exists(COVER)
+            classes = [p["status"].lower()] + ([] if has_cover else ["nocover"])
             out = {"text": text, "tooltip": tooltip, "class": classes, "alt": name}
         print(json.dumps(out), flush=True)
         time.sleep(0.5)
-
 
 if __name__ == "__main__":
     sys.exit(main())
