@@ -26,7 +26,7 @@ case "${1:-}" in
         model="$("$HOME/bin/ollama-ai" active 2>/dev/null)"
         model="${model//\"/}"
         # VRAM the model takes, from Ollama's API; "(70% GPU)" when part of it runs on the CPU
-        vram="$(curl -fsS --max-time 2 http://localhost:11434/api/ps 2>/dev/null | jq -r --arg m "$model" '
+        vram="$(curl -fsS --max-time 2 "http://${OLLAMA_HOST:-127.0.0.1}:11434/api/ps" 2>/dev/null | jq -r --arg m "$model" '
             .models[] | select(.name == $m) | (.size_vram / 1073741824 * 10 | round / 10 | tostring) + "G"
             + (if .size_vram < .size then " (\(.size_vram * 100 / .size | floor)% GPU)" else "" end)' 2>/dev/null)"
         json "󰧑" "${model}${vram:+ $vram}" "Local AI model loaded in Ollama and the VRAM it takes"
