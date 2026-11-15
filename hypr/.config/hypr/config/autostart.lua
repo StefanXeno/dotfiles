@@ -30,7 +30,8 @@ local function start_visible_shell()
     local f = io.open(started_marker, "w")
     if f then f:close() end
     hl.config({ cursor = { invisible = false } })
-    hl.exec_cmd("hyprpaper")
+    -- Wallpaper daemon (animated changes, remembers the wallpaper per monitor)
+    hl.exec_cmd("awww-daemon")
     -- Waybar and wallpaper for the chosen look (zsh/bin/hypr-look in the dotfiles)
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr-look start")
     -- Load the hyprpm plugins (hypr-dynamic-cursors, see mouse.lua); rebuilds them after a

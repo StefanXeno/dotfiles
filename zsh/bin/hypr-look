@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Switch between desktop looks: Hyprland decorations and animations (hypr/.config/hypr/looks/),
-# Waybar layout and style (waybar/.config/waybar/looks/) and the wallpaper.
+# Waybar layout and style (waybar/.config/waybar/looks/) and the wallpaper (awww, animated).
+# Other wallpapers, also one per monitor: waypaper (Super + A, then w).
 #
 #   hypr-look            pick a look in walker (bound to Super + A, then t)
 #   hypr-look <name>     switch to a look: islands (standard), classic, glass, neon
@@ -23,7 +24,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/hypr/look"
 saved_look() {
     local look
     look="$(cat "$STATE" 2>/dev/null)"
-    [[ -n "${WALLPAPER[$look]:-}" ]] && echo "$look" || echo islands
+    [[ -n "$look" && -n "${WALLPAPER[$look]:-}" ]] && echo "$look" || echo islands
 }
 
 start_bar_and_wallpaper() {
@@ -34,16 +35,28 @@ start_bar_and_wallpaper() {
     fi
     pkill -x waybar
     setsid waybar -c "$cfg" -s "$css" >/dev/null 2>&1 &
-    # hyprpaper may still be starting at login
+    set_wallpaper "$look" "${2:-}"
+}
+
+# awww-daemon brings back the last wallpaper of every monitor by itself (also one picked in
+# waypaper), so at login the look's wallpaper is only set on monitors that show none yet.
+set_wallpaper() {
+    local look="$1" mode="$2" image="$HYPR/wallpapers/${WALLPAPER[$1]}.png" state="" _
+    # awww-daemon may still be starting at login
     for _ in {1..20}; do
-        hyprctl hyprpaper wallpaper ",$HYPR/wallpapers/${WALLPAPER[$look]}.png" >/dev/null 2>&1 && break
+        state="$(awww query 2>/dev/null)" && break
         sleep 0.25
     done
+    if [[ "$mode" == start ]]; then
+        grep -q 'displaying: color' <<<"$state" || return 0
+    fi
+    awww img "$image" --transition-type grow --transition-pos 0.5,0.5 \
+        --transition-duration 1.2 --transition-fps 120 >/dev/null 2>&1
 }
 
 case "${1:-}" in
     start)
-        start_bar_and_wallpaper "$(saved_look)"
+        start_bar_and_wallpaper "$(saved_look)" start
         ;;
     "")
         pick="$(printf '%s\n' "${LOOKS[@]}" | walker --dmenu --placeholder "Look (now: $(saved_look))")" || exit 0

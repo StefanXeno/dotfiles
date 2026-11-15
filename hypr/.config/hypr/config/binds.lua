@@ -184,6 +184,7 @@ hl.define_submap("prefix", function()
     hl.bind("Z",      then_reset(hl.dsp.window.fullscreen({ mode = 1 })))
     hl.bind("T",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-look")))
     hl.bind("P",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-power")))
+    hl.bind("W",      then_reset(hl.dsp.exec_cmd("waypaper --folder ~/.config/hypr/wallpapers --backend awww")))
     for i = 1, 9 do
         hl.bind(digitCode(i), then_reset(hl.dsp.focus({ workspace = i })))
     end
