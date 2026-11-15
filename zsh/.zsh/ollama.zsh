@@ -5,13 +5,15 @@
 # (see zsh/bin/ai-chooser).
 
 # WSL2 NAT mode: the Windows host is the default gateway (changes after reboots).
-# Native Linux: Ollama runs locally. The name stays for the opencode config and service env.
+# Native Linux: Ollama runs locally. OLLAMA_HOST is also what the ollama CLI reads, so `ollama`
+# in WSL talks to the Windows host. Host only, no port or scheme: the opencode config and ai-lib.sh
+# build "http://$OLLAMA_HOST:11434" from it.
 if grep -qi microsoft /proc/version 2>/dev/null; then
-    OLLAMA_WIN_HOST="$(ip route show default 2>/dev/null | awk '{print $3; exit}')"
+    OLLAMA_HOST="$(ip route show default 2>/dev/null | awk '{print $3; exit}')"
 else
-    OLLAMA_WIN_HOST=127.0.0.1
+    OLLAMA_HOST=127.0.0.1
 fi
-export OLLAMA_WIN_HOST
+export OLLAMA_HOST
 
 [[ -d "$HOME/.opencode/bin" ]] && export PATH="$HOME/.opencode/bin:$PATH"
 
@@ -19,16 +21,16 @@ export OLLAMA_WIN_HOST
 export OPENCODE_ENABLE_EXA=1
 
 # opencode 2 runs a background service with its own persistent env. The config's
-# Ollama baseURL uses {env:OLLAMA_WIN_HOST}, so keep that env in sync with the current IP.
+# Ollama baseURL uses {env:OLLAMA_HOST}, so keep that env in sync with the current IP.
 _opencode_sync_service_env() {
     local env
     env="$(command opencode service get 2>/dev/null)" || return 0
     # OPENCODE_CONFIG (the generated provider config) is only synced while set. An API key is not:
     # the service would store it, so it has to be set there deliberately.
-    if [[ "$(jq -r '.env.OLLAMA_WIN_HOST // empty' <<<"$env")" != "$OLLAMA_WIN_HOST" ||
+    if [[ "$(jq -r '.env.OLLAMA_HOST // empty' <<<"$env")" != "$OLLAMA_HOST" ||
         "$(jq -r '.env.OPENCODE_ENABLE_EXA // empty' <<<"$env")" != "$OPENCODE_ENABLE_EXA" ||
         (-n "${OPENCODE_CONFIG:-}" && "$(jq -r '.env.OPENCODE_CONFIG // empty' <<<"$env")" != "$OPENCODE_CONFIG") ]]; then
-        command opencode service set env OLLAMA_WIN_HOST "$OLLAMA_WIN_HOST" >/dev/null
+        command opencode service set env OLLAMA_HOST "$OLLAMA_HOST" >/dev/null
         command opencode service set env OPENCODE_ENABLE_EXA "$OPENCODE_ENABLE_EXA" >/dev/null
         [[ -z "${OPENCODE_CONFIG:-}" ]] || command opencode service set env OPENCODE_CONFIG "$OPENCODE_CONFIG" >/dev/null
         command opencode service restart >/dev/null 2>&1
