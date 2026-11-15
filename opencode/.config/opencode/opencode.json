@@ -7,7 +7,8 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "Ollama (Windows)",
       "options": {
-        "baseURL": "http://{env:OLLAMA_WIN_HOST}:11434/v1"
+        "baseURL": "http://{env:OLLAMA_WIN_HOST}:11434/v1",
+        "timeout": 600000
       },
       "models": {
         "qwen3.8:latest": {
