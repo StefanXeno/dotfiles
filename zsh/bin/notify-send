@@ -7,6 +7,9 @@
 
 set -euo pipefail
 
+# Native Linux passes every option on unchanged (urgency, app name, ...); only WSL drops them.
+args=("$@")
+
 # Skip notify-send options (tmux-notify may pass -u, -t, etc.)
 while [[ $# -gt 0 && "$1" == -* ]]; do
     case "$1" in
@@ -56,13 +59,13 @@ if is_wsl; then
 fi
 
 if command -v /usr/bin/notify-send &>/dev/null; then
-    exec /usr/bin/notify-send "$summary" ${body:+"$body"}
+    exec /usr/bin/notify-send "${args[@]}"
 fi
 
 if command -v notify-send &>/dev/null; then
     real_notify="$(command -v notify-send)"
     if [[ "$real_notify" != "$HOME/bin/notify-send" ]]; then
-        exec "$real_notify" "$summary" ${body:+"$body"}
+        exec "$real_notify" "${args[@]}"
     fi
 fi
 
