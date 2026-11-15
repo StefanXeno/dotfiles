@@ -24,9 +24,10 @@ window#waybar {
 
 #workspaces,
 #window,
-#media,
 #clock,
-#cpu,
+#custom-ai-model,
+#custom-claude,
+#custom-cpu,
 #memory,
 #custom-gpu,
 #idle_inhibitor,
@@ -82,17 +83,34 @@ window#waybar.empty #window {
   box-shadow: none;
 }
 
-/* Media pill: round cover on the left, track in green, dimmed when paused */
-#media {
-  padding: 0 14px 0 5px;
+/* Media pill: cover on the left, track in green, dimmed when paused. Cover and text each draw
+   one half of the pill, so nothing is left over when nothing plays (both modules hide). */
+/* The style goes on the inner image: Waybar hides only that one when there is no cover */
+#image.cover image,
+#custom-media {
+  background: @background;
+  margin: 4px 0 10px 0;
+  /* shadow only downwards: a sideways one would draw a dark seam between the two halves */
+  box-shadow: 0 5px 4px -4px rgba(0, 0, 0, 0.6);
 }
 
-#image.cover {
-  margin-right: 8px;
+#image.cover image {
+  border-radius: 20px 0 0 20px;
+  padding: 0 6px 0 10px;
+  margin-left: 5px;
 }
 
 #custom-media {
+  border-radius: 0 20px 20px 0;
+  padding: 0 14px 0 6px;
+  margin-right: 5px;
   color: @green;
+}
+
+#custom-media.nocover {
+  border-radius: 20px;
+  padding-left: 14px;
+  margin-left: 5px;
 }
 
 #custom-media.paused {
@@ -103,8 +121,23 @@ window#waybar.empty #window {
   color: @green;
 }
 
-#cpu {
+/* AI pills in the colors of the tmux status bar: purple local model, Claude's orange */
+#custom-ai-model {
+  background: @purple;
+  color: @background;
+}
+
+#custom-claude {
+  background: #d97757;
+  color: @background;
+}
+
+#custom-cpu {
   color: @orange;
+}
+
+#custom-cpu.critical {
+  color: #ff5555;
 }
 
 #memory {

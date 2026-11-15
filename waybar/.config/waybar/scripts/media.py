@@ -6,8 +6,9 @@ player icon, "Title · Artist" and, if the player reports it, "1:23 / 3:45".
 The cover art is copied to $XDG_RUNTIME_DIR/waybar-cover.png for the "image#cover" module,
 which is told to reload with SIGRTMIN+8. Nothing playing gives empty text, so Waybar hides it.
 
-Browsers (Firefox, Chrome) often report no track length for web videos; then only the title
-is shown instead of a time stuck at 00:00.
+Browsers (Firefox, Chrome) report the length of a web video only after a play/pause, so the
+script does one short pause + play per new track (see nudge_for_length). Players that still
+report no length get only the title instead of a time stuck at 00:00.
 """
 import html
 import json
@@ -40,6 +41,7 @@ PLAYER_ICONS = {
     "vlc": "\U000f057c",       # nf-md-vlc
     "mpv": "",           # nf-fa-play_circle
 }
+BROWSERS = ("firefox", "chrom")
 DEFAULT_ICON = "\U000f075a"    # nf-md-music_note
 PAUSED_ICON = ""         # nf-fa-pause
 
@@ -94,6 +96,21 @@ def progress(p):
     return f"{fmt_time(position)} / {fmt_time(length)}"
 
 
+def nudge_for_length(p, nudged):
+    """Browsers report the length of a web video only after a play/pause: do one short
+    pause + play per track (a 0.1 s gap at its start) so the time shows without a click."""
+    key = (p["playerName"], p["title"])
+    if key in nudged or p["status"] != "Playing" or progress(p):
+        return
+    if not any(b in p["playerName"].lower() for b in BROWSERS):
+        return
+    nudged.add(key)
+    player = ["playerctl", "--player", p["playerName"]]
+    subprocess.run(player + ["pause"], check=False)
+    time.sleep(0.1)
+    subprocess.run(player + ["play"], check=False)
+
+
 def round_cover(path, size=64, radius=14):
     """Crop the cover to a centered square (video thumbnails are wide) with rounded corners."""
     pb = GdkPixbuf.Pixbuf.new_from_file(path)
@@ -114,7 +131,7 @@ def round_cover(path, size=64, radius=14):
 
 
 def update_cover(art_url, last):
-    """Copy the cover to COVER and signal Waybar when it changed. Returns the new art URL."""
+    """Copy the cover to COVER and signal Waybar when it changed. Returns the art URL now shown."""
     if art_url == last:
         return last
     try:
@@ -127,18 +144,22 @@ def update_cover(art_url, last):
             raise OSError("no cover")
         round_cover(COVER + ".tmp")
         os.replace(COVER + ".tmp", COVER)
+        done = art_url
     except (OSError, GLib.Error):
         try:
             os.remove(COVER)
         except FileNotFoundError:
             pass
+        # Browsers write the cover file a moment after the track changes: try again next time
+        done = None if art_url else art_url
     subprocess.run(["pkill", f"-RTMIN+{COVER_SIGNAL}", "-x", "waybar"], check=False)
-    return art_url
+    return done
 
 
 def main():
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     last_art = None
+    nudged = set()
     while True:
         found = [p for p in players() if p["status"] in ("Playing", "Paused")]
         if not found:
@@ -146,6 +167,7 @@ def main():
             last_art = update_cover("", last_art)
         else:
             p = found[0]
+            nudge_for_length(p, nudged)
             name = p["playerName"].lower()
             icon = PAUSED_ICON if p["status"] == "Paused" else next(
                 (i for key, i in PLAYER_ICONS.items() if key in name), DEFAULT_ICON)
@@ -155,8 +177,10 @@ def main():
                 text += f"  <span alpha='60%'>{time_text}</span>"
             tooltip = "\n".join(html.escape(x) for x in (
                 p["title"], p["artist"], p["album"]) if x.strip()) + f"\n<i>{html.escape(p['playerName'])}</i>"
-            out = {"text": text, "tooltip": tooltip, "class": p["status"].lower(), "alt": name}
             last_art = update_cover(p["mpris:artUrl"], last_art)
+            # "nocover": no image next to the text, so the CSS rounds both ends of the pill
+            classes = [p["status"].lower()] + ([] if os.path.exists(COVER) else ["nocover"])
+            out = {"text": text, "tooltip": tooltip, "class": classes, "alt": name}
         print(json.dumps(out), flush=True)
         time.sleep(1)
 

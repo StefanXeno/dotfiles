@@ -72,8 +72,25 @@
     "on-click": "~/bin/hypr-power"
   },
   // Extra modules for the richer bar of the "islands" look
-  "cpu": { "format": "\uf2db {usage}%", "interval": 5 },
   "memory": { "format": "\udb80\udf5b {percentage}%", "interval": 5 },
+  // AI: Claude Code usage and the loaded local model, like the tmux status bar (scripts/ai.sh)
+  "custom/claude": {
+    "exec": "~/.config/waybar/scripts/ai.sh claude",
+    "return-type": "json",
+    "interval": 30
+  },
+  "custom/ai-model": {
+    "exec": "~/.config/waybar/scripts/ai.sh model",
+    "return-type": "json",
+    "interval": 15
+  },
+  // CPU temperature and load in one pill, like the GPU (scripts/cpu.sh)
+  "custom/cpu": {
+    "format": "\uf2db {}",
+    "exec": "~/.config/waybar/scripts/cpu.sh",
+    "return-type": "json",
+    "interval": 5
+  },
   "custom/gpu": {
     "format": "\udb82\udcae {}",
     "exec": "nvidia-smi --query-gpu=temperature.gpu,utilization.gpu --format=csv,noheader,nounits | awk -F', ' '{printf \"%.0f\u00b0C %s%%\", $1, $2}'",
