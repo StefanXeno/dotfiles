@@ -24,7 +24,8 @@ alwaysApply: false
   `ai_load_for` (exit 2). New code that sends shell content to a provider must go through
   `ai_load_for FEATURE`, never `ai_load` directly. A provider with an unset `key_env` is skipped without a request.
 - **opencode wrapper:** it starts Ollama only for an `ollama/...` model, and `ai-chooser up` reports when
-  Ollama is not installed on Windows instead of waiting 30 s.
+  Ollama is not installed on Windows instead of waiting 30 s. On native Linux `up`/`down` drive the
+  `ollama` systemd service (polkit; menu callbacks pass `--no-ask-password` so they never block).
 - **Shell state is invisible to bash scripts.** `ollama.zsh` writes aliases and own functions to
   `~/.cache/dotfiles/ollama-context/`; `ollama-ai` reads them to explain `ll`, `lg`, `k`, ...
 - **mise tools are on PATH only after `mise activate`** (end of `.zshrc`). Never guard a definition with

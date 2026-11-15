@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Choose the AI provider and control Ollama (running on the Windows host) from WSL via an fzf menu.
+# Choose the AI provider and control Ollama via an fzf menu. Ollama runs on the Windows host (WSL)
+# or locally (native Linux, usually as the systemd service "ollama").
 # The chosen provider serves every AI request: opencode and the shell helpers (ollama-ai).
 # Providers are defined in ~/.config/ai/providers.local.json (see ai-lib.sh); "ollama" is built in.
 #
@@ -7,7 +8,8 @@
 #   ai-chooser provider [P] list the providers, or make P the active one
 #   ai-chooser use [F [P]]  list the providers per feature (opencode, explain, history,
 #                           autosuggest), or give feature F provider P ("follow" = the active one)
-#   ai-chooser up           start Ollama on Windows if it is not reachable
+#   ai-chooser up           start Ollama (Windows or Linux) if it is not reachable
+#   ai-chooser down         stop Ollama
 #   ai-chooser load MODEL   load MODEL into (V)RAM, unloading all others
 #   ai-chooser unload [M]   unload MODEL (or all models)
 #   ai-chooser status       list models, ● = loaded
@@ -58,12 +60,66 @@ win_ps() {
     powershell.exe -NoProfile -NonInteractive -Command "$1" >/dev/null 2>&1
 }
 
+# Where Ollama runs: "windows" (WSL with interop) or "linux" (native, local Ollama).
+if command -v powershell.exe >/dev/null; then
+    OLLAMA_HOST_OS=windows
+    OLLAMA_HOST_LABEL=Windows
+else
+    OLLAMA_HOST_OS=linux
+    OLLAMA_HOST_LABEL=Linux
+fi
+
+# True when Ollama is installed as a systemd system service (the distro packages ship one).
+has_ollama_service() {
+    command -v systemctl >/dev/null && systemctl cat ollama.service >/dev/null 2>&1
+}
+
+wait_api_up() {
+    local _
+    for _ in {1..30}; do
+        api_up && return 0
+        sleep 1
+    done
+    die "Ollama still unreachable at $OLLAMA_URL after 30 s"
+}
+
+# Native Linux: start the system service (polkit asks for the password on a terminal; the menu has
+# none, so it fails there unless polkit allows it), or "ollama serve" as this user without a service.
+linux_up() {
+    # Without a terminal (menu callbacks) fail right away instead of waiting for a password.
+    local ask=()
+    [[ -t 0 && -t 2 ]] || ask=(--no-ask-password)
+    if has_ollama_service; then
+        echo "Starting the Ollama service ..." >&2
+        systemctl start "${ask[@]}" ollama.service \
+            || die "could not start ollama.service — start it: sudo systemctl enable --now ollama"
+    elif command -v ollama >/dev/null; then
+        echo "Starting ollama serve ..." >&2
+        nohup ollama serve >/dev/null 2>&1 &
+        disown
+    else
+        die "Ollama unreachable at $OLLAMA_URL and not installed"
+    fi
+    wait_api_up
+}
+
+linux_down() {
+    local ask=()
+    [[ -t 0 && -t 2 ]] || ask=(--no-ask-password)
+    if has_ollama_service && systemctl is-active --quiet ollama.service; then
+        systemctl stop "${ask[@]}" ollama.service \
+            || die "could not stop ollama.service — stop it: sudo systemctl stop ollama"
+    else
+        # Only the server started by linux_up, not "ollama pull" or "ollama run" clients.
+        pkill -u "$USER" -f '^(\S*/)?ollama serve$' || true
+    fi
+}
+
 cmd_up() {
     api_up && return 0
-    if ! command -v powershell.exe >/dev/null; then
-        # Native Linux: Ollama is a system service, starting it needs root.
-        command -v ollama >/dev/null && die "Ollama unreachable at $OLLAMA_URL — start it: sudo systemctl enable --now ollama"
-        die "Ollama unreachable at $OLLAMA_URL and no Windows interop"
+    if [[ "$OLLAMA_HOST_OS" == linux ]]; then
+        linux_up
+        return
     fi
     # Start the server directly instead of the tray app: the app does not bring up its server when
     # it is launched through WSL interop. Per-user and machine-wide installs are both found.
@@ -74,15 +130,14 @@ cmd_up() {
     echo "Starting Ollama on Windows ..." >&2
     # shellcheck disable=SC2016 # same here
     win_ps "$find"'Start-Process -FilePath $p -ArgumentList serve -WindowStyle Hidden'
-    local _
-    for _ in {1..30}; do
-        api_up && return 0
-        sleep 1
-    done
-    die "Ollama still unreachable at $OLLAMA_URL after 30 s"
+    wait_api_up
 }
 
 cmd_down() {
+    if [[ "$OLLAMA_HOST_OS" == linux ]]; then
+        linux_down
+        return
+    fi
     win_ps "Stop-Process -Name 'ollama app','ollama' -ErrorAction SilentlyContinue"
 }
 
@@ -343,8 +398,20 @@ cmd_info() {
             unload) printf '⏹ Unload all models\n\nFrees all (V)RAM.\nOllama itself keeps running.\n' ;;
             provider) cmd_provider_info ;;
             features) cmd_feature_info ;;
-            down) printf '⏻ Stop Ollama\n\nStops the Ollama server (and the tray app, if running) on Windows.\nStart it again from this menu or via "opencode".\n' ;;
-            up) printf '▶ Start Ollama\n\nStarts "ollama.exe serve" hidden on Windows (no tray app).\nReachable at %s\n' "$OLLAMA_URL" ;;
+            down)
+                if [[ "$OLLAMA_HOST_OS" == linux ]]; then
+                    printf '⏻ Stop Ollama\n\nStops the Ollama server (systemd service "ollama" if installed).\nStopping the service needs root (polkit).\nStart it again from this menu or via "opencode".\n'
+                else
+                    printf '⏻ Stop Ollama\n\nStops the Ollama server (and the tray app, if running) on Windows.\nStart it again from this menu or via "opencode".\n'
+                fi
+                ;;
+            up)
+                if [[ "$OLLAMA_HOST_OS" == linux ]]; then
+                    printf '▶ Start Ollama\n\nStarts the systemd service "ollama" (or "ollama serve" without one).\nThe service needs root: if it fails here, run\n  sudo systemctl enable --now ollama\nReachable at %s\n' "$OLLAMA_URL"
+                else
+                    printf '▶ Start Ollama\n\nStarts "ollama.exe serve" hidden on Windows (no tray app).\nReachable at %s\n' "$OLLAMA_URL"
+                fi
+                ;;
         esac
         return
     fi
@@ -466,7 +533,7 @@ menu_rows() {
     printf 'provider\t\t⇄ AI provider: %s (change)\n' "$active"
     printf 'features\t\t⚙ AI per feature (opencode, explain, history, autosuggest)\n'
     if ! api_up; then
-        printf 'up\t\t▶ Start Ollama (Windows)\n'
+        printf 'up\t\t▶ Start Ollama (%s)\n' "$OLLAMA_HOST_LABEL"
         return
     fi
     def="$(opencode_default)"
@@ -476,7 +543,7 @@ menu_rows() {
         printf 'model\t%s\t%s\n' "$name" "$line"
     done < <(cmd_status)
     printf 'unload\t\t⏹ Unload all models\n'
-    printf 'down\t\t⏻ Stop Ollama (Windows)\n'
+    printf 'down\t\t⏻ Stop Ollama (%s)\n' "$OLLAMA_HOST_LABEL"
 }
 
 # Model menu rows: id<TAB>action<TAB>label. On/off share the id "power" so the
@@ -578,7 +645,7 @@ cb_main_key() {
             fi
             ;;
         enter:unload) busy "Unloading all models …" main "'$SELF' _do main '' unload" ;;
-        enter:up) busy "Starting Ollama on Windows …" main "'$SELF' _do main '' up" ;;
+        enter:up) busy "Starting Ollama on $OLLAMA_HOST_LABEL …" main "'$SELF' _do main '' up" ;;
         enter:down) busy "Stopping Ollama …" main "'$SELF' _do main '' down" ;;
     esac
 }
@@ -623,7 +690,7 @@ cb_do() {
     case "$action" in
         unload) cmd_unload && msg="⏹ All models unloaded" ;;
         up) (cmd_up) 2>/dev/null && msg="▶ Ollama is running" || msg="✗ Ollama did not start" ;;
-        down) cmd_down && msg="⏻ Ollama stopped" ;;
+        down) (cmd_down) 2>/dev/null && msg="⏻ Ollama stopped" || msg="✗ Ollama did not stop" ;;
         *) msg="$(run_model_action "$name" "$action" 2>/dev/null)" ;;
     esac
     set_msg "$msg"
