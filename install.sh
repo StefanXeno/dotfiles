@@ -238,8 +238,9 @@ install_omz_plugins() {
 
         if [[ -d "$plugin_dir" ]]; then
             info "Plugin '$plugin_name' already installed — updating..."
-            git -C "$plugin_dir" fetch --quiet origin
             if [[ -n "$plugin_ref" ]]; then
+                # The shallow clone only knows the tag it was cloned at: fetch the pinned one.
+                git -C "$plugin_dir" fetch --quiet --depth 1 origin tag "$plugin_ref"
                 git -C "$plugin_dir" checkout --quiet "$plugin_ref"
             else
                 git -C "$plugin_dir" pull --quiet
@@ -327,8 +328,9 @@ install_tpm() {
 
         if [[ -d "$plugin_dir" ]]; then
             info "TPM plugin '$plugin_name' already installed — updating..."
-            git -C "$plugin_dir" fetch --quiet origin
             if [[ -n "$plugin_ref" ]]; then
+                # The shallow clone only knows the tag it was cloned at: fetch the pinned one.
+                git -C "$plugin_dir" fetch --quiet --depth 1 origin tag "$plugin_ref"
                 git -C "$plugin_dir" checkout --quiet "$plugin_ref"
             else
                 git -C "$plugin_dir" pull --quiet
