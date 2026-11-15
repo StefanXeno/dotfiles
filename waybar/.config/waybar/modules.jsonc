@@ -20,9 +20,11 @@
       "class<Bitwarden>": ""
     }
   },
+  // Click opens a calendar popup (scripts/calendar.py), a second click closes it
   "clock": {
     "format": "{:%a %d.%m. %H:%M}",
-    "tooltip-format": "<tt>{calendar}</tt>"
+    "tooltip": false,
+    "on-click": "~/.config/waybar/scripts/calendar.py"
   },
   // Keep-awake toggle (replaces PowerToys Awake)
   "idle_inhibitor": {

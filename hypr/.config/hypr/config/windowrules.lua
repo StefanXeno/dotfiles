@@ -70,6 +70,16 @@ hl.window_rule({
     },
 })
 
+-- Calendar popup of the Waybar clock (waybar/.config/waybar/scripts/calendar.py): float it
+-- centered under the clock
+hl.window_rule({
+    match    = { class = "^(waybar-calendar)$" },
+    float    = true,
+    pin      = true,
+    no_anim  = true,
+    move     = { "(monitor_w - window_w) * 0.5", "62" },
+})
+
 -- Opacity Overrides
 local terminals = "^(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)$"
 
