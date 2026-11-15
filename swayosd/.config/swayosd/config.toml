@@ -1,0 +1,5 @@
+# swayosd (https://github.com/ErikReider/SwayOSD): popup for volume and caps lock changes.
+# The style is ~/.config/swayosd/style.css (found there by default). Started from hypr/config/autostart.lua, triggered by the media keys in binds.lua.
+[server]
+show_percentage = true
+max_volume = 100
