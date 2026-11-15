@@ -1,6 +1,5 @@
 # Session environment for uwsm-managed Hyprland, based on the CachyOS default (cursor: Dracula).
 export BROWSER=firefox
-export TERM=xterm-kitty
 export QT_QPA_PLATFORM="wayland;xcb"
 # "qt5ct" reaches both: Qt 5 apps (VLC) load qt5ct, and qt6ct answers to the name too
 export QT_QPA_PLATFORMTHEME="qt5ct"
