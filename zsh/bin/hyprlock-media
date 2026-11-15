@@ -9,28 +9,53 @@ set -uo pipefail
 
 CACHE="${XDG_RUNTIME_DIR:-/tmp}/hyprlock-cover"
 
-playing() {
-    [[ "$(playerctl status 2>/dev/null)" =~ ^(Playing|Paused)$ ]]
+# The player to show: the first one that plays, else the first paused one. playerctl on its own
+# picks the first player it knows, often a paused Firefox while Spotify plays.
+PLAYER=""
+pick_player() {
+    local status name
+    for status in Playing Paused; do
+        for name in $(playerctl -l 2>/dev/null); do
+            if [[ "$(playerctl -p "$name" status 2>/dev/null)" == "$status" ]]; then
+                PLAYER="$name"
+                return 0
+            fi
+        done
+    done
+    return 1
 }
+
+meta() { playerctl -p "$PLAYER" metadata "$@" 2>/dev/null; }
 
 case "${1:-}" in
     cover)
-        playing || exit 0
-        url="$(playerctl metadata mpris:artUrl 2>/dev/null)"
+        pick_player || exit 0
+        url="$(meta mpris:artUrl)"
         case "$url" in
             file://*) path="${url#file://}"; printf '%s\n' "${path//%20/ }" ;;
             http*)
+                # hyprlock picks the image decoder by the file extension
                 if [[ "$(cat "$CACHE.url" 2>/dev/null)" != "$url" ]]; then
-                    curl -fsSL --max-time 5 -o "$CACHE.img" "$url" && printf '%s' "$url" >"$CACHE.url"
+                    rm -f "$CACHE".{png,jpg,webp}
+                    if curl -fsSL --max-time 5 -o "$CACHE.download" "$url"; then
+                        case "$(file -b --mime-type "$CACHE.download")" in
+                            image/png) ext=png ;;
+                            image/webp) ext=webp ;;
+                            *) ext=jpg ;;
+                        esac
+                        mv "$CACHE.download" "$CACHE.$ext" && printf '%s' "$url" >"$CACHE.url"
+                    fi
                 fi
-                [[ -f "$CACHE.img" ]] && echo "$CACHE.img"
+                for f in "$CACHE".{png,jpg,webp}; do
+                    [[ -f "$f" ]] && echo "$f" && break
+                done
                 ;;
         esac
         ;;
     text)
-        playing || exit 0
-        title="$(playerctl metadata --format '{{markup_escape(trunc(title, 60))}}' 2>/dev/null)"
-        artist="$(playerctl metadata --format '{{markup_escape(artist)}}' 2>/dev/null)"
+        pick_player || exit 0
+        title="$(meta --format '{{markup_escape(trunc(title, 60))}}')"
+        artist="$(meta --format '{{markup_escape(artist)}}')"
         printf '%s%s\n' "$title" "${artist:+ · $artist}"
         ;;
     weather)
