@@ -12,6 +12,10 @@ hl.window_rule({
     pin               = true,
 })
 
+-- Fullscreen windows (videos, games) keep the screen awake; hypridle ignores the D-Bus requests of
+-- browsers and players, so background music no longer stops the lock (see hypridle.conf)
+hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
+
 -- Gaming
 local gamingApps = "^(steam_app.*|gamescope)$"
 local gamingWorkspace = "name:gaming"
