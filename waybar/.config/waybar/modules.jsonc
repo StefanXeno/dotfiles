@@ -4,6 +4,8 @@
   // Each icon brings its own leading space, so an empty workspace has no trailing space and its
   // number stays centered in the button.
   "hyprland/workspaces": {
+    // Buttons have no on-click option, so Waybar would not show the pointer by itself
+    "cursor": true,
     "format": "{name}{windows}",
     "format-window-separator": "",
     "window-rewrite-default": " ",
@@ -95,6 +97,8 @@
     "modules": ["pulseaudio#level", "pulseaudio/slider", "custom/mute"]
   },
   "pulseaudio#level": {
+    // The click is handled by the drawer, so Waybar would not show the pointer by itself
+    "cursor": true,
     "format": "{icon} {volume}%",
     "format-muted": "\udb81\udf5f muted",
     "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
