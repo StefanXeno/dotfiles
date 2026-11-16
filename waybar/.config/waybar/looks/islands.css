@@ -192,6 +192,10 @@ window#waybar.empty #window {
   color: @green;
 }
 
+#custom-gpu.critical {
+  color: @red;
+}
+
 /* AI pills in the colors of the tmux status bar: purple local model, Claude's orange */
 #custom-ai-model {
   background: @purple;
