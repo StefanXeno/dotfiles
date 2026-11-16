@@ -19,14 +19,16 @@ set -uo pipefail
 
 # -1 = stay loaded until switched off in this menu (also accepts durations like "30m").
 AI_CHOOSER_KEEP_ALIVE="${AI_CHOOSER_KEEP_ALIVE:--1}"
-OPENCODE_CONFIG="${OPENCODE_CONFIG:-$HOME/.config/opencode/opencode.json}"
+# The stowed repo config. Not $OPENCODE_CONFIG: the opencode wrapper (ollama.zsh) sets that to the
+# generated override below, so every shell opencode starts would read the override twice.
+OPENCODE_REPO_CONFIG="$HOME/.config/opencode/opencode.json"
 SELF="$(realpath "${BASH_SOURCE[0]}")"
 # shellcheck source=zsh/bin/ai-lib.sh
 source "$(dirname "$SELF")/ai-lib.sh"
 # This script always controls Ollama, whichever provider is active.
 ai_load ollama
 OLLAMA_URL="$P_URL"
-# opencode reads this generated file on top of its repo config (OPENCODE_CONFIG, see ollama.zsh):
+# opencode reads this generated file on top of its repo config (passed as OPENCODE_CONFIG, see ollama.zsh):
 # the repo file stays a neutral template. OLLAMA_MODEL_FILE remembers the Ollama model that
 # opencode uses whenever the provider is ollama.
 OPENCODE_OVERRIDE="$AI_STATE_DIR/opencode.json"
@@ -186,7 +188,7 @@ cmd_load() {
 # Model opencode starts with: the generated override wins over the repo config.
 opencode_default() {
     local f model
-    for f in "$OPENCODE_OVERRIDE" "$OPENCODE_CONFIG"; do
+    for f in "$OPENCODE_OVERRIDE" "$OPENCODE_REPO_CONFIG"; do
         model="$(jq -r '.model // empty' "$f" 2>/dev/null)"
         [[ -n "$model" ]] && {
             printf '%s\n' "$model"
@@ -215,7 +217,7 @@ write_opencode_config() {
             reload_opencode
             return 0
         fi
-        if jq -e --arg n "$name" '.provider.ollama.models[$n]' "$OPENCODE_CONFIG" >/dev/null 2>&1; then
+        if jq -e --arg n "$name" '.provider.ollama.models[$n]' "$OPENCODE_REPO_CONFIG" >/dev/null 2>&1; then
             # Already listed in the repo config: keep its limits, only select it.
             jq -n --arg n "$name" '{model: ("ollama/" + $n), small_model: ("ollama/" + $n)}' >"$tmp"
         else
