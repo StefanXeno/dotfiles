@@ -160,10 +160,19 @@ box:hover > #custom-media {
   color: @background;
 }
 
+/* Window title and track are long free text: Inter at normal weight like the rest of the
+   desktop, so they read calmer and take less room than the bold monospace font. Tabular digits
+   keep the track time from jumping. The Nerd Font stays as fallback for the icons. */
+#custom-window,
+#custom-media {
+  font-family: "Inter", "JetBrainsMono Nerd Font Propo";
+  font-weight: normal;
+  font-feature-settings: "tnum";
+}
+
 /* Focused window title; the pill disappears on an empty workspace (the script prints nothing) */
 #custom-window {
   color: @foreground;
-  font-weight: normal;
 }
 
 /* Media pill: cover on the left, track in green, dimmed when paused. Cover and text each draw
