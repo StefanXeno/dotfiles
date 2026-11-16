@@ -7,7 +7,7 @@
 #     { "NAME": { "type": "ollama" | "openai", "url": "...", "model": "...",
 #                 "key_env": "ENV_VAR_WITH_THE_API_KEY", "trust": "local" | "trusted" | "cloud",
 #                 "extra_body": { ... }, "name": "...", "timeout": 600000, "models": { ... } } }
-# The built-in provider "ollama" (Ollama on the Windows host) always exists; an entry with the
+# The built-in provider "ollama" (local Ollama, or the Windows host under WSL) always exists; an entry with the
 # same name overrides it (e.g. to point at another Ollama). "extra_body" is merged into every
 # OpenAI chat request; "name", "timeout" and "models" are only used for the opencode config.
 # The active provider is a single line in ~/.local/state/ai/active. It serves every feature unless

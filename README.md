@@ -43,6 +43,7 @@ dotfiles/
 │   │   ├── ollama-ai                 # Local-AI explain / autocomplete helpers (Ctrl+R, Ctrl+.)
 │   │   ├── claude-usage              # Claude 5h rate-limit usage for the starship prompt
 │   │   ├── tmux-ai-status            # Claude usage + loaded Ollama model as tmux status segments
+│   │   ├── hypr-*, hyprlock-media    # Hyprland helpers: tmux-aware focus, looks, power menu, autologin lock
 │   │   └── wt-settings               # Sync Windows Terminal settings.json (push/pull)
 │   └── .zsh/
 │       ├── options.zsh         # History, shell options, environment
@@ -62,6 +63,8 @@ dotfiles/
 │       └── memory/             # Private opencode memory — gitignored, created by install.sh
 ├── lazygit/
 │   └── .config/lazygit/        # config.yml (delta as diff pager)
+├── hypr/ waybar/ ghostty/ ...  # Desktop packages (Hyprland, bar, terminal, launcher, themes), only
+│                               # stowed where Hyprland is installed: DESKTOP_STOW_PACKAGES in install.sh
 ├── .pre-commit-config.yaml     # gitleaks + shellcheck + shfmt hooks (make hooks / make lint)
 ├── .editorconfig               # Indentation + shfmt options
 ├── Makefile                    # help, hooks, lint, fmt, secrets, stow, test
@@ -155,7 +158,10 @@ Cheatsheets (`cs` / `Ctrl+H`) read from `docs/cheatsheets/` in the dotfiles clon
 ## 🔐 Private / Machine-Specific Config
 
 Sensitive and machine-specific configuration is **never committed**.
-Two local override files are created automatically by `install.sh`:
+`install.sh` creates templates for the local override files: `~/.gitconfig.local`, `~/.zshrc.local`,
+`~/.tmux.local` (weather location of the tmux theme) and, with Hyprland, `~/.config/hypr/hyprland.local`
+(monitor layout). Optional: `~/.config/hypr/weather.local` (one line, the place for the lock screen
+weather) and `~/.config/ai/providers.local.json` (AI providers, see [docs/zsh.md](docs/zsh.md)).
 
 ### `~/.gitconfig.local`
 ```ini

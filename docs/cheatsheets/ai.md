@@ -1,6 +1,6 @@
 # Local AI Cheatsheet
 
-Ollama runs on the Windows host, opencode in WSL. One AI provider serves every request (opencode and the shell helpers): Ollama with the model that is switched on, or an OpenAI-compatible server you configured. Nothing loads a model by itself except the menu and `opencode`.
+Ollama runs locally on native Linux (on the Windows host under WSL), opencode next to the shell. One AI provider serves every request (opencode and the shell helpers): Ollama with the model that is switched on, or an OpenAI-compatible server you configured. Nothing loads a model by itself except the menu and `opencode`.
 
 ## Shortcuts
 

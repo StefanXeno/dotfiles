@@ -73,8 +73,10 @@ Update them by bumping `OMZ_CUSTOM_PLUGIN_REFS` and re-running `install.sh`.
 
 ## Local AI (Ollama + opencode)
 
-Ollama runs on the **Windows host** (exposed to the network); [opencode](https://opencode.ai) runs in WSL.
-`ollama.zsh` exports `OLLAMA_HOST` (the WSL2 NAT default gateway — it changes after reboots).
+On native Linux Ollama runs **locally** (systemd service `ollama`, `localhost:11434`); under WSL it runs on the
+**Windows host** (exposed to the network). [opencode](https://opencode.ai) runs next to the shell.
+`ollama.zsh` exports `OLLAMA_HOST`: `127.0.0.1` on native Linux, the WSL2 NAT default gateway under WSL (it
+changes after reboots).
 
 | Keys / Command | Action |
 |---|---|
@@ -90,11 +92,11 @@ Ollama runs on the **Windows host** (exposed to the network); [opencode](https:/
 - Model options: switch on/off, restart, keep-alive (until off / 1h / 30m / 5m), set as opencode default, set as default and start opencode.
 - opencode 2 has no per-launch model flag — "start opencode" sets the default and runs `opencode reload` first.
 - Models switched on in the menu stay loaded until switched off (`keep_alive: -1`, override with `AI_CHOOSER_KEEP_ALIVE`).
-- opencode config (`~/.config/opencode/opencode.json`) is per machine and not tracked here.
+- `~/.config/opencode/opencode.json` (tracked) is the shared template; the model and provider picked in the chooser go into the generated, untracked `~/.local/state/ai/opencode.json`, which the `opencode` wrapper passes on top.
 
 ### AI providers
 
-The active provider serves every AI request: opencode, the `Ctrl+.` and `Ctrl+R` explanations and the autosuggestions. Each of these four features (`opencode`, `explain`, `history`, `autosuggest`) can also use a provider of its own. `ollama` (Ollama on the Windows host) is built in. More providers go into `~/.config/ai/providers.local.json` — a per-machine file that is never committed, because it holds endpoints and the names of key variables:
+The active provider serves every AI request: opencode, the `Ctrl+.` and `Ctrl+R` explanations and the autosuggestions. Each of these four features (`opencode`, `explain`, `history`, `autosuggest`) can also use a provider of its own. `ollama` (local Ollama, or the Windows host under WSL) is built in. More providers go into `~/.config/ai/providers.local.json` — a per-machine file that is never committed, because it holds endpoints and the names of key variables:
 
 ```json
 {

@@ -68,7 +68,7 @@
 |---|---|---|
 | Screenshot of an area | `Print` | Select an area; the image goes to the clipboard |
 | Screenshot of the screen | `Super` + `Print` | Whole screen to the clipboard |
-| Clipboard history | `Super` + `V` | Pick an older clipboard entry |
+| Clipboard history | `Super` + `V` | Pick an older clipboard entry; emptied at login and on every lock |
 | Color picker | `Super` + `P` | Click a pixel; the color code goes to the clipboard |
 | Screen zoom | `Super` + `+` / `-` | Magnify around the cursor |
 | Find the mouse | Shake the mouse or tap `Ctrl` twice | The cursor gets big for a moment |

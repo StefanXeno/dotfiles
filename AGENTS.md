@@ -1,12 +1,13 @@
 # dotfiles
 
 Public GNU Stow dotfiles for Ubuntu (native and WSL2) and Arch / CachyOS: zsh + oh-my-zsh, tmux, starship, mise,
-git, Neovim, lazygit, opencode, plus a local AI layer (Ollama on the Windows host).
+git, Neovim, lazygit, opencode, a Hyprland desktop, plus a local AI layer (Ollama on localhost on native
+Linux, on the Windows host under WSL).
 
 ## Layout
-- Top-level directories `git/ zsh/ tmux/ starship/ mise/ nvim/ opencode/ lazygit/ claude/` are
-  Stow packages mirroring `~/...`. Desktop packages `hypr/ waybar/ ghostty/ walker/ swaync/ gtk/ qt6ct/ uwsm/ xcompose/` are only stowed
-  where Hyprland is installed. Stow with `stow --no-folding -d ~/dotfiles -t ~ <package>`;
+- Top-level directories are Stow packages mirroring `~/...`, listed in `install.sh`:
+  `STOW_PACKAGES` everywhere, `DESKTOP_STOW_PACKAGES` (hypr, waybar, ghostty, walker, swaync,
+  themes, ...) only where Hyprland is installed. Stow with `stow --no-folding -d ~/dotfiles -t ~ <package>`;
   new files or packages need a re-stow (`make stow`).
 - Not stowed: `docs/`, `test/`, `ai/`, `install.sh`, `windows-terminal/` (synced with
   `zsh/bin/wt-settings`) and the tooling files in the root.
