@@ -26,7 +26,10 @@
   },
   // Click opens a calendar popup (scripts/calendar.py), a second click closes it
   "clock": {
-    "format": "{:%a %d.%m. %H:%M}",
+    // German day names to match the date format and the calendar ("Mo 16.11."); the "L" makes
+    // the format use the locale at all
+    "locale": "de_DE.UTF-8",
+    "format": "{:L%a %d.%m. %H:%M}",
     "tooltip": false,
     "on-click": "~/.config/waybar/scripts/calendar.py"
   },

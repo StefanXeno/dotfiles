@@ -36,11 +36,13 @@ def main():
 
     css = Gtk.CssProvider()
     css.load_from_data(b"""
-        window { border: 2px solid #bd93f9; border-radius: 14px; }
+        /* Same frame as the swaync panel (swaync/style.css): purple at 60 % */
+        window { border: 2px solid rgba(189, 147, 249, 0.6); border-radius: 14px; }
         calendar { padding: 10px; font-size: 13px; }
-        /* GtkCalendar offsets the week numbers by the padding of this node but the days not,
-           so the inherited padding shifted the week numbers into the wrong row */
-        calendar.highlight { padding: 0; }
+        /* Week numbers and day names. GtkCalendar offsets the week numbers by the padding of
+           this node but the days not, so the inherited padding shifted them into the wrong row.
+           Dimmed like the bar's secondary text, so the week numbers do not read as dates. */
+        calendar.highlight { padding: 0; color: rgba(248, 248, 242, 0.6); }
         /* The day padding makes the rows taller, but GtkCalendar draws each number at the top of
            its row and the selection over the whole row. So the padding goes below the number
            only, and the selection is clipped to the number (the radius makes up for the
