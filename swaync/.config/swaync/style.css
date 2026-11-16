@@ -3,10 +3,11 @@
 @import url("file:///etc/xdg/swaync/style.css");
 
 :root {
-  --cc-bg: rgba(40, 42, 54, 0.82);
+  /* Nearly opaque like the Waybar pills: over a bright window a see-through panel washes out */
+  --cc-bg: rgba(40, 42, 54, 0.95);
   --noti-border-color: rgba(189, 147, 249, 0.6);
   --noti-bg: 40, 42, 54;
-  --noti-bg-alpha: 0.88;
+  --noti-bg-alpha: 0.95;
   --noti-bg-darker: rgb(33, 34, 44);
   --noti-bg-hover: rgb(68, 71, 90);
   --noti-bg-focus: rgba(68, 71, 90, 0.6);
@@ -28,4 +29,9 @@
 /* Critical notifications (failed VPN connect, ...) stand out with a red border */
 .notification-row .notification-background .notification.critical {
   border: 2px solid rgb(255, 85, 85);
+}
+
+/* The panel gets the same frame as the notifications and the Waybar calendar popup */
+.control-center {
+  border: var(--border);
 }
