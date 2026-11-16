@@ -41,7 +41,15 @@ def main():
         /* GtkCalendar offsets the week numbers by the padding of this node but the days not,
            so the inherited padding shifted the week numbers into the wrong row */
         calendar.highlight { padding: 0; }
-        calendar:selected { background: #bd93f9; color: #282a36; border-radius: 6px; }
+        /* The day padding makes the rows taller, but GtkCalendar draws each number at the top of
+           its row and the selection over the whole row. So the padding goes below the number
+           only, and the selection is clipped to the number (the radius makes up for the
+           padding that clipping takes off the corners). */
+        calendar.day-number { padding: 0 10px 20px 10px; }
+        calendar:selected {
+            background: #bd93f9; color: #282a36; background-clip: content-box;
+            padding: 0 6px 20px 6px; border-radius: 12px / 6px 6px 26px 26px;
+        }
         calendar.header { color: #ff79c6; }
     """)
     Gtk.StyleContext.add_provider_for_screen(
