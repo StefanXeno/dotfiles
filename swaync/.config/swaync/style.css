@@ -19,6 +19,13 @@
   --border-radius: 14px;
 }
 
+/* Inter for the text like the rest of the desktop (GTK, fontconfig); the Nerd Font as fallback
+   for icon glyphs */
 * {
-  font-family: "JetBrainsMono Nerd Font";
+  font-family: "Inter", "JetBrainsMono Nerd Font";
+}
+
+/* Critical notifications (failed VPN connect, ...) stand out with a red border */
+.notification-row .notification-background .notification.critical {
+  border: 2px solid rgb(255, 85, 85);
 }
