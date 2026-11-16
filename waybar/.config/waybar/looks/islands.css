@@ -44,7 +44,8 @@ window#waybar {
 #workspaces button,
 #clock,
 #idle_inhibitor,
-#audio,
+#pulseaudio,
+#custom-mute,
 #custom-vpn,
 #custom-notification,
 #custom-power,
@@ -52,12 +53,16 @@ window#waybar {
   transition: background 150ms ease, color 150ms ease;
 }
 
+/* Waybar puts the hover state of custom modules on the box around the label that carries the
+   #custom-... name, so those match through their parent. Groups (the volume pill) get no hover
+   state at all, so their clickable modules light up on their own instead. */
 #idle_inhibitor:hover,
-#audio:hover,
-#custom-vpn:hover,
-#custom-notification:hover,
-#custom-power:hover,
-#custom-media:hover {
+#pulseaudio:hover,
+box:hover > #custom-mute,
+box:hover > #custom-vpn,
+box:hover > #custom-notification,
+box:hover > #custom-power,
+box:hover > #custom-media {
   background: @current-line;
 }
 
@@ -81,14 +86,23 @@ window#waybar {
   padding: 0 8px;
 }
 
-/* Volume pill: level, then (after a click) slider and mute button */
+/* Volume pill: level, then (after a click) slider and mute button. Level and mute button span
+   the pill's edges, so their hover background fills it. */
 #audio {
-  padding: 0 6px;
+  padding: 0;
 }
 
 #pulseaudio,
 #custom-mute {
-  padding: 0 8px;
+  border-radius: 20px;
+}
+
+#pulseaudio {
+  padding: 0 10px 0 14px;
+}
+
+#custom-mute {
+  padding: 0 14px 0 10px;
 }
 
 #pulseaudio-slider {
