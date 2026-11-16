@@ -1,7 +1,5 @@
 /* Look "glass": a single frosted bar with a thin light border; Hyprland blurs behind it. */
-@define-color foreground #f8f8f2;
-@define-color comment #6272a4;
-@define-color purple #bd93f9;
+@import url("../colors.css");
 
 * {
   font-family: "JetBrainsMono Nerd Font Propo";
@@ -18,7 +16,7 @@ window#waybar {
 
 #workspaces button {
   padding: 0 8px;
-  color: alpha(@foreground, 0.5);
+  color: @dim;
 }
 
 #workspaces button.active {
@@ -45,11 +43,11 @@ window#waybar {
 /* Unread notifications: pink bell (swaync sets the state as CSS class) */
 #custom-notification.notification,
 #custom-notification.dnd-notification {
-  color: #ff79c6;
+  color: @pink;
 }
 
 /* Power button */
 #custom-power {
-  color: #ff5555;
+  color: @red;
   padding: 0 12px;
 }

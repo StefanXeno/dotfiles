@@ -1,0 +1,18 @@
+/* Dracula palette (https://draculatheme.com/contribute), shared by style.css and every look in
+   looks/ (imported at the top of each). Change a color here, not in the looks. */
+@define-color background #282a36;
+@define-color current-line #44475a;
+@define-color foreground #f8f8f2;
+@define-color comment #6272a4;
+@define-color cyan #8be9fd;
+@define-color green #50fa7b;
+@define-color orange #ffb86c;
+@define-color pink #ff79c6;
+@define-color purple #bd93f9;
+@define-color red #ff5555;
+@define-color yellow #f1fa8c;
+/* Claude's orange, as in the tmux status bar (zsh/bin/tmux-ai-status) */
+@define-color claude #d97757;
+/* Secondary text (inactive, paused, off). Dracula's comment color is too dark for text on the
+   pills (1.9:1 on current-line); this keeps at least 4.3:1. */
+@define-color dim alpha(@foreground, 0.6);

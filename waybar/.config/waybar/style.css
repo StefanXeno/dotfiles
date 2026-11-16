@@ -1,14 +1,6 @@
-/* Dracula colors (https://draculatheme.com/contribute).
-   Floating "islands" on a transparent bar; Hyprland blurs what is behind them (layer rule). */
-@define-color background #282a36;
-@define-color current-line #44475a;
-@define-color foreground #f8f8f2;
-@define-color comment #6272a4;
-@define-color cyan #8be9fd;
-@define-color green #50fa7b;
-@define-color orange #ffb86c;
-@define-color pink #ff79c6;
-@define-color purple #bd93f9;
+/* Look "classic" (Dracula colors from colors.css):
+   floating "islands" on a transparent bar; Hyprland blurs what is behind them (layer rule). */
+@import url("colors.css");
 
 * {
   font-family: "JetBrainsMono Nerd Font Propo";
@@ -35,7 +27,7 @@ window#waybar {
   padding: 0 8px;
   margin: 4px 2px;
   border-radius: 10px;
-  color: @comment;
+  color: @dim;
   transition: all 0.2s ease;
 }
 
@@ -91,11 +83,11 @@ tooltip {
 /* Unread notifications: pink bell (swaync sets the state as CSS class) */
 #custom-notification.notification,
 #custom-notification.dnd-notification {
-  color: #ff79c6;
+  color: @pink;
 }
 
 /* Power button */
 #custom-power {
-  color: #ff5555;
+  color: @red;
   padding: 0 12px;
 }

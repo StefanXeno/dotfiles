@@ -1,10 +1,5 @@
 /* Look "neon": dark modules with glowing pink and cyan borders and glowing text. */
-@define-color background #282a36;
-@define-color foreground #f8f8f2;
-@define-color cyan #8be9fd;
-@define-color green #50fa7b;
-@define-color pink #ff79c6;
-@define-color purple #bd93f9;
+@import url("../colors.css");
 
 * {
   font-family: "JetBrainsMono Nerd Font Propo";
@@ -45,7 +40,7 @@ window#waybar {
 
 #workspaces button {
   padding: 0 6px;
-  color: alpha(@foreground, 0.5);
+  color: @dim;
 }
 
 #workspaces button.active {
@@ -65,10 +60,10 @@ window#waybar {
 /* Unread notifications: pink bell (swaync sets the state as CSS class) */
 #custom-notification.notification,
 #custom-notification.dnd-notification {
-  color: #ff79c6;
+  color: @pink;
 }
 
 /* Power button */
 #custom-power {
-  color: #ff5555;
+  color: @red;
 }
