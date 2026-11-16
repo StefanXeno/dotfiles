@@ -92,7 +92,7 @@
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |
 | Volume | Media keys or click the volume in Waybar | Click slides out a slider and a mute button; the media keys show a popup |
 | VPN | Click the shield in Waybar (islands look) | Click connects/disconnects the tunnel, right-click picks one; green while connected |
-| Calendar | Click the clock in Waybar | Opens a calendar, click again (or Escape) to close |
+| Calendar | Click the clock in Waybar | Opens a calendar with week numbers, click again (or Escape) to close; arrows or scrolling change the month, a click on the month goes back to today |
 | Media | Click the track in Waybar (islands look) | Click play/pause, right-click next, middle-click previous, scroll seeks |
 | Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
 
