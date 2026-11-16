@@ -42,7 +42,7 @@
 | Resize mode | `Super` + `A`, then `r` | `h`/`j`/`k`/`l` or arrows resize the window; `Esc` or `Enter` leaves |
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
 | Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
-| Switch look | `Super` + `A`, then `t` | Pick a desktop look: islands (standard), classic, glass, neon |
+| Switch look | `Super` + `A`, then `t` | Pick a desktop look: islands (standard), classic, glass, neon; the lock screen uses its wallpaper |
 | Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor |
 | VPN | `Super` + `A`, then `v` | Pick a WireGuard tunnel to connect or disconnect |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
