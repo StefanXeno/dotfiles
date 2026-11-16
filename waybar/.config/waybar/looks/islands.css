@@ -244,8 +244,14 @@ box:hover > #custom-media {
   color: @dim;
 }
 
+/* Network: not clickable and nearly always up, so it stays in the background until the
+   connection is gone */
 #network {
-  color: @pink;
+  color: @dim;
+}
+
+#network.disconnected {
+  color: @red;
 }
 
 /* VPN: dim while off, green while a tunnel is up */
