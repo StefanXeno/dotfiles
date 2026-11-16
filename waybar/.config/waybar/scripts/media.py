@@ -5,7 +5,8 @@ Prints a JSON line every half second for a "custom/media" module (return-type js
 player icon, "Title · Artist" and, if the player reports it, "1:23 / 3:45".
 The cover art is copied to $XDG_RUNTIME_DIR/waybar-cover.png for the "image#cover" module,
 which is told to reload with SIGRTMIN+8. Nothing playing gives empty text, so Waybar hides it.
-The shown player is written to $XDG_RUNTIME_DIR/waybar-media-player for the click actions.
+The shown player is written to $XDG_RUNTIME_DIR/waybar-media-player for the click actions,
+its title to $XDG_RUNTIME_DIR/waybar-media-title for the window title module (window.py).
 
 Browsers (Firefox, Chrome) report the length of a web video only after a play/pause, so the
 script does a short pause + play when a new track starts (see nudge_for_length). Players that still
@@ -38,6 +39,9 @@ RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 COVER = os.path.join(RUNTIME, "waybar-cover.png")
 CACHE = os.path.join(RUNTIME, "waybar-covers")
 PLAYER_FILE = os.path.join(RUNTIME, "waybar-media-player")
+# Raw title of the shown track, so the window title module (window.py) can leave out a title
+# that only repeats it
+TITLE_FILE = os.path.join(RUNTIME, "waybar-media-title")
 # Larger square copy of the current cover for the lock screen (hypr/.config/hypr/hyprlock.conf),
 # kept up to date so hyprlock shows it at once instead of after its first reload
 LOCK_COVER = os.path.expanduser("~/.cache/hyprlock/cover.png")
@@ -254,6 +258,7 @@ def main():
     covers = Covers()
     leader = Leader()
     nudges = {}
+    shown_title = None
     while True:
         lead = leader.check()
         found = [p for p in players() if p["status"] in ("Playing", "Paused")]
@@ -282,6 +287,11 @@ def main():
             has_cover = covers.visible() if lead else os.path.exists(COVER)
             classes = [p["status"].lower()] + ([] if has_cover else ["nocover"])
             out = {"text": text, "tooltip": tooltip, "class": classes, "alt": name}
+        title = found[0]["title"] if found else ""
+        if lead and title != shown_title:
+            with open(TITLE_FILE, "w") as f:
+                f.write(title)
+            shown_title = title
         print(json.dumps(out), flush=True)
         time.sleep(0.5)
 

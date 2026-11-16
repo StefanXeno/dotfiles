@@ -14,7 +14,7 @@ window#waybar {
 }
 
 #workspaces,
-#window,
+#custom-window,
 #clock,
 #custom-ai-model,
 #custom-claude,
@@ -158,15 +158,10 @@ box:hover > #custom-media {
   color: @background;
 }
 
-/* Focused window title; the pill disappears on an empty workspace */
-#window {
+/* Focused window title; the pill disappears on an empty workspace (the script prints nothing) */
+#custom-window {
   color: @foreground;
   font-weight: normal;
-}
-
-window#waybar.empty #window {
-  background: transparent;
-  box-shadow: none;
 }
 
 /* Media pill: cover on the left, track in green, dimmed when paused. Cover and text each draw

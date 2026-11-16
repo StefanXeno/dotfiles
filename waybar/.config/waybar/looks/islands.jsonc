@@ -8,7 +8,7 @@
   "margin-left": 14,
   "margin-right": 14,
   "spacing": 0,
-  "modules-left": ["hyprland/workspaces", "hyprland/window", "group/media"],
+  "modules-left": ["hyprland/workspaces", "custom/window", "group/media"],
   "modules-center": ["clock"],
   "modules-right": ["custom/ai-model", "custom/claude", "group/stats", "idle_inhibitor", "group/audio", "custom/vpn", "network", "tray", "custom/notification", "custom/power"],
   // Cover and track share one pill
