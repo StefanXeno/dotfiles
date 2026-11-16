@@ -199,14 +199,6 @@ box:hover > #custom-media {
   color: @dim;
 }
 
-#custom-gpu {
-  color: @green;
-}
-
-#custom-gpu.critical {
-  color: @red;
-}
-
 /* AI pills in the colors of the tmux status bar: purple local model, Claude's orange. Claude's
    pill fills in from 80 % usage (scripts/ai.sh), so the color means "close to the limit". */
 #custom-ai-model {
@@ -222,16 +214,17 @@ box:hover > #custom-media {
   color: @background;
 }
 
-#custom-cpu {
-  color: @orange;
+/* CPU, RAM and GPU: the icons carry the color (markup in modules.jsonc), the values turn red
+   only when the part runs hot */
+#custom-cpu,
+#memory,
+#custom-gpu {
+  color: @foreground;
 }
 
-#custom-cpu.critical {
+#custom-cpu.critical,
+#custom-gpu.critical {
   color: @red;
-}
-
-#memory {
-  color: @yellow;
 }
 
 #pulseaudio {
