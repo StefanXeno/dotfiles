@@ -1,23 +1,25 @@
 // Waybar module definitions shared by every look (config.jsonc and looks/*.jsonc)
 {
-  // Workspace number plus an icon per open app (unknown apps get a generic window icon)
+  // Workspace number plus an icon per open app (unknown apps get a generic window icon).
+  // Each icon brings its own leading space, so an empty workspace has no trailing space and its
+  // number stays centered in the button.
   "hyprland/workspaces": {
-    "format": "{name} {windows}",
-    "format-window-separator": " ",
-    "window-rewrite-default": "",
+    "format": "{name}{windows}",
+    "format-window-separator": "",
+    "window-rewrite-default": " ",
     "window-rewrite": {
-      "class<firefox>": "󰈹",
-      "class<google-chrome>": "",
-      "class<com.mitchellh.ghostty>": "",
-      "class<org.kde.dolphin>": "",
-      "class<spotify|Spotify>": "",
-      "class<vesktop>": "",
-      "class<steam>": "",
-      "class<steam_app_.*>": "",
-      "class<heroic>": "",
-      "class<net.lutris.Lutris|lutris>": "",
-      "class<code|cursor>": "󰨞",
-      "class<Bitwarden>": ""
+      "class<firefox>": " 󰈹",
+      "class<google-chrome>": " ",
+      "class<com.mitchellh.ghostty>": " ",
+      "class<org.kde.dolphin>": " ",
+      "class<spotify|Spotify>": " ",
+      "class<vesktop>": " ",
+      "class<steam>": " ",
+      "class<steam_app_.*>": " ",
+      "class<heroic>": " ",
+      "class<net.lutris.Lutris|lutris>": " ",
+      "class<code|cursor>": " 󰨞",
+      "class<Bitwarden>": " "
     }
   },
   // Click opens a calendar popup (scripts/calendar.py), a second click closes it
