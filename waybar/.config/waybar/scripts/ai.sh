@@ -7,11 +7,11 @@
 # A part that does not exist prints empty text, so Waybar hides its pill.
 set -uo pipefail
 
-# $1 icon, $2 text, $3 tooltip; no text gives an empty module (no lone icon)
+# $1 icon, $2 text, $3 tooltip, $4 CSS class; no text gives an empty module (no lone icon)
 json() {
     local text=""
     [[ -n "$2" ]] && text="$1 $2"
-    printf '{"text": "%s", "tooltip": "%s"}\n' "$text" "$3"
+    printf '{"text": "%s", "tooltip": "%s", "class": "%s"}\n' "$text" "$3" "${4:-}"
 }
 
 case "${1:-}" in
@@ -19,7 +19,11 @@ case "${1:-}" in
         # Tells the prompt and tmux that the bar shows the usage (zsh/bin/waybar-shows)
         touch "${XDG_RUNTIME_DIR:-/tmp}/waybar-claude-usage"
         usage="$("$HOME/bin/claude-usage" show 2>/dev/null)"
-        json "✻" "$usage" "Claude Code: 5-hour usage, time until it resets"
+        # From 80 % on the pill fills in with Claude's orange (looks/islands.css)
+        percent="${usage%%%*}"
+        class=""
+        [[ "$percent" =~ ^[0-9]+$ ]] && (( percent >= 80 )) && class="high"
+        json "✻" "$usage" "Claude Code: 5-hour usage, time until it resets" "$class"
         ;;
     model)
         touch "${XDG_RUNTIME_DIR:-/tmp}/waybar-ai-model"

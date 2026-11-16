@@ -1,4 +1,6 @@
-/* Look "islands": opaque pills with deep shadows; workspaces as colored pills. */
+/* Look "islands": opaque pills with deep shadows; workspaces as colored pills.
+   Filled pills are kept for focus and alerts (active workspace, clock, Claude near its limit);
+   everything else is a dark pill, colored icons, and values in the text color unless they warn. */
 @import url("../colors.css");
 
 * {
@@ -205,13 +207,17 @@ box:hover > #custom-media {
   color: @red;
 }
 
-/* AI pills in the colors of the tmux status bar: purple local model, Claude's orange */
+/* AI pills in the colors of the tmux status bar: purple local model, Claude's orange. Claude's
+   pill fills in from 80 % usage (scripts/ai.sh), so the color means "close to the limit". */
 #custom-ai-model {
-  background: @purple;
-  color: @background;
+  color: @purple;
 }
 
 #custom-claude {
+  color: @claude;
+}
+
+#custom-claude.high {
   background: @claude;
   color: @background;
 }
