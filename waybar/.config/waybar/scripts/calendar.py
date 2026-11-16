@@ -38,6 +38,9 @@ def main():
     css.load_from_data(b"""
         window { border: 2px solid #bd93f9; border-radius: 14px; }
         calendar { padding: 10px; font-size: 13px; }
+        /* GtkCalendar offsets the week numbers by the padding of this node but the days not,
+           so the inherited padding shifted the week numbers into the wrong row */
+        calendar.highlight { padding: 0; }
         calendar:selected { background: #bd93f9; color: #282a36; border-radius: 6px; }
         calendar.header { color: #ff79c6; }
     """)
