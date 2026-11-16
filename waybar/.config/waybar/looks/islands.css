@@ -40,6 +40,36 @@ window#waybar {
   padding: 4px;
 }
 
+/* Hover: everything clickable lights up a little, so it is clear what reacts to the mouse */
+#workspaces button,
+#clock,
+#idle_inhibitor,
+#audio,
+#custom-vpn,
+#custom-notification,
+#custom-power,
+#custom-media {
+  transition: background 150ms ease, color 150ms ease;
+}
+
+#idle_inhibitor:hover,
+#audio:hover,
+#custom-vpn:hover,
+#custom-notification:hover,
+#custom-power:hover,
+#custom-media:hover {
+  background: @current-line;
+}
+
+#clock:hover {
+  background: @pink;
+}
+
+#workspaces button:hover {
+  background: alpha(@purple, 0.35);
+  color: @foreground;
+}
+
 /* One pill for CPU, RAM and GPU */
 #stats {
   padding: 0 6px;
