@@ -33,8 +33,7 @@ window#waybar {
   padding: 0 14px;
   /* room below for the shadow, otherwise the widget edge cuts it off */
   margin: 4px 5px 10px 5px;
-  /* downward only, the same on every pill: the media pill is two halves, and a sideways
-     shadow would draw a seam between them */
+  /* downward only, the same on every pill (the media pill has it on its group, see below) */
   box-shadow: 0 6px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
@@ -176,32 +175,35 @@ box:hover > #custom-media {
 }
 
 /* Media pill: cover on the left, track in green, dimmed when paused. Cover and text each draw
-   one half of the pill, so nothing is left over when nothing plays (both modules hide). */
+   one half of the background, so nothing is left over when nothing plays (both modules hide).
+   The shadow sits on the group around them: one shadow per half would leave a gap under the
+   seam and darken the edge of the cover. An empty group has no width, so it draws no shadow. */
+#media {
+  border-radius: 20px;
+  margin: 4px 5px 10px 5px;
+  box-shadow: 0 6px 6px -4px rgba(0, 0, 0, 0.6);
+}
+
 /* The style goes on the inner image: Waybar hides only that one when there is no cover */
 #image.cover image,
 #custom-media {
   background: @background;
-  margin: 4px 0 10px 0;
-  box-shadow: 0 6px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
 #image.cover image {
   border-radius: 20px 0 0 20px;
   padding: 0 6px 0 10px;
-  margin-left: 5px;
 }
 
 #custom-media {
   border-radius: 0 20px 20px 0;
   padding: 0 14px 0 6px;
-  margin-right: 5px;
   color: @green;
 }
 
 #custom-media.nocover {
   border-radius: 20px;
   padding-left: 14px;
-  margin-left: 5px;
 }
 
 #custom-media.paused {
