@@ -71,13 +71,15 @@ hl.window_rule({
 })
 
 -- Calendar popup of the Waybar clock (waybar/.config/waybar/scripts/calendar.py): float it
--- centered under the clock
+-- centered under the clock. No shadow: the popup has its own frame, and with no_anim Hyprland
+-- left the shadow on screen after closing (repainted only where the cursor moved)
 hl.window_rule({
-    match    = { class = "^(waybar-calendar)$" },
-    float    = true,
-    pin      = true,
-    no_anim  = true,
-    move     = { "(monitor_w - window_w) * 0.5", "62" },
+    match     = { class = "^(waybar-calendar)$" },
+    float     = true,
+    pin       = true,
+    no_anim   = true,
+    no_shadow = true,
+    move      = { "(monitor_w - window_w) * 0.5", "62" },
 })
 
 -- Opacity Overrides
