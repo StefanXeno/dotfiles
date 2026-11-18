@@ -1,0 +1,12 @@
+[Unit]
+Description=Elephant (walker backend)
+Documentation=https://github.com/abenz1267/elephant
+# Started by the Hyprland autostart (hypr/.config/hypr/config/autostart.lua), stopped with the session
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/elephant
+# A crash used to leave walker without results until the next login
+Restart=on-failure
+RestartSec=2

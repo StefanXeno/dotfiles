@@ -68,8 +68,9 @@ hl.on("hyprland.start", function ()
         hl.exec_cmd("hyprlock --immediate-render --grace 0")
     end
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
-    -- walker needs its backend (elephant) first; service mode makes walker open instantly
-    hl.exec_cmd("elephant")
+    -- walker needs its backend (elephant) first; service mode makes walker open instantly.
+    -- elephant runs as a user unit (walker package) so systemd restarts it after a crash.
+    hl.exec_cmd("systemctl --user start elephant.service")
     hl.exec_cmd("walker --gapplication-service")
     hl.exec_cmd("swaync")
     hl.exec_cmd("swayosd-server")
