@@ -34,6 +34,9 @@ local function start_visible_shell()
     hl.exec_cmd("awww-daemon")
     -- Waybar and wallpaper for the chosen look (zsh/bin/hypr-look in the dotfiles)
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr-look start")
+    -- Waypaper slideshow: --restore starts waypaperd when the slideshow is enabled in waypaper
+    -- (interval and monitors come from ~/.config/waypaper/config.ini)
+    hl.exec_cmd("waypaper --restore")
     -- Load the hyprpm plugins (hypr-dynamic-cursors, see mouse.lua); rebuilds them after a
     -- Hyprland update (zsh/bin/hyprpm-sync in the dotfiles)
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hyprpm-sync")
