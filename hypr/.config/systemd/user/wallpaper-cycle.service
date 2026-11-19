@@ -1,8 +1,0 @@
-[Unit]
-Description=Show the next random wallpaper (zsh/bin/hypr-wallpaper-cycle in the dotfiles)
-PartOf=graphical-session.target
-After=graphical-session.target
-
-[Service]
-Type=oneshot
-ExecStart=%h/bin/hypr-wallpaper-cycle

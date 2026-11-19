@@ -43,7 +43,7 @@
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
 | Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
 | Switch look | `Super` + `A`, then `t` | Pick a desktop look: islands (standard), classic, glass, neon; the lock screen uses its wallpaper |
-| Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor; every 10 minutes a random other one follows (`hypr-wallpaper-cycle`) |
+| Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor |
 | VPN | `Super` + `A`, then `v` | Pick a WireGuard tunnel to connect or disconnect |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
 | Leave the prefix | `Esc` | Back to normal keys without doing anything |
@@ -109,4 +109,3 @@
 | Rebuild plugins | `hyprpm update` | After a Hyprland update (also offered automatically at login) |
 | Re-stow dotfiles | `cd ~/dotfiles && make stow` | Link new files from the repo |
 | Switch look | `hypr-look glass` | Switch to a look directly (islands, classic, glass, neon) |
-| Pause wallpaper cycling | `systemctl --user stop wallpaper-cycle.timer` | Keep the current wallpaper until the next login (`start` resumes) |

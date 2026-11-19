@@ -1,9 +1,0 @@
-[Unit]
-Description=Change the wallpaper every 10 minutes
-# Started by the Hyprland autostart (hypr/.config/hypr/config/autostart.lua), stopped with the session
-PartOf=graphical-session.target
-
-[Timer]
-OnActiveSec=10min
-OnUnitActiveSec=10min
-AccuracySec=10s
