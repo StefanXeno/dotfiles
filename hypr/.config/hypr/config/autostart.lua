@@ -34,6 +34,8 @@ local function start_visible_shell()
     hl.exec_cmd("awww-daemon")
     -- Waybar and wallpaper for the chosen look (zsh/bin/hypr-look in the dotfiles)
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr-look start")
+    -- A random other wallpaper every 10 minutes (hypr/.config/systemd/user/wallpaper-cycle.timer)
+    hl.exec_cmd("systemctl --user start wallpaper-cycle.timer")
     -- Load the hyprpm plugins (hypr-dynamic-cursors, see mouse.lua); rebuilds them after a
     -- Hyprland update (zsh/bin/hyprpm-sync in the dotfiles)
     hl.exec_cmd(os.getenv("HOME") .. "/bin/hyprpm-sync")
