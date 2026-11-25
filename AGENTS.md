@@ -26,6 +26,7 @@ Linux, on the Windows host under WSL).
 
 ## Always
 - Never commit secrets or private data (`*.local`, `.env`, `.ssh`, the opencode memory in
-  `opencode/.config/opencode/memory/`). `make secrets` must stay clean.
+  `opencode/.config/opencode/memory/`, wallpapers in `hypr/.config/hypr/wallpapers/`). `make secrets`
+  must stay clean.
 - Bash scripts pass `shellcheck -x` and `shfmt`. Pin tool versions (mise, refs in `install.sh`).
   Comments in English. Keep diffs minimal and match the surrounding style.

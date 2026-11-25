@@ -24,3 +24,6 @@ Thumbs.db
 
 # ---- Private opencode memory (local only, never commit) ----
 opencode/.config/opencode/memory/
+
+# ---- Wallpapers (local only, never commit) ----
+hypr/.config/hypr/wallpapers/

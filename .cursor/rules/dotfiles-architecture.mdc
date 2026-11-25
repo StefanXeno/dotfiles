@@ -28,6 +28,7 @@ Never commit: `*.local`, `.env`, `.shellsecrets`, anything under `.ssh/`.
 | `git/.gitconfig` | `~/.gitconfig.local` |
 | `zsh/.zshrc` + modules | `~/.zshrc.local` |
 | `hypr/.config/hypr/` | `~/.config/hypr/hyprland.local` (Lua: monitor outputs, layout, scale) |
+| `zsh/bin/hypr-look` (look → wallpaper file name) | `~/.config/hypr/wallpapers/` (the images; gitignored, never commit wallpapers) |
 | `opencode/.config/opencode/` (config, rules) | `opencode/.config/opencode/memory/` (gitignored; `install.sh` creates it empty, the Docker test never copies it) |
 
 ## After changes
