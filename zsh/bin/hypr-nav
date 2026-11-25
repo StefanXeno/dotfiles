@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
-# Seamless Alt + h/j/k/l navigation across tmux panes and Hyprland windows (bound in
-# hypr/.config/hypr/config/binds.lua). If the focused window is a terminal running tmux and the
-# active pane has a neighbor in that direction, select that pane; otherwise move the Hyprland
-# focus. A zoomed pane counts as the edge, so the key leaves tmux instead of unzooming.
+# Seamless Alt + h/j/k/l navigation across Neovim splits, tmux panes and Hyprland windows (bound
+# in hypr/.config/hypr/config/binds.lua). In the focused terminal, Neovim (in the active tmux pane,
+# or directly in the window) moves to its split in that direction first; at its edge, the active
+# tmux pane's neighbor is selected; otherwise the Hyprland focus moves. A zoomed pane counts as
+# the edge, so the key leaves tmux instead of unzooming.
 #
 #   hypr-nav left|right|up|down
 #
 # The tmux client is matched to the window by process: it has to be a descendant of the window's
-# process, so every Ghostty window runs as its own process (gtk-single-instance = false).
+# process, so every Ghostty window runs as its own process (gtk-single-instance = false). Neovim
+# is found the same way, by its RPC socket ($XDG_RUNTIME_DIR/nvim.<pid>.0), and asked through
+# DotfilesNavigate() from nvim/.config/nvim/lua/config/navigation.lua.
 set -uo pipefail
 
 dir="${1:-}"
 case "$dir" in
-    left) tmux_flag=-L edge=pane_at_left ;;
-    right) tmux_flag=-R edge=pane_at_right ;;
-    up) tmux_flag=-U edge=pane_at_top ;;
-    down) tmux_flag=-D edge=pane_at_bottom ;;
+    left) tmux_flag=-L edge=pane_at_left vim_dir=h ;;
+    right) tmux_flag=-R edge=pane_at_right vim_dir=l ;;
+    up) tmux_flag=-U edge=pane_at_top vim_dir=k ;;
+    down) tmux_flag=-D edge=pane_at_bottom vim_dir=j ;;
     *)
         echo "usage: hypr-nav left|right|up|down" >&2
         exit 2
@@ -36,32 +39,54 @@ descends_from() {
     return 1
 }
 
+# Let a Neovim running below process $1 move to its split in that direction. Fails without such a
+# Neovim, at its edge, or when it does not answer in time (busy, or a config without
+# DotfilesNavigate). Hyprland's PATH has no mise, hence the shim as a fallback.
+nvim_move() {
+    local scope="$1" sock pid nvim moved
+    nvim="$(command -v nvim || echo "$HOME/.local/share/mise/shims/nvim")"
+    for sock in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*.0; do
+        [[ -S "$sock" ]] || continue
+        pid="${sock##*/nvim.}"
+        pid="${pid%.0}"
+        descends_from "$pid" "$scope" || continue
+        moved="$(timeout 0.5 "$nvim" --server "$sock" --remote-expr "v:lua.DotfilesNavigate('$vim_dir')" 2>/dev/null)"
+        [[ "$moved" == 1 ]]
+        return
+    done
+    return 1
+}
+
 window="$(hyprctl activewindow 2>/dev/null)"
 win_pid="$(awk '/^\tpid:/ {print $2; exit}' <<<"$window")"
 win_class="$(awk '/^\tclass:/ {print $2; exit}' <<<"$window")"
 
-if [[ "$win_class" != *ghostty* ]] || ! command -v tmux >/dev/null || [[ -z "$win_pid" ]]; then
+if [[ "$win_class" != *ghostty* ]] || [[ -z "$win_pid" ]]; then
     hypr_focus
     exit 0
 fi
 
 client_tty=""
-while read -r client_pid tty; do
-    if descends_from "$client_pid" "$win_pid"; then
-        client_tty="$tty"
-        break
-    fi
-done < <(tmux list-clients -F '#{client_pid} #{client_tty}' 2>/dev/null)
+if command -v tmux >/dev/null; then
+    while read -r client_pid tty; do
+        if descends_from "$client_pid" "$win_pid"; then
+            client_tty="$tty"
+            break
+        fi
+    done < <(tmux list-clients -F '#{client_pid} #{client_tty}' 2>/dev/null)
+fi
 
+# No tmux in this window: Neovim directly in the terminal, or nothing to move within
 if [[ -z "$client_tty" ]]; then
-    hypr_focus
+    nvim_move "$win_pid" || hypr_focus
     exit 0
 fi
 
-read -r at_edge zoomed < <(tmux display-message -c "$client_tty" -p "#{$edge} #{window_zoomed_flag}" 2>/dev/null)
-if [[ "$at_edge" == 1 || "$zoomed" == 1 ]]; then
+read -r pane pane_pid at_edge zoomed < <(tmux display-message -c "$client_tty" -p "#{pane_id} #{pane_pid} #{$edge} #{window_zoomed_flag}" 2>/dev/null)
+if nvim_move "$pane_pid"; then
+    exit 0
+elif [[ "$at_edge" == 1 || "$zoomed" == 1 ]]; then
     hypr_focus
 else
-    pane="$(tmux display-message -c "$client_tty" -p '#{pane_id}')"
     tmux select-pane -t "$pane" "$tmux_flag"
 fi

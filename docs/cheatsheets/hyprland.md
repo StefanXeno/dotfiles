@@ -24,7 +24,7 @@
 |---|---|---|
 | Close window | `Super` + `Q` | Close the focused window (`Ctrl` + `Q` stays the app's own quit) |
 | Kill a frozen app | `Super` + `Esc` | Then click the window to kill it |
-| Move focus (tmux-aware) | `Alt` + `h`/`j`/`k`/`l` | Next tmux pane in that direction, otherwise the next window |
+| Move focus (tmux- and Neovim-aware) | `Alt` + `h`/`j`/`k`/`l` | Next Neovim split in that direction, then the next tmux pane, otherwise the next window |
 | Move focus | `Super` + arrow keys | Focus the window in that direction |
 | Move window | `Alt` + `Shift` + `h`/`j`/`k`/`l` or `Super` + `Shift` + arrows | Swap the window with its neighbor in that direction |
 | Cycle windows | `Alt` + `Tab` | Focus the next window |
