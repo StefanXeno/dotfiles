@@ -57,7 +57,7 @@ dotfiles/
 ├── tmux/
 │   └── .tmux.conf
 ├── nvim/
-│   └── .config/nvim/           # init.lua + lazy-lock.json (lazy.nvim, Dracula, treesitter)
+│   └── .config/nvim/           # init.lua, lua/config + lua/plugins, lazy-lock.json (VS Code-like: LSP, telescope, neo-tree)
 ├── opencode/
 │   └── .config/opencode/       # opencode.json, AGENTS.md, global-rules.md (generated)
 │       └── memory/             # Private opencode memory — gitignored, created by install.sh
