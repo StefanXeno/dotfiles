@@ -9,13 +9,15 @@
 #
 # The choice is saved in ~/.local/state/hypr/look; hyprland.lua reads it on every (re)load. The
 # look's wallpaper is linked to ~/.local/state/hypr/lock-wallpaper.png for the lock screen.
+# Wallpapers are local only (~/.config/hypr/wallpapers is not in the repo); a look whose image is
+# missing keeps the current wallpaper.
 set -uo pipefail
 
 LOOKS=(islands classic glass neon)
 declare -A WALLPAPER=(
-    [classic]=dracula-mnt-bd93f9
-    [glass]=dracula-galaxy-bd93f9
-    [neon]=dracula-spooky-ff79c6
+    [classic]=dracula-mnt-282a36
+    [glass]=dracula-galaxy-282a36
+    [neon]=dracula-arch
     [islands]=dracula-cat-282a36
 )
 HYPR="$HOME/.config/hypr"
@@ -37,6 +39,7 @@ start_bar_and_wallpaper() {
     fi
     pkill -x waybar
     setsid waybar -c "$cfg" -s "$css" >/dev/null 2>&1 &
+    [[ -f "$HYPR/wallpapers/${WALLPAPER[$look]}.png" ]] || return 0
     set_wallpaper "$look" "${2:-}"
     # hyprlock.conf shows this link, so the lock screen matches the look
     mkdir -p "${LOCK_WALLPAPER%/*}"
