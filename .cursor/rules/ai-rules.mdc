@@ -34,6 +34,8 @@ One source feeds Claude Code, Cursor and opencode.
   validates them; `install.sh` and `make stow` run `ai/link-skills`. The skill *directory* is symlinked, not
   the file: Claude Code documents symlinked skill folders, a symlinked `SKILL.md` is not documented.
 - `add-global-rule` adds a rule to `ai/global/AGENTS.md`; it is the way to extend the personal ruleset.
+- `hypr-rice` changes and checks the look of the Hyprland desktop (tokens in `docs/design.md`, rules for
+  testing on the live desktop).
 
 ## Tool facts
 

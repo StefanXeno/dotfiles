@@ -1,0 +1,73 @@
+---
+name: hypr-rice
+description: Change and check the look of the Hyprland desktop in the dotfiles repo (Hyprland Lua config, hypr-look looks, Waybar, swaync, walker, Ghostty, hyprlock, GTK/Qt/KDE theming, fonts, colors, radii, animations) and test visual changes on the live desktop. Use for ricing, theming, "make the desktop nicer", bar or window styling, or any screenshot-based check of the desktop.
+---
+
+# Hyprland ricing
+
+The repo is `${DOTFILES_DIR:-$HOME/dotfiles}` (`$REPO` below). It is public: no private data.
+
+## Source of truth
+
+- `$REPO/docs/design.md` holds every design token (colors, fonts, radii, gaps, shadow, motion) and
+  the files that set each one. Change a token there and in every file its row lists, in one change.
+- The look switcher `zsh/bin/hypr-look` combines `hypr/.config/hypr/looks/<look>.lua` with
+  `waybar/.config/waybar/looks/<look>.{jsonc,css}` and a wallpaper. The standard look is named in
+  `hyprland.lua` and `hypr-look`. A look's Waybar CSS may `@import` another look and override only
+  what differs (`prism.css` imports `islands.css`).
+- Direction and taste are the user's call. For a visual decision, show options (the `playground`
+  skill, rendered mocks) and let the user pick; use the `frontend-design` skill to critique.
+
+## Hyprland Lua config: traps
+
+- Binds and rules use the Lua API: `hl.bind(keys, hl.dsp.exec_cmd(cmd))`, `hl.window_rule({...})`.
+  `hyprctl dispatch` takes Lua, not the old syntax:
+  `hyprctl dispatch 'hl.dsp.focus({ workspace = "5" })'`,
+  `hyprctl dispatch 'hl.dsp.window.close({ window = "address:0x..." })'`.
+- `exec_cmd` runs with Hyprland's PATH: no `~/bin`, no mise tools. Call scripts by full path
+  (`os.getenv("HOME") .. "/bin/<script>"`), as the existing binds do. A bind that "does nothing" is
+  usually this.
+- After every reload run `hyprctl configerrors`; empty output means clean.
+- Hyprland reloads by itself when a config file changes. pre-commit stashes unstaged files during a
+  commit, so `hyprland.lua` vanishes for a moment and Hyprland can show a stale
+  "cannot open hyprland.lua". Stage all Hyprland changes of a commit together, and if the banner
+  appears, `hyprctl reload` clears it.
+- Waybar does not reload by itself: `hypr-look <look>` restarts it. swaync: `swaync-client -rs`.
+  walker loads its theme at start (it runs as a service). Ghostty: new windows, or `Ctrl+Shift+,`.
+- New files need a re-stow: `stow --no-folding -d "$REPO" -t ~ <package>`.
+
+## Testing on the live desktop
+
+The user works and plays on this desktop while you test. Their focus and windows come first.
+
+- **Ask before** anything that changes the desktop: reloads, Waybar restarts, switching workspaces,
+  opening or closing windows, opening a browser, `gsettings`. Say what happens and how long; batch
+  it into one block so the user can step aside once.
+- **Free without asking**: reading configs, headless rendering, screenshots of what is already on
+  screen.
+- Open test windows on a spare workspace of a monitor the user is not using. Right after the
+  launch, record each new window's **address** from `hyprctl clients -j`.
+- **Close only by address**, after checking it is one you opened (launch time, workspace, title).
+  Never close or kill by class, title or process name: the class `com.mitchellh.ghostty` also
+  matches the terminal you run in, and closing it ends your own session.
+- Focus follows test windows, so the user's typing can land in them. Keep the block short, never
+  touch a window with unsaved changes, and give the focus back to the user's workspace at the end.
+- Do not test the lock screen yourself: it locks the user out. Ask them to look at it.
+
+## Looking at the result
+
+- Screenshots: `grim -o <output> file.png` (outputs: `hyprctl monitors -j`),
+  `grim -g "x,y WxH" file.png` (note the `x` between width and height). Then read the image.
+- Pixel color: `grim -g "x,y 1x1" -t ppm - | tail -c 3 | od -An -tx1`.
+- HTML mocks and playgrounds render without touching the desktop:
+  `firefox --headless --no-remote --profile "$(mktemp -d)" --window-size=1600,1000 --screenshot out.png file:///path.html`.
+  Font family names inside an HTML `style="..."` attribute need single quotes.
+- Check every kind of window, not only the terminal: the list in `docs/design.md` ("Checking a
+  change") covers GTK 4, GTK 3, Qt, Ghostty, Firefox, notifications, launcher and popups.
+- Font family names are what `fc-list : family` prints (Nerd Fonts are renamed, for example
+  `MonaspiceNe Nerd Font`, `AtkynsonMono Nerd Font`).
+
+## Vendored themes
+
+Kvantum `Dracula-Solid`, the Vesktop theme and similar files come from upstream. Mark every local
+change with a comment that says what differs from upstream and why.
