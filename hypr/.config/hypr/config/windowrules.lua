@@ -65,8 +65,9 @@ hl.window_rule({
     float = true,
     size = { "max(monitor_w, monitor_h)*0.50", "min(monitor_w, monitor_h)*0.55" },
     move = {
-        "max(20, min(cursor_x - (window_w*0.50), monitor_w - window_w + 20))", -- X axis clamping
-        "max(20, min(cursor_y - 50, monitor_h - window_h + 20))" -- Y axis clamping
+        -- Clamped so the window keeps the outer gap (14px) to the right and bottom screen edges
+        "max(20, min(cursor_x - (window_w*0.50), monitor_w - window_w - 14))", -- X axis clamping
+        "max(20, min(cursor_y - 50, monitor_h - window_h - 14))" -- Y axis clamping
     },
 })
 
