@@ -117,6 +117,7 @@ Detailed guides:
 - [tmux keys & plugins](docs/tmux.md)
 - [zsh & fzf](docs/zsh.md)
 - [git setup](docs/git.md)
+- [Desktop design system](docs/design.md) — colors, fonts, shapes and motion of the Hyprland desktop
 
 ## 🚀 Fresh Machine Setup
 

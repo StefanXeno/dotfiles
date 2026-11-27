@@ -1,0 +1,46 @@
+/* Look "prism": the islands bar with medium rounding (10px like the windows) and the desktop fonts:
+   Monaspace Neon for the pills, Mona Sans for long free text. Everything else (colors, states,
+   hover) comes from islands.css. Tokens: docs/design.md. */
+@import url("islands.css");
+
+* {
+  font-family: "MonaspiceNe Nerd Font Propo";
+}
+
+#workspaces,
+#custom-window,
+#clock,
+#custom-ai-model,
+#custom-claude,
+#stats,
+#idle_inhibitor,
+#audio,
+#custom-vpn,
+#network,
+#tray,
+#custom-notification,
+#custom-power,
+#media,
+#pulseaudio,
+#custom-mute,
+#custom-media.nocover {
+  border-radius: 10px;
+}
+
+/* Inner radius = outer radius minus the 4px padding of the workspaces pill */
+#workspaces button {
+  border-radius: 6px;
+}
+
+#image.cover image {
+  border-radius: 10px 0 0 10px;
+}
+
+#custom-media {
+  border-radius: 0 10px 10px 0;
+}
+
+#custom-window,
+#custom-media {
+  font-family: "Mona Sans", "MonaspiceNe Nerd Font Propo";
+}

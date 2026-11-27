@@ -41,7 +41,7 @@ if others:
 # cyan behind a thin line, days in the text color, days of the neighbor months dimmed
 CSS = b"""
     /* Same frame as the swaync panel (swaync/style.css): purple at 60 % */
-    window { border: 2px solid rgba(189, 147, 249, 0.6); border-radius: 14px; }
+    window { border: 2px solid rgba(189, 147, 249, 0.6); border-radius: 10px; }
     .calendar { padding: 14px 18px 18px 18px; font-size: 16px; }
     .month { color: #ff79c6; font-weight: bold; padding: 4px 12px; }
     .nav { color: #bd93f9; padding: 2px 10px; min-height: 0; min-width: 0; }
@@ -49,7 +49,7 @@ CSS = b"""
     .week, .week-head { color: #8be9fd; font-size: 13px; }
     .week-head { font-weight: bold; }
     separator { background: rgba(98, 114, 164, 0.6); min-width: 1px; margin: 0 6px; }
-    .day { min-width: 48px; min-height: 40px; border-radius: 12px; }
+    .day { min-width: 48px; min-height: 40px; border-radius: 6px; }
     .other-month { color: rgba(248, 248, 242, 0.35); }
     .today { background: #bd93f9; color: #282a36; font-weight: bold; }
 """

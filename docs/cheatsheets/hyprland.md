@@ -42,7 +42,7 @@
 | Resize mode | `Super` + `A`, then `r` | `h`/`j`/`k`/`l` or arrows resize the window; `Esc` or `Enter` leaves |
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
 | Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
-| Switch look | `Super` + `A`, then `t` | Pick a desktop look: islands (standard), classic, glass, neon; the lock screen uses its wallpaper |
+| Switch look | `Super` + `A`, then `t` | Pick a desktop look: prism (standard), islands, classic, glass, neon; the lock screen uses its wallpaper |
 | Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor; its slideshow (waypaperd, started at login) changes it on a timer; the images live only locally in `~/.config/hypr/wallpapers` |
 | VPN | `Super` + `A`, then `v` | Pick a WireGuard tunnel to connect or disconnect |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
@@ -92,9 +92,9 @@
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |
 | Volume | Media keys or click the volume in Waybar | Click slides out a slider and a mute button; the media keys show a popup |
-| VPN | Click the shield in Waybar (islands look) | Click connects/disconnects the tunnel, right-click picks one; green while connected |
+| VPN | Click the shield in Waybar (prism and islands looks) | Click connects/disconnects the tunnel, right-click picks one; green while connected |
 | Calendar | Click the clock in Waybar | Opens a calendar with week numbers, click again (or Escape) to close; arrows or scrolling change the month, a click on the month goes back to today |
-| Media | Click the track in Waybar (islands look) | Click play/pause, right-click next, middle-click previous, scroll seeks |
+| Media | Click the track in Waybar (prism and islands looks) | Click play/pause, right-click next, middle-click previous, scroll seeks |
 | Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
 
 ## Commands
@@ -109,4 +109,4 @@
 | Evaluate Lua | `hyprctl repl 'return hl.get_cursor_pos().x'` | Run Lua in the running Hyprland |
 | Rebuild plugins | `hyprpm update` | After a Hyprland update (also offered automatically at login) |
 | Re-stow dotfiles | `cd ~/dotfiles && make stow` | Link new files from the repo |
-| Switch look | `hypr-look glass` | Switch to a look directly (islands, classic, glass, neon) |
+| Switch look | `hypr-look glass` | Switch to a look directly (prism, islands, classic, glass, neon) |

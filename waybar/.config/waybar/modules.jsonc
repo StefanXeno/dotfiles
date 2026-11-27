@@ -80,7 +80,7 @@
     "tooltip-format": "Power menu",
     "on-click": "~/bin/hypr-power"
   },
-  // Extra modules for the richer bar of the "islands" look
+  // Extra modules for the richer bar of the "islands" and "prism" looks
   // CPU, RAM and GPU color only their icon (Dracula orange, yellow, green from colors.css; CSS
   // cannot reach a part of the text), the values stay in the text color unless they warn
   "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB" },

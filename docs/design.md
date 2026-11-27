@@ -1,0 +1,70 @@
+# Desktop design system
+
+The Hyprland desktop follows one set of tokens across the compositor, the bar, overlays and both
+GUI toolkits. The standard look is **prism** (`hypr-look prism`); the other looks (islands,
+classic, glass, neon) only change Hyprland and Waybar and share everything below except the bar.
+
+When a value changes here, change it in every file listed in its row.
+
+## Color
+
+Dracula (https://draculatheme.com/contribute). The palette lives in
+`hypr/.config/hypr/config/colors.lua` and `waybar/.config/waybar/colors.css`.
+
+| Role | Value | Used for |
+|---|---|---|
+| Background | `#282a36` | Windows, bar pills, notifications, launcher, GTK and Qt window content |
+| Header bar | `#21222c` | GTK header bars (from the Dracula GTK theme) |
+| Surface | `#44475a` | Inactive workspace buttons, sliders, hover, inactive window border |
+| Text | `#f8f8f2` | All text |
+| Dim text | text at 60 % | Secondary text: paused track, inactive network, VPN off. Keeps at least 4.3:1 on surfaces |
+| Accent | `#bd93f9` (purple) | Focus: active workspace, clock, selection, notification frame |
+| Border gradient | purple → pink `#ff79c6` → cyan `#8be9fd`, 45° | Border of the focused window only |
+| Status | green `#50fa7b`, orange `#ffb86c`, red `#ff5555` | Running / connected, warning, critical or failed |
+| Claude | `#d97757` | Claude usage pill, as in the tmux status bar |
+
+Every bar module keeps its own icon color (CPU orange, RAM green, GPU and volume cyan, VPN
+green, ...). Values stay in the text color and only turn red when something runs hot.
+
+Qt apps use Kvantum `Dracula-Solid` with two local changes: the window and base color is the
+Dracula background (the theme ships a darker `#1e1f29`), and the focus frame is a solid line
+instead of dashes, as in `gtk/.config/gtk-4.0/gtk.css`.
+
+## Typography
+
+| Role | Font | Size | Files |
+|---|---|---|---|
+| Interface (GTK, Qt, KDE, swaync, walker, lock screen) | Mona Sans | 11 pt | `fontconfig`, `gtk-3.0`/`gtk-4.0` `settings.ini`, `xsettingsd.conf`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` (gsettings), `swaync/style.css`, `hyprlock.conf` |
+| Code (Ghostty, Neovim, fixed-width UI text) | Monaspace Neon (`MonaspiceNe Nerd Font`) | 15 px in Ghostty, 11 pt elsewhere | `ghostty/config.ghostty`, `fontconfig`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` |
+| Italics in the terminal (comments) | Monaspace Radon (`MonaspiceRn Nerd Font`) | as code | `ghostty/config.ghostty` |
+| Bar pills, OSD | Monaspace Neon Propo, bold | 13 px | `waybar/looks/prism.css`, `swayosd/style.css` |
+| Bar free text (window title, track) | Mona Sans, regular, tabular digits | 13 px | `waybar/looks/prism.css` |
+
+Packages (Arch): `ttf-mona-sans`, `otf-monaspace-nerd`. The old pair (Inter, JetBrains Mono)
+stays installed: fontconfig falls back to it, and the older looks still use JetBrains Mono in
+the bar.
+
+## Shape and space
+
+| Token | Value | Where |
+|---|---|---|
+| Outer radius | 10 px | Windows (`looks/prism.lua`), bar pills, notifications, launcher, calendar popup, lock screen input and cover |
+| Inner radius | 6 px | Elements inside a rounded surface: workspace buttons, launcher items and search, calendar days |
+| Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges; floating Dolphin keeps the outer gap |
+| Border | 2 px | Focused window: gradient; other windows: surface color |
+| Shadow | soft (range 18, black at 47 %) | Windows; bar pills keep their short drop shadow |
+| Dimming | 6 % on inactive windows | Light on purpose: GTK already fades inactive header bars |
+
+The volume OSD (swayosd) stays a capsule (fully round): it is a transient indicator, not a surface.
+
+## Motion
+
+Springy and a little playful (`hypr/.config/hypr/config/animations.lua`): windows pop in on a
+spring, layers and workspaces slide in with a slight overshoot. prism keeps these unchanged; the
+other looks override some of them.
+
+## Checking a change
+
+Look at every kind of window after a change, not only the terminal: Ghostty, a GTK 4 app
+(GNOME Text Editor, pavucontrol), a GTK 3 app (waypaper), a Qt app (Dolphin), Firefox, notifications
+(`notify-send test`), the launcher, the calendar popup and the lock screen.

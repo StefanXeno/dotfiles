@@ -1,4 +1,4 @@
--- Look "islands" (the standard look): opaque windows, big rounding and deep shadows, tight gaps.
+-- Look "islands": opaque windows, big rounding and deep shadows, tight gaps.
 
 hl.config({
     general = {

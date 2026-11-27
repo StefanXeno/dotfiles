@@ -17,7 +17,7 @@
   --text-color-disabled: rgb(98, 114, 164);
   --bg-selected: rgb(189, 147, 249);
   --border: 2px solid var(--noti-border-color);
-  --border-radius: 14px;
+  --border-radius: 10px;
 }
 
 /* Mona Sans for the text like the rest of the desktop (GTK, fontconfig); the Nerd Font as fallback
