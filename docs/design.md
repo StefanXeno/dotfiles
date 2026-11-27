@@ -34,8 +34,8 @@ instead of dashes, as in `gtk/.config/gtk-4.0/gtk.css`.
 
 | Role | Font | Size | Files |
 |---|---|---|---|
-| Interface (GTK, Qt, KDE, swaync, walker, lock screen) | Mona Sans | 11 pt | `fontconfig`, `gtk-3.0`/`gtk-4.0` `settings.ini`, `xsettingsd.conf`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` (gsettings), `swaync/style.css`, `hyprlock.conf` |
-| Code (Ghostty, Neovim, fixed-width UI text) | Monaspace Neon (`MonaspiceNe Nerd Font`) | 15 px in Ghostty, 11 pt elsewhere | `ghostty/config.ghostty`, `fontconfig`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` |
+| Interface (GTK, Qt, KDE, swaync, walker, lock screen, Discord) | Mona Sans | 11 pt | `vesktop/.../midnight-dracula.theme.css`, `fontconfig`, `gtk-3.0`/`gtk-4.0` `settings.ini`, `xsettingsd.conf`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` (gsettings), `swaync/style.css`, `hyprlock.conf` |
+| Code (Ghostty, Neovim, Discord code blocks, fixed-width UI text) | Monaspace Neon (`MonaspiceNe Nerd Font`) | 15 px in Ghostty, 11 pt elsewhere | `ghostty/config.ghostty`, `midnight-dracula.theme.css`, `fontconfig`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` |
 | Italics in the terminal (comments) | Monaspace Radon (`MonaspiceRn Nerd Font`) | as code | `ghostty/config.ghostty` |
 | Bar pills, OSD | Monaspace Neon Propo, bold | 13 px | `waybar/looks/prism.css`, `swayosd/style.css` |
 | Bar free text (window title, track) | Mona Sans, regular, tabular digits | 13 px | `waybar/looks/prism.css` |
@@ -53,6 +53,7 @@ the bar.
 | Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges; floating Dolphin keeps the outer gap |
 | Border | 2 px | Focused window: gradient; other windows: surface color |
 | Shadow | soft (range 18, black at 47 %) | Windows; bar pills keep their short drop shadow |
+| Opacity | Every window opaque, Ghostty included (`background-opacity = 1`) | Blur only shows behind layers (bar, launcher, notifications) |
 | Dimming | 6 % on inactive windows | Light on purpose: GTK already fades inactive header bars |
 
 The volume OSD (swayosd) stays a capsule (fully round): it is a transient indicator, not a surface.
