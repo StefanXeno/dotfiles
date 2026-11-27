@@ -18,8 +18,8 @@
 
 body {
     /* font, change to '' for default discord font */
-    --font: 'Inter'; /* change to '' for default discord font */
-    --code-font: ''; /* change to '' for default discord font */
+    --font: 'Mona Sans'; /* desktop interface font (docs/design.md); '' for Discord's own */
+    --code-font: 'MonaspiceNe Nerd Font'; /* desktop code font (docs/design.md); '' for Discord's own */
     font-weight: 400 /* normal text font weight. DOES NOT AFFECT BOLD TEXT */;
 
     /* sizes */
