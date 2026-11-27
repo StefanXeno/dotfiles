@@ -66,8 +66,9 @@
 
 | Action | Keys | What it does |
 |---|---|---|
-| Screenshot of an area | `Print` | Select an area; the image goes to the clipboard |
-| Screenshot of the screen | `Super` + `Print` | Whole screen to the clipboard |
+| Screenshot of an area | `Print` | Freezes the screen, then select an area; hovered tooltips and menus stay in the image. Clipboard and `~/Pictures/Screenshots` |
+| Screenshot of the screen | `Super` + `Print` | All screens; clipboard and `~/Pictures/Screenshots` |
+| Delayed screenshot | `Shift` + `Print` | Select an area, then it is captured 3 s later (time to hover something) |
 | Clipboard history | `Super` + `V` | Pick an older clipboard entry; emptied at login and on every lock |
 | Color picker | `Super` + `P` | Click a pixel; the color code goes to the clipboard |
 | Screen zoom | `Super` + `+` / `-` | Magnify around the cursor |

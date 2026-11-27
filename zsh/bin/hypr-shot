@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Screenshots that keep hover state (tooltips, hover menus, link previews). Bound to Print,
+# Super + Print and Shift + Print in hypr/.config/hypr/config/binds.lua.
+#
+#   hypr-shot [region]   Freeze the screen, then select an area. The frozen frame is taken
+#                        before the selection overlay appears, so whatever the mouse hovers
+#                        over at the key press stays in the image.
+#   hypr-shot screen     All outputs right away.
+#   hypr-shot delay [N]  Select an area first, then capture it after N seconds (default 3), for
+#                        overlays that only appear while the mouse moves into place.
+#
+# The image goes to the clipboard and to ~/Pictures/Screenshots.
+set -uo pipefail
+
+DIR="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
+FILE="$DIR/$(date +%Y-%m-%d_%H-%M-%S).png"
+mkdir -p "$DIR"
+
+freeze_pid=""
+cleanup() { [[ -n "$freeze_pid" ]] && kill "$freeze_pid" 2>/dev/null; }
+trap cleanup EXIT
+
+# hyprpicker -r shows a frozen copy of every output on an overlay layer; grim then captures that
+# copy. Wait until its layer is mapped so slurp's overlay does not end up in the frozen frame.
+freeze() {
+    hyprpicker -r -z -q &
+    freeze_pid=$!
+    local _
+    for _ in $(seq 50); do
+        hyprctl layers -j | jq -e '[.. | .namespace? // empty] | index("hyprpicker")' >/dev/null && return
+        sleep 0.02
+    done
+}
+
+capture() {
+    grim "$@" "$FILE" || {
+        notify-send -u critical "Screenshot failed" "grim exited with an error"
+        exit 1
+    }
+    wl-copy --type image/png <"$FILE"
+    notify-send -i "$FILE" "Screenshot saved" "${FILE/#$HOME/\~} (also in the clipboard)"
+}
+
+case "${1:-region}" in
+    region)
+        freeze
+        geometry="$(slurp -d)" || exit 0
+        capture -g "$geometry"
+        ;;
+    screen)
+        capture
+        ;;
+    delay)
+        seconds="${2:-3}"
+        geometry="$(slurp -d)" || exit 0
+        notify-send -t "$((seconds * 1000))" "Screenshot in ${seconds}s" "Move the mouse into place now"
+        sleep "$seconds"
+        capture -g "$geometry"
+        ;;
+    *)
+        echo "Usage: hypr-shot [region|screen|delay [seconds]]" >&2
+        exit 2
+        ;;
+esac

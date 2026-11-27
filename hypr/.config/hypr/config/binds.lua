@@ -123,8 +123,10 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 
 -- Screen Capture
 hl.bind(mainMod .. " + P",     hl.dsp.exec_cmd("hyprpicker -a -n"))
-hl.bind("Print",               hl.dsp.exec_cmd([[sh -c 'grim -g "$(slurp)" - | wl-copy']]))
-hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd([[sh -c 'grim - | wl-copy']]))
+-- hypr-shot freezes the screen before the selection, so hovered tooltips and menus stay visible
+hl.bind("Print",               hl.dsp.exec_cmd("hypr-shot region"))
+hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("hypr-shot screen"))
+hl.bind("SHIFT + Print",       hl.dsp.exec_cmd("hypr-shot delay 3"))
 
 -- Clipboard history (cliphist, filled by autostart.lua)
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd([[sh -c 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy']]))
