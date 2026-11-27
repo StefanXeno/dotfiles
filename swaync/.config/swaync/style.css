@@ -20,10 +20,10 @@
   --border-radius: 14px;
 }
 
-/* Inter for the text like the rest of the desktop (GTK, fontconfig); the Nerd Font as fallback
+/* Mona Sans for the text like the rest of the desktop (GTK, fontconfig); the Nerd Font as fallback
    for icon glyphs */
 * {
-  font-family: "Inter", "JetBrainsMono Nerd Font";
+  font-family: "Mona Sans", "MonaspiceNe Nerd Font";
 }
 
 /* Critical notifications (failed VPN connect, ...) stand out with a red border */

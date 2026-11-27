@@ -540,12 +540,12 @@ configure_desktop_theme() {
     section "Desktop Theme"
     local key value
     for key in gtk-theme:Dracula icon-theme:Dracula cursor-theme:Dracula-cursors color-scheme:prefer-dark \
-        "font-name:Inter 11" "document-font-name:Inter 11" "monospace-font-name:JetBrainsMono Nerd Font 11"; do
+        "font-name:Mona Sans 11" "document-font-name:Mona Sans 11" "monospace-font-name:MonaspiceNe Nerd Font 11"; do
         value="${key#*:}"
         key="${key%%:*}"
         gsettings set org.gnome.desktop.interface "$key" "$value"
     done
-    log "GTK theme, icons and cursor set to Dracula, interface font to Inter."
+    log "GTK theme, icons and cursor set to Dracula, interface font to Mona Sans."
 }
 
 # ---------- 7c. Claude Code statusLine ----------

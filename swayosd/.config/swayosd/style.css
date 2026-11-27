@@ -18,7 +18,7 @@ window#osd #container {
 window#osd image,
 window#osd label {
   color: @foreground;
-  font-family: "JetBrainsMono Nerd Font Propo";
+  font-family: "MonaspiceNe Nerd Font Propo";
   font-weight: bold;
 }
 

@@ -1,12 +1,12 @@
 # KDE settings for KDE apps outside Plasma (Dolphin, Kate, ...): Dracula colors and icons,
-# Inter as font, Ghostty as terminal. Colors from https://github.com/dracula/gtk (kde/color-schemes, GPL-3.0).
+# Mona Sans and Monaspace Neon as fonts, Ghostty as terminal. Colors from https://github.com/dracula/gtk (kde/color-schemes, GPL-3.0).
 [General]
 ColorScheme=Dracula
 Name=Dracula
 TerminalApplication=ghostty
 TerminalService=com.mitchellh.ghostty.desktop
-font=Inter,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-fixed=JetBrainsMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+font=Mona Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=MonaspiceNe Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 shadeSortColumn=true
 
 [Icons]

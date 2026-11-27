@@ -1,6 +1,9 @@
 # Ghostty (https://ghostty.org/docs/config)
 theme = Dracula
-font-family = JetBrainsMono Nerd Font
+font-family = MonaspiceNe Nerd Font
+# Italics (comments in Neovim, ...) in Monaspace Radon, the handwritten member of the family
+font-family-italic = MonaspiceRn Nerd Font
+font-family-bold-italic = MonaspiceRn Nerd Font
 font-size = 15
 window-decoration = false
 confirm-close-surface = false
