@@ -1,5 +1,7 @@
-// Look "prism": the islands bar (every module on its own pill) with medium rounding and the
-// Monaspace / Mona Sans fonts (modules in modules.jsonc)
+// Look "prism": the bar in sections. Related modules share one island with thin separators:
+// work (workspaces, window title, media), the clock, system (AI usage, CPU, RAM, GPU) and
+// controls (keep awake, volume, VPN, network, tray, notifications, power). A click on CPU, RAM,
+// GPU or the volume opens a detail card (scripts/panel.py). Modules in modules.jsonc.
 {
   "layer": "top",
   "position": "top",
@@ -8,10 +10,16 @@
   "margin-left": 14,
   "margin-right": 14,
   "spacing": 0,
-  "modules-left": ["hyprland/workspaces", "custom/window", "group/media"],
+  "modules-left": ["group/work"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/ai-model", "custom/claude", "group/stats", "idle_inhibitor", "group/audio", "custom/vpn", "network", "tray", "custom/notification", "custom/power"],
-  // Cover and track share one pill
+  "modules-right": ["group/system", "group/controls"],
+  "group/work": { "orientation": "horizontal", "modules": ["hyprland/workspaces", "custom/window", "group/media"] },
+  // Cover and track share one segment
   "group/media": { "orientation": "horizontal", "modules": ["image#cover", "custom/media"] },
+  "group/system": { "orientation": "horizontal", "modules": ["custom/ai-model", "custom/claude", "group/stats"] },
+  "group/controls": {
+    "orientation": "horizontal",
+    "modules": ["idle_inhibitor", "pulseaudio#panel", "custom/vpn", "network", "tray", "custom/notification", "custom/power"]
+  },
   "include": ["~/.config/waybar/modules.jsonc"]
 }

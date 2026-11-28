@@ -1,46 +1,119 @@
-/* Look "prism": the islands bar with medium rounding (10px like the windows) and the desktop fonts:
-   Monaspace Neon for the pills, Mona Sans for long free text. Everything else (colors, states,
-   hover) comes from islands.css. Tokens: docs/design.md. */
+/* Look "prism": the bar in sections (looks/prism.jsonc). Each section is one island with 10px
+   radius like the windows; its modules are segments with 6px radius (inner radius), split by thin
+   lines. Monaspace Neon for the segments, Mona Sans for long free text. Colors, states and hover
+   come from islands.css. Tokens: docs/design.md. */
 @import url("islands.css");
 
 * {
   font-family: "MonaspiceNe Nerd Font Propo";
 }
 
-#workspaces,
-#custom-window,
-#clock,
-#custom-ai-model,
-#custom-claude,
-#stats,
-#idle_inhibitor,
-#audio,
-#custom-vpn,
-#network,
-#tray,
-#custom-notification,
-#custom-power,
-#media,
-#pulseaudio,
-#custom-mute,
-#custom-media.nocover {
+/* ---------- islands: one per section, the clock stands alone ---------- */
+
+#work,
+#system,
+#controls,
+#clock {
   border-radius: 10px;
+  margin: 4px 5px 10px 5px;
+  box-shadow: 0 6px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
-/* Inner radius = outer radius minus the 4px padding of the workspaces pill */
+#work,
+#system,
+#controls {
+  background: @background;
+  padding: 0 4px;
+}
+
+/* ---------- segments: no pill of their own ---------- */
+
+#work #workspaces,
+#work #custom-window,
+#work #media,
+#system #custom-ai-model,
+#system #custom-claude,
+#system #stats,
+#controls #idle_inhibitor,
+#controls #pulseaudio,
+#controls #custom-vpn,
+#controls #network,
+#controls #tray,
+#controls #custom-notification,
+#controls #custom-power {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 6px;
+  margin: 4px 0;
+  padding: 0 10px;
+}
+
+/* Thin line between the segments of a section. Each line hangs on a segment that can hide (no
+   window title, no media, no local model): a hidden segment draws no line, so none is left over.
+   The work island starts with the workspaces and the others end with the stats and the power
+   button, which are always there, so those carry no line on the outer side. */
+#work #custom-window,
+#work #media {
+  border-left: 1px solid alpha(@foreground, 0.25);
+}
+
+#system #custom-ai-model,
+#system #custom-claude,
+#controls #idle_inhibitor,
+#controls #pulseaudio,
+#controls #custom-vpn,
+#controls #network,
+#controls #tray,
+#controls #custom-notification {
+  border-right: 1px solid alpha(@foreground, 0.25);
+}
+
+#work #workspaces {
+  padding: 0;
+}
+
 #workspaces button {
   border-radius: 6px;
 }
 
-#image.cover image {
-  border-radius: 10px 0 0 10px;
-}
-
-#custom-media {
-  border-radius: 0 10px 10px 0;
-}
-
-#custom-window,
-#custom-media {
+#work #custom-window,
+#work #custom-media {
   font-family: "Mona Sans", "MonaspiceNe Nerd Font Propo";
+}
+
+/* Media: cover and track inside the work island, no halves of their own */
+#work #image.cover image,
+#work #custom-media {
+  background: transparent;
+}
+
+#work #image.cover image {
+  border-radius: 6px 0 0 6px;
+}
+
+#work #custom-media {
+  border-radius: 0 6px 6px 0;
+}
+
+#work #custom-media.nocover {
+  border-radius: 6px;
+}
+
+/* ---------- clickable details (scripts/panel.py) ---------- */
+
+#system #stats {
+  padding: 0 2px;
+}
+
+#custom-cpu,
+#memory,
+#custom-gpu {
+  border-radius: 6px;
+  transition: background 150ms ease;
+}
+
+box:hover > #custom-cpu,
+#memory:hover,
+box:hover > #custom-gpu {
+  background: @current-line;
 }

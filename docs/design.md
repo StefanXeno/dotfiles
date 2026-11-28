@@ -23,8 +23,8 @@ Dracula (https://draculatheme.com/contribute). The palette lives in
 | Status | green `#50fa7b`, orange `#ffb86c`, red `#ff5555` | Running / connected, warning, critical or failed |
 | Claude | `#d97757` | Claude usage pill, as in the tmux status bar |
 
-Every bar module keeps its own icon color (CPU orange, RAM green, GPU and volume cyan, VPN
-green, ...). Values stay in the text color and only turn red when something runs hot.
+Every bar module keeps its own icon color (CPU orange, RAM yellow, GPU green, volume cyan, VPN
+green, ...); their detail cards (`scripts/panel.py`) use the same color. Values stay in the text color and only turn red when something runs hot.
 
 Qt apps use Kvantum `Dracula-Solid` with two local changes: the window and base color is the
 Dracula background (the theme ships a darker `#1e1f29`), and the focus frame is a solid line
@@ -57,6 +57,17 @@ the bar.
 | Dimming | 6 % on inactive windows | Light on purpose: GTK already fades inactive header bars |
 
 The volume OSD (swayosd) stays a capsule (fully round): it is a transient indicator, not a surface.
+
+## Bar layout (prism)
+
+The bar is split into sections, one island each: work (workspaces, window title, media), the
+clock, system (AI usage, CPU, RAM, GPU) and controls (keep awake, volume, VPN, network, tray,
+notifications, power). Segments inside an island have the inner radius and a 1 px line at 25 %
+text color between them (`waybar/looks/prism.{jsonc,css}`).
+
+A click on CPU, RAM, GPU or the volume opens a detail card under the pill
+(`waybar/scripts/panel.py`, window rule `waybar-panel`): the same frame as the calendar popup and
+the notifications, one card at a time, data read once a second only while it is open.
 
 ## Motion
 
