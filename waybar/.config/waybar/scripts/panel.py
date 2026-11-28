@@ -39,16 +39,21 @@ ORANGE, GREEN, YELLOW, PURPLE = (0xFF, 0xB8, 0x6C), (0x50, 0xFA, 0x7B), (0xF1, 0
 
 CSS = b"""
     .card { padding: 14px 16px 16px 16px; font-family: "Mona Sans"; font-size: 13px; }
+    .card.audio { padding: 14px 10px 10px 10px; }
     .title { font-size: 14px; font-weight: 600; }
     .sub, .key, .section { color: rgba(248, 248, 242, 0.6); }
     .sub { font-size: 12px; }
-    .section { margin-top: 10px; }
+    /* Audio: device and slider rows share one icon column and one height; sections 12px apart */
+    .section { margin: 12px 6px 4px 6px; }
     .val { font-family: "MonaspiceNe Nerd Font"; font-feature-settings: "tnum"; }
     .procs { border-top: 1px solid rgba(248, 248, 242, 0.08); padding-top: 8px; margin-top: 8px; }
     .icon { font-family: "MonaspiceNe Nerd Font Propo"; min-width: 20px; }
-    .device { padding: 6px 8px; border-radius: 6px; }
-    .device:hover { background: rgba(68, 71, 90, 0.8); }
-    .device.default { background: rgba(189, 147, 249, 0.16); }
+    button.device, button.mute {
+        min-height: 0; min-width: 0; padding: 6px; border: none; border-radius: 6px;
+        background: none; box-shadow: none; outline: none;
+    }
+    button.device:hover, button.mute:hover { background: #44475a; }
+    button.device.default { background: rgba(189, 147, 249, 0.16); }
     .muted { color: rgba(248, 248, 242, 0.35); }
     scale trough { min-height: 6px; border-radius: 3px; background: #44475a; }
     scale highlight { border-radius: 3px; background-image: linear-gradient(90deg, #bd93f9, #ff79c6); }
@@ -438,6 +443,7 @@ class Slider(Gtk.Box):
         super().__init__(spacing=8)
         self.on_volume, self.dragging, self.updating = on_volume, False, False
         mute = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+        mute.get_style_context().add_class("mute")
         self.icon = label(icon, "icon")
         mute.add(self.icon)
         mute.connect("clicked", lambda _b: on_mute())
@@ -474,7 +480,11 @@ class AudioCard(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.set_size_request(380, -1)
-        self.pack_start(header("Audio", "click an icon to mute"), False, False, 0)
+        self.get_style_context().add_class("audio")
+        title = header("Audio", "click an icon to mute")
+        title.set_margin_start(6)
+        title.set_margin_end(6)
+        self.pack_start(title, False, False, 0)
         self.devices = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         self.pack_start(self.devices, False, False, 0)
         self.pack_start(label("Output", "section"), False, False, 0)
@@ -482,7 +492,7 @@ class AudioCard(Gtk.Box):
                              lambda: pactl("set-sink-mute", "@DEFAULT_SINK@", "toggle"))
         self.pack_start(self.master, False, False, 0)
         self.pack_start(label("Apps", "section"), False, False, 0)
-        self.apps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.apps = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         self.pack_start(self.apps, False, False, 0)
         self.pack_start(label("Microphone", "section"), False, False, 0)
         self.mic = Slider("\uf130", "Input", lambda v: pactl("set-source-volume", "@DEFAULT_SOURCE@", f"{v}%"),
