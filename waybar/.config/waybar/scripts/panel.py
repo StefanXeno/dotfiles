@@ -26,7 +26,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
-import popup  # noqa: E402  (scripts/popup.py: closes on a click outside)
+import popup  # noqa: E402  (scripts/popup.py: one popup at a time, closes on a click outside)
 
 KINDS = ("cpu", "ram", "gpu", "audio")
 CLASS = "waybar-panel"
@@ -38,8 +38,9 @@ BG, CUR, FG = (0x28, 0x2A, 0x36), (0x44, 0x47, 0x5A), (0xF8, 0xF8, 0xF2)
 ORANGE, GREEN, YELLOW, PURPLE = (0xFF, 0xB8, 0x6C), (0x50, 0xFA, 0x7B), (0xF1, 0xFA, 0x8C), (0xBD, 0x93, 0xF9)
 
 CSS = b"""
-    .card { padding: 14px 16px 16px 16px; font-family: "Mona Sans"; font-size: 13px; }
-    .card.audio { padding: 14px 10px 10px 10px; }
+    /* "panel-card", not "card": the GTK theme styles .card with a square background and border */
+    .panel-card { padding: 14px 16px 16px 16px; font-family: "Mona Sans"; font-size: 13px; }
+    .panel-card.audio { padding: 14px 10px 10px 10px; }
     .title { font-size: 14px; font-weight: 600; }
     .sub, .key, .section { color: rgba(248, 248, 242, 0.6); }
     .sub { font-size: 12px; }
@@ -560,26 +561,12 @@ class AudioCard(Gtk.Box):
 
 # ---------- window ----------
 
-def running_panels():
-    """(pid, kind) of the other open panels."""
-    out = subprocess.run(["pgrep", "-af", r"waybar/scripts/panel\.py "], capture_output=True, text=True).stdout
-    panels = []
-    for line in out.splitlines():
-        pid, *args = line.split()
-        if int(pid) != os.getpid() and args and args[-1] in KINDS:
-            panels.append((int(pid), args[-1]))
-    return panels
-
-
 def main():
     kind = sys.argv[1] if len(sys.argv) > 1 else ""
     if kind not in KINDS:
         sys.exit(f"usage: {os.path.basename(sys.argv[0])} {'|'.join(KINDS)}")
-    # One panel at a time: a second click on the same pill closes it, another pill swaps it
-    others = running_panels()
-    for pid, _kind in others:
-        os.kill(pid, signal.SIGTERM)
-    if any(other == kind for _pid, other in others):
+    # One popup at a time: a second click on the same pill closes it, another pill swaps it
+    if popup.claim(kind):
         sys.exit(0)
 
     signal.signal(signal.SIGINT, signal.SIG_DFL)
@@ -589,22 +576,12 @@ def main():
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     card = {"cpu": CpuCard, "ram": RamCard, "gpu": GpuCard, "audio": AudioCard}[kind]()
-    card.get_style_context().add_class("card")
+    card.get_style_context().add_class("panel-card")
     if kind != "audio":
         card.set_size_request(330, -1)
     card.update()
 
-    win = Gtk.Window(title=f"Waybar {kind}")
-    win.set_decorated(False)
-    win.set_resizable(False)
-    win.add(card)
-
-    def tick():
-        card.update()
-        return True
-
-    GLib.timeout_add(1000, tick)
-    popup.run(win)
+    popup.run(card, f"Waybar {kind}", tick=card.update)
 
 
 if __name__ == "__main__":

@@ -94,7 +94,7 @@
 | Volume | Media keys or click the volume in Waybar | prism: click opens the audio panel (output device, volume, one slider per app, microphone; click an icon to mute), scrolling changes the volume. islands: click slides out a slider and a mute button. The media keys show a popup |
 | System details | Click CPU, RAM or GPU in Waybar | A card with per-core load, temperatures, clock, history and top processes (RAM: memory, swap and top processes; GPU: load, VRAM, power, fan). Click again, Escape or click elsewhere to close |
 | VPN | Click the shield in Waybar (prism and islands looks) | Click connects/disconnects the tunnel, right-click picks one; green while connected |
-| Calendar | Click the clock in Waybar | Opens a calendar with week numbers, click again (or Escape) to close; arrows or scrolling change the month, a click on the month goes back to today |
+| Calendar | Click the clock in Waybar | Opens a calendar with week numbers, click again, Escape or click outside to close; arrows or scrolling change the month, a click on the month goes back to today |
 | Media | Click the track in Waybar (prism and islands looks) | Click play/pause, right-click next, middle-click previous, scroll seeks |
 | Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
 

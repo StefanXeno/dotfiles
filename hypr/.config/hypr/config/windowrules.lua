@@ -71,40 +71,15 @@ hl.window_rule({
     },
 })
 
--- Calendar popup of the Waybar clock (waybar/.config/waybar/scripts/calendar.py): float it
--- centered under the clock. No shadow: the popup has its own frame, and with no_anim Hyprland
--- left the shadow on screen after closing (repainted only where the cursor moved)
+-- Waybar popups: the calendar of the clock and the detail cards of the pills
+-- (waybar/.config/waybar/scripts/calendar.py, panel.py, popup.py). Each is one transparent window
+-- over the whole monitor that draws its card (frame, shadow) under the clicked pill itself and
+-- closes on a click outside the card. So Hyprland adds nothing: no border, shadow, dimming, blur
+-- or animation (with no_anim Hyprland once left a shadow on screen after closing).
 hl.window_rule({
-    match     = { class = "^(waybar-calendar)$", title = "negative:^(Waybar backdrop)$" },
-    float     = true,
-    pin       = true,
-    -- keeps the keyboard (Escape) while open; Hyprland did not always focus it on its own
-    stay_focused = true,
-    no_anim   = true,
-    no_shadow = true,
-    move      = { "(monitor_w - window_w) * 0.5", "62" },
-})
-
--- Detail cards of the Waybar pills (waybar/.config/waybar/scripts/panel.py): float them under the
--- clicked pill, centered on the cursor but at least the outer gap away from the screen edges
-hl.window_rule({
-    match     = { class = "^(waybar-panel)$", title = "negative:^(Waybar backdrop)$" },
-    float     = true,
-    pin       = true,
-    -- keeps the keyboard (Escape) while open; Hyprland did not always focus it on its own
-    stay_focused = true,
-    no_anim   = true,
-    no_shadow = true,
-    move      = { "max(14, min(cursor_x - window_w * 0.5, monitor_w - window_w - 14))", "62" },
-})
-
--- Invisible backdrop behind those popups (waybar/.config/waybar/scripts/popup.py): it covers the
--- monitor and catches the click outside that closes the popup. Never focused, so the popup keeps
--- the keyboard; the bar stays clickable above it
-hl.window_rule({
-    match    = { class = "^(waybar-calendar|waybar-panel)$", title = "^(Waybar backdrop)$" },
+    match    = { class = "^(waybar-calendar|waybar-panel)$" },
     float    = true,
-    no_focus = true,
+    pin      = true,
     no_anim  = true,
     no_dim   = true,
     no_blur  = true,

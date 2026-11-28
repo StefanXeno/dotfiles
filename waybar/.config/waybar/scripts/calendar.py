@@ -10,9 +10,7 @@ highlighted. The arrows or scrolling change the month, a click on the month goes
 """
 import datetime
 import locale
-import os
 import signal
-import subprocess
 import sys
 
 import gi
@@ -21,7 +19,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
-import popup  # noqa: E402  (scripts/popup.py: closes on a click outside)
+import popup  # noqa: E402  (scripts/popup.py: one popup at a time, closes on a click outside)
 
 CLASS = "waybar-calendar"
 # The Wayland app id (Hyprland's window class) comes from the program name
@@ -30,13 +28,8 @@ GLib.set_prgname(CLASS)
 # No "import calendar": this script's own name hides that module.
 locale.setlocale(locale.LC_TIME, "")
 
-# Second click on the clock: close the open popup instead of opening another one
-others = [int(pid) for pid in subprocess.run(
-    ["pgrep", "-f", r"waybar/scripts/calendar\.py$"], capture_output=True, text=True,
-).stdout.split() if int(pid) != os.getpid()]
-if others:
-    for pid in others:
-        os.kill(pid, signal.SIGTERM)
+# One popup at a time; a second click on the clock only closes the open calendar
+if popup.claim("calendar"):
     sys.exit(0)
 
 # Dracula colors (waybar/colors.css): the month in pink, day names in purple, week numbers in
@@ -45,6 +38,9 @@ CSS = b"""
     .calendar { padding: 14px 18px 18px 18px; font-size: 16px; }
     .month { color: #ff79c6; font-weight: bold; padding: 4px 12px; }
     .nav { color: #bd93f9; padding: 2px 10px; min-height: 0; min-width: 0; }
+    /* flat buttons like the audio panel (panel.py): the theme gave them a box once focused */
+    button.month, button.nav { background: none; border: none; box-shadow: none; outline: none; border-radius: 6px; }
+    button.month:hover, button.month:active, button.nav:hover, button.nav:active { background: #44475a; }
     .day-name { color: #bd93f9; font-weight: bold; }
     .week, .week-head { color: #8be9fd; font-size: 13px; }
     .week-head { font-weight: bold; }
@@ -65,6 +61,7 @@ class Month(Gtk.Box):
 
         header = Gtk.Box(spacing=4)
         self.title = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+        self.title.set_can_focus(False)
         self.title.get_style_context().add_class("month")
         self.title.set_tooltip_text("Back to today")
         self.title.connect("clicked", lambda _b: self.show_month(self.today.year, self.today.month))
@@ -94,6 +91,7 @@ class Month(Gtk.Box):
     def nav(self, icon, step):
         button = Gtk.Button.new_from_icon_name(icon, Gtk.IconSize.BUTTON)
         button.set_relief(Gtk.ReliefStyle.NONE)
+        button.set_can_focus(False)  # mouse only; the theme drew a focus mark under it
         button.get_style_context().add_class("nav")
         button.connect("clicked", lambda _b: self.step(step))
         return button
@@ -132,15 +130,9 @@ def main():
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-    win = Gtk.Window(title="Calendar")
-    win.set_decorated(False)
-    win.set_resizable(False)
     month = Month()
-    win.add(month)
 
-    win.add_events(Gdk.EventMask.SCROLL_MASK | Gdk.EventMask.SMOOTH_SCROLL_MASK)
-
-    def on_scroll(_w, event):
+    def on_scroll(event):
         if event.direction == Gdk.ScrollDirection.SMOOTH:
             if abs(event.delta_y) >= 0.5:
                 month.step(1 if event.delta_y > 0 else -1)
@@ -148,8 +140,7 @@ def main():
             month.step(1 if event.direction == Gdk.ScrollDirection.DOWN else -1)
         return True
 
-    win.connect("scroll-event", on_scroll)
-    popup.run(win)
+    popup.run(month, "Calendar", on_scroll)
 
 
 if __name__ == "__main__":
