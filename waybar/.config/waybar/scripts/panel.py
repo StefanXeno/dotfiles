@@ -33,7 +33,7 @@ CLASS = "waybar-panel"
 GLib.set_prgname(CLASS)  # the Wayland app id (Hyprland's window class)
 
 # Dracula (waybar/colors.css)
-BG, CUR, FG = (0x28, 0x2A, 0x36), (0x44, 0x47, 0x5A), (0xF8, 0xF8, 0xF2)
+CUR = (0x44, 0x47, 0x5A)  # empty part of meters and core columns
 # Same colors as the icons of the pills: CPU orange, RAM yellow, GPU green
 ORANGE, GREEN, YELLOW, PURPLE = (0xFF, 0xB8, 0x6C), (0x50, 0xFA, 0x7B), (0xF1, 0xFA, 0x8C), (0xBD, 0x93, 0xF9)
 
@@ -53,8 +53,12 @@ CSS = b"""
         min-height: 0; min-width: 0; padding: 6px; border: none; border-radius: 6px;
         background: none; box-shadow: none; outline: none;
     }
-    button.device:hover, button.mute:hover { background: #44475a; }
-    button.device.default { background: rgba(189, 147, 249, 0.16); }
+    /* pressed looks like hover: the theme's pressed style moved the icon off center */
+    button.device:hover, button.device:active, button.mute:hover, button.mute:active {
+        background: #44475a; border: none; box-shadow: none; outline: none; padding: 6px;
+    }
+    /* "current", not GTK's own "default" class, which the theme styles */
+    button.device.current { background: rgba(189, 147, 249, 0.16); }
     .muted { color: rgba(248, 248, 242, 0.35); }
     scale trough { min-height: 6px; border-radius: 3px; background: #44475a; }
     scale highlight { border-radius: 3px; background-image: linear-gradient(90deg, #bd93f9, #ff79c6); }
@@ -92,7 +96,16 @@ class Row(Gtk.Box):
             self.key.set_label(key)
 
 
-class Meter(Gtk.DrawingArea):
+class Canvas(Gtk.Box):
+    """A drawing surface without a window of its own (a Gtk.DrawingArea has one), so it is drawn
+    together with the card and its background."""
+
+    def __init__(self):
+        super().__init__()
+        self.connect("draw", self.on_draw)
+
+
+class Meter(Canvas):
     """Thin bar for a share (0..1)."""
 
     def __init__(self, color):
@@ -101,7 +114,6 @@ class Meter(Gtk.DrawingArea):
         self.set_size_request(-1, 6)
         self.set_margin_top(3)
         self.set_margin_bottom(7)
-        self.connect("draw", self.on_draw)
 
     def set(self, fraction):
         self.fraction = max(0.0, min(1.0, fraction))
@@ -118,25 +130,27 @@ class Meter(Gtk.DrawingArea):
             cr.fill()
 
 
-class Spark(Gtk.DrawingArea):
+class Spark(Canvas):
     """History of the last minute (0..100), filled line."""
 
-    def __init__(self, color, samples=60):
+    def __init__(self, color, values=(), samples=60):
         super().__init__()
-        self.color, self.samples, self.values = color, samples, []
+        self.color, self.samples, self.values = color, samples, list(values)[-samples:]
         self.set_size_request(-1, 44)
         self.set_margin_top(4)
         self.set_margin_bottom(8)
-        self.connect("draw", self.on_draw)
 
     def push(self, value):
         self.values = (self.values + [max(0.0, min(100.0, value))])[-self.samples:]
         self.queue_draw()
 
     def on_draw(self, _w, cr):
+        width, height = self.get_allocated_width(), self.get_allocated_height()
+        rounded(cr, 0, 0, width, height, 4)  # chart area: fills from the right while it is open
+        cr.set_source_rgba(*rgb(CUR, 0.35))
+        cr.fill()
         if len(self.values) < 2:
             return
-        width, height = self.get_allocated_width(), self.get_allocated_height()
         step = width / (self.samples - 1)
         start = width - step * (len(self.values) - 1)  # the newest sample sits at the right edge
         points = [(start + i * step, height - 2 - v / 100 * (height - 4)) for i, v in enumerate(self.values)]
@@ -155,7 +169,7 @@ class Spark(Gtk.DrawingArea):
         cr.stroke()
 
 
-class Cores(Gtk.DrawingArea):
+class Cores(Canvas):
     """One small column per logical CPU, filled by its load."""
 
     def __init__(self, count):
@@ -165,7 +179,6 @@ class Cores(Gtk.DrawingArea):
         self.rows = math.ceil(count / self.columns)
         self.set_size_request(-1, self.rows * 38)
         self.set_margin_bottom(8)
-        self.connect("draw", self.on_draw)
 
     def set(self, loads):
         self.loads = loads
@@ -315,7 +328,7 @@ class CpuCard(Gtk.Box):
         usage = {name: (100 * (j - self.last_procs.get(name, (j, 0))[0]) / max(total, 1), rss)
                  for name, (j, rss) in procs.items()}
         top = sorted(usage.items(), key=lambda kv: kv[1][0], reverse=True)[:5]
-        self.procs.set([(name, f"{cpu:4.0f} % · {gib(rss)} G") for name, (cpu, rss) in top])
+        self.procs.set([(name, f"{cpu:4.0f} % · {gib(rss)} GiB") for name, (cpu, rss) in top])
         self.last, self.last_procs = now, procs
 
 
@@ -323,7 +336,8 @@ class RamCard(Gtk.Box):
     def __init__(self):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         total = meminfo().get("MemTotal", 0)
-        self.pack_start(header("Memory", f"{round(total / 2**30)} GB"), False, False, 0)
+        # The kernel keeps some memory for itself: 31.3 GiB visible on 32 GB of modules
+        self.pack_start(header("Memory", f"{math.ceil(total / 2**30 / 8) * 8} GB"), False, False, 0)
         self.used, self.used_meter = Row("Used"), Meter(YELLOW)
         self.cache = Row("Cache and buffers")
         self.swap, self.swap_meter = Row("Swap"), Meter(PURPLE)
@@ -445,7 +459,7 @@ class Slider(Gtk.Box):
         self.on_volume, self.dragging, self.updating = on_volume, False, False
         mute = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
         mute.get_style_context().add_class("mute")
-        self.icon = label(icon, "icon")
+        self.icon = label(icon, "icon", xalign=0.5)
         mute.add(self.icon)
         mute.connect("clicked", lambda _b: on_mute())
         self.name = label(name, ellipsize=True)
@@ -547,10 +561,10 @@ class AudioCard(Gtk.Box):
         button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
         button.get_style_context().add_class("device")
         if is_default:
-            button.get_style_context().add_class("default")
+            button.get_style_context().add_class("current")
         box = Gtk.Box(spacing=10)
         icon = "\uf025" if "usb" in sink["name"] or "headset" in sink.get("description", "").lower() else "\uf028"
-        box.pack_start(label(icon, "icon"), False, False, 0)
+        box.pack_start(label(icon, "icon", xalign=0.5), False, False, 0)
         name = label(short_device(sink.get("description", sink["name"])), ellipsize=True)
         name.set_max_width_chars(36)
         box.pack_start(name, True, True, 0)
