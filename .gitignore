@@ -15,6 +15,9 @@
 Thumbs.db
 **/.DS_Store
 
+# ---- Python bytecode (the Waybar popups import scripts/popup.py) ----
+__pycache__/
+
 # ---- Editor temp files ----
 *.swp
 *.swo
