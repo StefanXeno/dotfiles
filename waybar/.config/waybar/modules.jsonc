@@ -84,7 +84,7 @@
   // CPU, RAM and GPU color only their icon (Dracula orange, yellow, green from colors.css; CSS
   // cannot reach a part of the text), the values stay in the text color unless they warn
   // Click on CPU, RAM or GPU opens a card with details under the pill (scripts/panel.py)
-  "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB", "on-click": "~/.config/waybar/scripts/panel.py ram" },
+  "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB, click for details", "on-click": "~/.config/waybar/scripts/panel.py ram" },
   // WireGuard (scripts/vpn.sh): green with the tunnel name while connected. Click switches the
   // tunnel on/off, right click picks one in walker (also Super + A, then v)
   "custom/vpn": {
@@ -117,7 +117,7 @@
     "format": "{icon} {volume}%",
     "format-muted": "\udb81\udf5f muted",
     "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
-    "tooltip-format": "{desc}: {volume}%",
+    "tooltip-format": "{desc}: {volume}%\nClick: mixer, scroll: volume",
     "on-click": "~/.config/waybar/scripts/panel.py audio"
   },
   "custom/mute": {

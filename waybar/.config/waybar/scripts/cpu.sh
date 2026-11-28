@@ -15,7 +15,7 @@ temp_file=$(echo /sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon*/temp1_input)
 if [[ -r "$temp_file" ]]; then
     temp=$(( $(<"$temp_file") / 1000 ))
     class=$([[ $temp -ge 85 ]] && echo critical || echo normal)
-    printf '{"text": "%s°C %s%%", "tooltip": "CPU temperature and load", "class": "%s"}\n' "$temp" "$load" "$class"
+    printf '{"text": "%s°C %s%%", "tooltip": "CPU temperature and load, click for details", "class": "%s"}\n' "$temp" "$load" "$class"
 else
-    printf '{"text": "%s%%", "tooltip": "CPU load", "class": "normal"}\n' "$load"
+    printf '{"text": "%s%%", "tooltip": "CPU load, click for details", "class": "normal"}\n' "$load"
 fi
