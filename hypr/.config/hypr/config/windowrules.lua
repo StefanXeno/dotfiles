@@ -83,6 +83,17 @@ hl.window_rule({
     move      = { "(monitor_w - window_w) * 0.5", "62" },
 })
 
+-- Detail cards of the Waybar pills (waybar/.config/waybar/scripts/panel.py): float them under the
+-- clicked pill, centered on the cursor but at least the outer gap away from the screen edges
+hl.window_rule({
+    match     = { class = "^(waybar-panel)$" },
+    float     = true,
+    pin       = true,
+    no_anim   = true,
+    no_shadow = true,
+    move      = { "max(14, min(cursor_x - window_w * 0.5, monitor_w - window_w - 14))", "62" },
+})
+
 -- Opacity Overrides
 local terminals = "^(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)$"
 

@@ -83,7 +83,8 @@
   // Extra modules for the richer bar of the "islands" and "prism" looks
   // CPU, RAM and GPU color only their icon (Dracula orange, yellow, green from colors.css; CSS
   // cannot reach a part of the text), the values stay in the text color unless they warn
-  "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB" },
+  // Click on CPU, RAM or GPU opens a card with details under the pill (scripts/panel.py)
+  "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB", "on-click": "~/.config/waybar/scripts/panel.py ram" },
   // WireGuard (scripts/vpn.sh): green with the tunnel name while connected. Click switches the
   // tunnel on/off, right click picks one in walker (also Super + A, then v)
   "custom/vpn": {
@@ -110,6 +111,15 @@
     "tooltip-format": "{desc}: {volume}%"
   },
   "pulseaudio/slider": { "min": 0, "max": 100, "orientation": "horizontal" },
+  // Volume in the prism look: click opens the audio panel (output device, master, apps,
+  // microphone; scripts/panel.py), scrolling changes the volume
+  "pulseaudio#panel": {
+    "format": "{icon} {volume}%",
+    "format-muted": "\udb81\udf5f muted",
+    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
+    "tooltip-format": "{desc}: {volume}%",
+    "on-click": "~/.config/waybar/scripts/panel.py audio"
+  },
   "custom/mute": {
     "exec": "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo '\udb81\udf5f' || echo '\udb81\udd7e'",
     "interval": 2,
@@ -133,7 +143,8 @@
     "format": "<span color='#ffb86c'>\uf2db</span> {}",
     "exec": "~/.config/waybar/scripts/cpu.sh",
     "return-type": "json",
-    "interval": 5
+    "interval": 5,
+    "on-click": "~/.config/waybar/scripts/panel.py cpu"
   },
   // GPU temperature, load and VRAM (scripts/gpu.sh)
   "custom/gpu": {
@@ -141,7 +152,8 @@
     "exec": "~/.config/waybar/scripts/gpu.sh",
     "exec-if": "command -v nvidia-smi",
     "return-type": "json",
-    "interval": 5
+    "interval": 5,
+    "on-click": "~/.config/waybar/scripts/panel.py gpu"
   },
   // Title of the focused window on this monitor, left out while it only repeats the media
   // title (scripts/window.py)
