@@ -13,8 +13,9 @@ The repo is `${DOTFILES_DIR:-$HOME/dotfiles}` (`$REPO` below). It is public: no 
   the files that set each one. Change a token there and in every file its row lists, in one change.
 - The look switcher `zsh/bin/hypr-look` combines `hypr/.config/hypr/looks/<look>.lua` with
   `waybar/.config/waybar/looks/<look>.{jsonc,css}` and a wallpaper. The standard look is named in
-  `hyprland.lua` and `hypr-look`. A look's Waybar CSS may `@import` another look and override only
-  what differs (`prism.css` imports `islands.css`).
+  `hyprland.lua` and `hypr-look`. Each look's Waybar CSS stands alone and imports only
+  `colors.css`: importing another look and overriding it made the selectors fight over
+  specificity, and hover and state colors (`.high`, `.critical`) silently got lost.
 - Direction and taste are the user's call. For a visual decision, show options (the `playground`
   skill, rendered mocks) and let the user pick; use the `frontend-design` skill to critique.
 
@@ -36,6 +37,40 @@ The repo is `${DOTFILES_DIR:-$HOME/dotfiles}` (`$REPO` below). It is public: no 
   walker loads its theme at start (it runs as a service). Ghostty: new windows, or `Ctrl+Shift+,`.
 - New files need a re-stow: `stow --no-folding -d "$REPO" -t ~ <package>`.
 
+## Waybar: clickable vs read-only
+
+- Before calling bar work done, list every module of the look with its click actions (`on-click*`,
+  `on-scroll*`, plus built-in ones: workspaces, idle_inhibitor, tray) and check the CSS against it:
+  every clickable segment has a hover rule, no read-only one has. The tooltip of a clickable
+  module says what the click does.
+- Custom modules carry their hover state on the box around the label (`box:hover > #custom-x`);
+  built-in modules on themselves (`#pulseaudio:hover`).
+- Hover changes `background-color` only when a segment also uses a background image (prism's
+  separator lines are one).
+
+## Popups (calendar, detail cards)
+
+- `waybar/scripts/popup.py` is the one way to build a popup: a single transparent window over the
+  monitor that draws the card itself (cairo frame) and closes on a click outside. `popup.claim()`
+  keeps one popup open at a time across all scripts.
+- Do not go back to two windows (card plus backdrop): with `no_focus` Hyprland lets clicks pass
+  through the backdrop, with `stay_focused` on the card it keeps the pointer there, so clicks
+  outside are lost and hypr-shot cannot select. Do not close on focus loss either: the user's
+  pointer moves focus, so the popup vanished when the mouse left it.
+- Nested GTK boxes with CSS radii and padding did not line up at the corners; draw frames with
+  cairo (concentric rounded rectangles).
+- A transparent window clears itself with `OPERATOR_SOURCE`: wrap that in `cr.save()` /
+  `cr.restore()`. GTK hands the same cairo context on to the children; left on SOURCE, every
+  half-transparent fill (shadow, highlight, chart area) punched a see-through hole and corners
+  broke. Symptoms looked like partial-redraw bugs and two workarounds only hid it: look for the
+  cause before patching symptoms.
+- Finding other popups (`popup.claim`) reads `/proc/<pid>/cmdline` and only matches a Python
+  interpreter running the script. `pgrep -f <path>` also matched a shell (and would match an
+  editor) with the path in its command line and killed it.
+- Render a card without touching the desktop: put `popup.build_card(content)` into a
+  `Gtk.OffscreenWindow`, iterate the main loop, save `get_pixbuf()`. It shows the first frame
+  only; anything that changes over time still needs a live check.
+
 ## Testing on the live desktop
 
 The user works and plays on this desktop while you test. Their focus and windows come first.
@@ -53,6 +88,8 @@ The user works and plays on this desktop while you test. Their focus and windows
 - Focus follows test windows, so the user's typing can land in them. Keep the block short, never
   touch a window with unsaved changes, and give the focus back to the user's workspace at the end.
 - Do not test the lock screen yourself: it locks the user out. Ask them to look at it.
+- You cannot move or click the mouse. Hover, click-outside and drag behavior are the user's to
+  test: say exactly what to try, and do not call it working before they confirm.
 
 ## Looking at the result
 
