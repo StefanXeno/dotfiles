@@ -18,6 +18,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 
 import gi
 
@@ -284,6 +285,18 @@ def meminfo():
     return info
 
 
+def history(key):
+    """The last minute of "cpu" or "gpu" load from waybar-stats.service (stats-history.py), so a
+    graph opens full. Empty when the service does not run or its file is stale."""
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "waybar-stats.json")
+    try:
+        with open(path) as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return data.get(key, []) if time.time() - data.get("time", 0) < 5 else []
+
+
 def gib(value):
     return f"{value / 2**30:.1f}"
 
@@ -299,7 +312,7 @@ class CpuCard(Gtk.Box):
         threads = os.cpu_count() or 1
         self.pack_start(header("CPU", f"{model} · {threads} threads"), False, False, 0)
         self.load = Row("Load")
-        self.spark = Spark(ORANGE)
+        self.spark = Spark(ORANGE, history("cpu"))
         self.cores = Cores(threads)
         self.temp, self.clock, self.avg = Row("Temperature"), Row("Clock"), Row("Load average (1, 5, 15 min)")
         for widget in (self.load, self.spark, self.cores, self.temp, self.clock, self.avg):
@@ -370,7 +383,7 @@ class GpuCard(Gtk.Box):
         name = first[0].replace("NVIDIA ", "").replace("GeForce ", "") if first else "No NVIDIA GPU"
         vram = f" · {round(float(first[3]) / 1024)} GB" if first else ""
         self.pack_start(header("GPU", name + vram), False, False, 0)
-        self.load, self.spark = Row("Load"), Spark(GREEN)
+        self.load, self.spark = Row("Load"), Spark(GREEN, history("gpu"))
         self.vram, self.vram_meter = Row("VRAM"), Meter(GREEN)
         self.temp, self.power, self.fan = Row("Temperature"), Row("Power"), Row("Fan · clock")
         for widget in (self.load, self.spark, self.vram, self.vram_meter, self.temp, self.power, self.fan):

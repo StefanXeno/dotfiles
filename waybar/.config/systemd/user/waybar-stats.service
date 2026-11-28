@@ -1,0 +1,11 @@
+[Unit]
+Description=CPU and GPU load history for the Waybar detail cards
+# waybar/.config/waybar/scripts/stats-history.py; started by the Hyprland autostart
+# (hypr/.config/hypr/config/autostart.lua), stopped with the session
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.config/waybar/scripts/stats-history.py
+Restart=on-failure
+RestartSec=2

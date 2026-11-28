@@ -74,6 +74,8 @@ hl.on("hyprland.start", function ()
     -- walker needs its backend (elephant) first; service mode makes walker open instantly.
     -- elephant runs as a user unit (walker package) so systemd restarts it after a crash.
     hl.exec_cmd("systemctl --user start elephant.service")
+    -- CPU and GPU history, so the Waybar detail cards open with a full graph
+    hl.exec_cmd("systemctl --user start waybar-stats.service")
     hl.exec_cmd("walker --gapplication-service")
     hl.exec_cmd("swaync")
     hl.exec_cmd("swayosd-server")
