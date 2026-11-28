@@ -20,14 +20,14 @@ window#waybar {
 
 /* ---------- islands: one per section, the clock stands alone ---------- */
 
+/* No shadow: it fell below the island only and Hyprland blurs what is behind the bar, so on a dark
+   wallpaper the bottom edge looked thicker and its corners rounder than the top ones */
 #work,
 #system,
 #controls,
 #clock {
   border-radius: 10px;
-  /* room below for the shadow, otherwise the bar's edge cuts it off */
   margin: 4px 5px 10px 5px;
-  box-shadow: 0 6px 6px -4px rgba(0, 0, 0, 0.6);
 }
 
 #work,
