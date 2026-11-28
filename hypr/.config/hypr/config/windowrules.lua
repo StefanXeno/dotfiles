@@ -75,9 +75,11 @@ hl.window_rule({
 -- centered under the clock. No shadow: the popup has its own frame, and with no_anim Hyprland
 -- left the shadow on screen after closing (repainted only where the cursor moved)
 hl.window_rule({
-    match     = { class = "^(waybar-calendar)$" },
+    match     = { class = "^(waybar-calendar)$", title = "negative:^(Waybar backdrop)$" },
     float     = true,
     pin       = true,
+    -- keeps the keyboard (Escape) while open; Hyprland did not always focus it on its own
+    stay_focused = true,
     no_anim   = true,
     no_shadow = true,
     move      = { "(monitor_w - window_w) * 0.5", "62" },
@@ -86,12 +88,29 @@ hl.window_rule({
 -- Detail cards of the Waybar pills (waybar/.config/waybar/scripts/panel.py): float them under the
 -- clicked pill, centered on the cursor but at least the outer gap away from the screen edges
 hl.window_rule({
-    match     = { class = "^(waybar-panel)$" },
+    match     = { class = "^(waybar-panel)$", title = "negative:^(Waybar backdrop)$" },
     float     = true,
     pin       = true,
+    -- keeps the keyboard (Escape) while open; Hyprland did not always focus it on its own
+    stay_focused = true,
     no_anim   = true,
     no_shadow = true,
     move      = { "max(14, min(cursor_x - window_w * 0.5, monitor_w - window_w - 14))", "62" },
+})
+
+-- Invisible backdrop behind those popups (waybar/.config/waybar/scripts/popup.py): it covers the
+-- monitor and catches the click outside that closes the popup. Never focused, so the popup keeps
+-- the keyboard; the bar stays clickable above it
+hl.window_rule({
+    match    = { class = "^(waybar-calendar|waybar-panel)$", title = "^(Waybar backdrop)$" },
+    float    = true,
+    no_focus = true,
+    no_anim  = true,
+    no_dim   = true,
+    no_blur  = true,
+    decorate = false,
+    size     = { "monitor_w", "monitor_h" },
+    move     = { "0", "0" },
 })
 
 -- Opacity Overrides

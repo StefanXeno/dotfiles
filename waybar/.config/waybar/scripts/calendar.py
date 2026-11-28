@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 """Small calendar popup for the Waybar clock: a click opens it, a second click (or Escape, or
-clicking elsewhere) closes it. A plain GTK window, so it gets the Dracula GTK theme; Hyprland
+clicking elsewhere, see popup.py) closes it. A plain GTK window, so it gets the Dracula GTK theme; Hyprland
 floats it under the clock (window rule for the class "waybar-calendar" in windowrules.lua).
 
 The month is a grid of plain labels instead of a GtkCalendar: that widget draws day names and
@@ -21,6 +21,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
+import popup  # noqa: E402  (scripts/popup.py: closes on a click outside)
+
 CLASS = "waybar-calendar"
 # The Wayland app id (Hyprland's window class) comes from the program name
 GLib.set_prgname(CLASS)
@@ -40,8 +42,6 @@ if others:
 # Dracula colors (waybar/colors.css): the month in pink, day names in purple, week numbers in
 # cyan behind a thin line, days in the text color, days of the neighbor months dimmed
 CSS = b"""
-    /* Same frame as the swaync panel (swaync/style.css): purple at 60 % */
-    window { border: 2px solid rgba(189, 147, 249, 0.6); border-radius: 10px; }
     .calendar { padding: 14px 18px 18px 18px; font-size: 16px; }
     .month { color: #ff79c6; font-weight: bold; padding: 4px 12px; }
     .nav { color: #bd93f9; padding: 2px 10px; min-height: 0; min-width: 0; }
@@ -149,13 +149,7 @@ def main():
         return True
 
     win.connect("scroll-event", on_scroll)
-    win.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit())
-    # Clicking elsewhere closes it, but only once it had the focus: right after it opens, GTK
-    # reports a focus-out before Hyprland focuses the window
-    win.connect("focus-in-event", lambda *_: win.connect("focus-out-event", lambda *_: Gtk.main_quit()))
-    win.connect("destroy", Gtk.main_quit)
-    win.show_all()
-    Gtk.main()
+    popup.run(win)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,8 @@
     panel.py cpu|ram|gpu|audio
 
 A click on a pill opens its card, a second click on the same pill closes it; a click on another
-pill swaps the card. Escape or clicking elsewhere closes it too. The card reads its data once a
+pill swaps the card. Escape or a click outside closes it too (popup.py); moving the mouse away
+does not. The card reads its data once a
 second, only while it is open. Like calendar.py it is a plain GTK window, so it gets the Dracula
 GTK theme; Hyprland floats it under the cursor (window rule for "waybar-panel" in windowrules.lua).
 Colors, fonts and radii follow docs/design.md.
@@ -25,6 +26,8 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Pango", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
+import popup  # noqa: E402  (scripts/popup.py: closes on a click outside)
+
 KINDS = ("cpu", "ram", "gpu", "audio")
 CLASS = "waybar-panel"
 GLib.set_prgname(CLASS)  # the Wayland app id (Hyprland's window class)
@@ -35,7 +38,6 @@ BG, CUR, FG = (0x28, 0x2A, 0x36), (0x44, 0x47, 0x5A), (0xF8, 0xF8, 0xF2)
 ORANGE, GREEN, YELLOW, PURPLE = (0xFF, 0xB8, 0x6C), (0x50, 0xFA, 0x7B), (0xF1, 0xFA, 0x8C), (0xBD, 0x93, 0xF9)
 
 CSS = b"""
-    window { border: 2px solid rgba(189, 147, 249, 0.6); border-radius: 10px; }
     .card { padding: 14px 16px 16px 16px; font-family: "Mona Sans"; font-size: 13px; }
     .title { font-size: 14px; font-weight: 600; }
     .sub, .key, .section { color: rgba(248, 248, 242, 0.6); }
@@ -592,12 +594,7 @@ def main():
         return True
 
     GLib.timeout_add(1000, tick)
-    win.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit())
-    # Clicking elsewhere closes it, but only once it had the focus (see calendar.py)
-    win.connect("focus-in-event", lambda *_: win.connect("focus-out-event", lambda *_: Gtk.main_quit()))
-    win.connect("destroy", Gtk.main_quit)
-    win.show_all()
-    Gtk.main()
+    popup.run(win)
 
 
 if __name__ == "__main__":
