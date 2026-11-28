@@ -62,12 +62,22 @@ The volume OSD (swayosd) stays a capsule (fully round): it is a transient indica
 
 The bar is split into sections, one island each: work (workspaces, window title, media), the
 clock, system (AI usage, CPU, RAM, GPU) and controls (keep awake, volume, VPN, network, tray,
-notifications, power). Segments inside an island have the inner radius and a 1 px line at 25 %
-text color between them (`waybar/looks/prism.{jsonc,css}`).
+notifications, power). Segments inside an island have the inner radius and a short 1 px line at
+25 % text color between them (`waybar/looks/prism.{jsonc,css}`).
+
+Only clickable segments light up on hover (surface color): workspaces, track, clock, CPU, RAM,
+GPU, keep awake, volume, VPN, notifications, power. Read-only ones (window title, AI usage,
+network) never do, so the hover tells what reacts to a click. A new clickable module needs its
+hover rule in `prism.css`; the tooltip says what the click does.
 
 A click on CPU, RAM, GPU or the volume opens a detail card under the pill
-(`waybar/scripts/panel.py`, window rule `waybar-panel`): the same frame as the calendar popup and
-the notifications, one card at a time, data read once a second only while it is open.
+(`waybar/scripts/panel.py`), the clock opens the calendar (`calendar.py`). Both use
+`waybar/scripts/popup.py`: one transparent window over the monitor that draws the card (frame of a
+focused window: 2 px gradient, 10 px radius, soft shadow) and closes on a click outside, Escape or
+a second click on the pill. One popup at a time; data is read once a second only while it is open, except the CPU and
+GPU load graphs: `waybar-stats.service` (`scripts/stats-history.py`) keeps their last minute in
+`$XDG_RUNTIME_DIR/waybar-stats.json`, so the graphs open full.
+A click on an empty part of the bar does not close it (the bar is a separate layer).
 
 ## Motion
 
