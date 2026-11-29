@@ -10,8 +10,10 @@ command -v hyprpm >/dev/null || exit 0
 state="/var/cache/hyprpm/$USER/state.toml"
 [[ -f "$state" ]] || exit 0
 
-running="$(hyprctl version -j 2>/dev/null | sed -n 's/.*"commit": "\([0-9a-f]*\)".*/\1/p' | head -n1)"
-built="$(sed -n "s/^hash = '\([0-9a-f]*\)_.*/\1/p" "$state")"
+# Compare the full ABI hash (commit plus aquamarine/hyprutils/... versions): a rebuild against
+# new libraries keeps the commit but still makes hyprpm refuse to load the old plugins.
+running="$(hyprctl version -j 2>/dev/null | sed -n 's/.*"abiHash": "\([^"]*\)".*/\1/p' | head -n1)"
+built="$(sed -n "s/^hash = '\([^']*\)'.*/\1/p" "$state")"
 
 if [[ -z "$running" || "$running" == "$built" ]]; then
     exec hyprpm reload
