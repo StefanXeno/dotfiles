@@ -323,11 +323,11 @@ def net_bytes():
 
 
 def rate(value):
-    """Bytes per second in decimal units, like the Waybar module: 980 B/s, 13.4 kB/s, 5.2 MB/s."""
-    for unit, size in (("GB/s", 1e9), ("MB/s", 1e6), ("kB/s", 1e3)):
-        if value >= size:
-            return f"{value / size:.1f} {unit}"
-    return f"{value:.0f} B/s"
+    """Bytes per second as Mbit/s, like the bar (scripts/net.py): 0.4, 7.3, 24, 940 Mbit/s."""
+    value = value * 8 / 1e6
+    if value < 0.05:
+        return "0 Mbit/s"
+    return f"{value:.1f} Mbit/s" if value < 10 else f"{value:.0f} Mbit/s"
 
 
 def size(value):
