@@ -92,7 +92,6 @@ hl.on("hyprland.start", function ()
     -- copied passwords do not stay in ~/.cache/cliphist. hypr-clipboard store also leaves out
     -- copies from password managers (zsh/bin/hypr-clipboard)
     hl.exec_cmd("sh -c 'cliphist wipe; exec wl-paste --watch \"$HOME/bin/hypr-clipboard\" store'")
-    hl.exec_cmd("xhost +SI:localuser:root")
     if autolock_file then
         start_shell_when_locked(LOCK_POLL_TRIES)
     elseif autologin then

@@ -2,8 +2,8 @@
    10px window radius; its modules are segments with the 6px inner radius, split by short lines.
    Only clickable segments light up on hover (see "Hover"); read-only ones (window title, AI
    usage, network) never do. Monaspace Neon for the segments, Mona Sans for long free text.
-   Stand-alone on purpose: importing islands.css made its rules and these fight over specificity
-   (hover and state colors got lost). Tokens: docs/design.md. */
+   Stand-alone on purpose: importing another look's CSS made its rules and these fight over
+   specificity (hover and state colors got lost). Tokens: docs/design.md. */
 @import url("../colors.css");
 
 * {

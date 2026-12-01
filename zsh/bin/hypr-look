@@ -4,7 +4,7 @@
 # Other wallpapers, also one per monitor: waypaper (Super + A, then w).
 #
 #   hypr-look            pick a look in walker (bound to Super + A, then t)
-#   hypr-look <name>     switch to a look: prism (standard), islands, classic, glass, neon
+#   hypr-look <name>     switch to a look: prism (standard, the only one for now)
 #   hypr-look start      start Waybar and set the wallpaper for the saved look (autostart)
 #
 # The choice is saved in ~/.local/state/hypr/look; hyprland.lua reads it on every (re)load. The
@@ -13,12 +13,8 @@
 # missing keeps the current wallpaper.
 set -uo pipefail
 
-LOOKS=(prism islands classic glass neon)
+LOOKS=(prism)
 declare -A WALLPAPER=(
-    [classic]=dracula-mnt-282a36
-    [glass]=dracula-galaxy-282a36
-    [neon]=dracula-arch
-    [islands]=dracula-cat-282a36
     [prism]=dracula-cat-282a36
 )
 HYPR="$HOME/.config/hypr"
@@ -33,11 +29,7 @@ saved_look() {
 }
 
 start_bar_and_wallpaper() {
-    local look="$1" cfg="$BAR/config.jsonc" css="$BAR/style.css" _
-    if [[ "$look" != classic ]]; then
-        cfg="$BAR/looks/$look.jsonc"
-        css="$BAR/looks/$look.css"
-    fi
+    local look="$1" cfg="$BAR/looks/$1.jsonc" css="$BAR/looks/$1.css"
     pkill -x waybar
     setsid waybar -c "$cfg" -s "$css" >/dev/null 2>&1 &
     [[ -f "$HYPR/wallpapers/${WALLPAPER[$look]}.png" ]] || return 0

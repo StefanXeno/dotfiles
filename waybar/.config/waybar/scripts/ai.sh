@@ -19,7 +19,7 @@ case "${1:-}" in
         # Tells the prompt and tmux that the bar shows the usage (zsh/bin/waybar-shows)
         touch "${XDG_RUNTIME_DIR:-/tmp}/waybar-claude-usage"
         usage="$("$HOME/bin/claude-usage" show 2>/dev/null)"
-        # From 80 % on the pill fills in with Claude's orange (looks/islands.css, looks/prism.css)
+        # From 80 % on the pill fills in with Claude's orange (looks/prism.css)
         percent="${usage%%%*}"
         class=""
         [[ "$percent" =~ ^[0-9]+$ ]] && (( percent >= 80 )) && class="high"

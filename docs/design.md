@@ -1,8 +1,9 @@
 # Desktop design system
 
 The Hyprland desktop follows one set of tokens across the compositor, the bar, overlays and both
-GUI toolkits. The standard look is **prism** (`hypr-look prism`); the other looks (islands,
-classic, glass, neon) only change Hyprland and Waybar and share everything below except the bar.
+GUI toolkits. The look is **prism** (`hypr-look prism`). A new look would only change Hyprland and
+Waybar (`hypr/looks/<look>.lua`, `waybar/looks/<look>.{jsonc,css}`) and share everything below
+except the bar.
 
 When a value changes here, change it in every file listed in its row.
 
@@ -41,8 +42,7 @@ instead of dashes, as in `gtk/.config/gtk-4.0/gtk.css`.
 | Bar free text (window title, track) | Mona Sans, regular, tabular digits | 13 px | `waybar/looks/prism.css` |
 
 Packages (Arch): `ttf-mona-sans`, `otf-monaspace-nerd`. The old pair (Inter, JetBrains Mono)
-stays installed: fontconfig falls back to it, and the older looks still use JetBrains Mono in
-the bar.
+stays installed: fontconfig falls back to it.
 
 ## Shape and space
 
@@ -83,8 +83,7 @@ A click on an empty part of the bar does not close it (the bar is a separate lay
 ## Motion
 
 Springy and a little playful (`hypr/.config/hypr/config/animations.lua`): windows pop in on a
-spring, layers and workspaces slide in with a slight overshoot. prism keeps these unchanged; the
-other looks override some of them.
+spring, layers and workspaces slide in with a slight overshoot. prism keeps these unchanged.
 
 ## Checking a change
 

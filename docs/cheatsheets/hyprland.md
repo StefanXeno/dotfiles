@@ -43,7 +43,7 @@
 | Resize mode | `Super` + `A`, then `r` | `h`/`j`/`k`/`l` or arrows resize the window; `Esc` or `Enter` leaves |
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
 | Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
-| Switch look | `Super` + `A`, then `t` | Pick a desktop look: prism (standard), islands, classic, glass, neon; the lock screen uses its wallpaper |
+| Switch look | `Super` + `A`, then `t` | Pick a desktop look (only prism for now); the lock screen uses its wallpaper |
 | Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor; its slideshow (waypaperd, started at login) changes it on a timer; the images live only locally in `~/.config/hypr/wallpapers` |
 | VPN | `Super` + `A`, then `v` | Pick a WireGuard tunnel to connect or disconnect |
 | Night light | `Super` + `A`, then `n` | Warmer colors on or off until the next switch time of the schedule (on at 20:30, off at 7:00) |
@@ -96,11 +96,11 @@
 | Night light | Click the sun/moon in Waybar | Orange moon: warmer colors are on. Click switches until the next switch time of the schedule |
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |
-| Volume | Media keys or click the volume in Waybar | prism: click opens the audio panel (output device, volume, one slider per app, microphone; click an icon to mute), scrolling changes the volume. islands: click slides out a slider and a mute button. The media keys show a popup |
+| Volume | Media keys or click the volume in Waybar | Click opens the audio panel (output device, volume, one slider per app, microphone; click an icon to mute), scrolling changes the volume. The media keys show a popup |
 | System details | Click CPU, RAM or GPU in Waybar | A card with per-core load, temperatures, clock, history and top processes (RAM: memory, swap and top processes; GPU: load, VRAM, power, fan). Click again, Escape or click elsewhere to close |
-| VPN | Click the shield in Waybar (prism and islands looks) | Click connects/disconnects the tunnel, right-click picks one; green while connected |
+| VPN | Click the shield in Waybar | Click connects/disconnects the tunnel, right-click picks one; green while connected |
 | Calendar | Click the clock in Waybar | Opens a calendar with week numbers, click again, Escape or click outside to close; arrows or scrolling change the month, a click on the month goes back to today |
-| Media | Click the track in Waybar (prism and islands looks) | Click play/pause, right-click next, middle-click previous, scroll seeks |
+| Media | Click the track in Waybar | Click play/pause, right-click next, middle-click previous, scroll seeks |
 | Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
 
 ## Commands
@@ -115,4 +115,4 @@
 | Evaluate Lua | `hyprctl repl 'return hl.get_cursor_pos().x'` | Run Lua in the running Hyprland |
 | Rebuild plugins | `hyprpm update` | After a Hyprland update (also offered automatically at login) |
 | Re-stow dotfiles | `cd ~/dotfiles && make stow` | Link new files from the repo |
-| Switch look | `hypr-look glass` | Switch to a look directly (prism, islands, classic, glass, neon) |
+| Restart the bar | `hypr-look prism` | Reapply the look: restarts Waybar and sets its wallpaper |

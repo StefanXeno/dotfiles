@@ -1,2 +1,0 @@
--- Look "classic": the base look from config/decorations.lua and animations.lua, unchanged.
--- Switch looks with hypr-look (Super + A, then t).

@@ -1,4 +1,4 @@
-// Waybar module definitions shared by every look (config.jsonc and looks/*.jsonc)
+// Waybar module definitions shared by every look (looks/*.jsonc)
 {
   // Workspace number plus an icon per open app (unknown apps get a generic window icon).
   // Each icon brings its own leading space, so an empty workspace has no trailing space and its
@@ -51,12 +51,6 @@
     "format-icons": { "on": "\udb81\udd94", "off": "\udb81\udd99" },
     "on-click": "~/bin/hypr-nightlight toggle"
   },
-  "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "\udb81\udf5f muted",
-    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-  },
   "network": {
     "format-ethernet": "\udb80\ude00",
     "format-wifi": "\uf1eb {essid}",
@@ -91,7 +85,6 @@
     "tooltip-format": "Power menu",
     "on-click": "~/bin/hypr-power"
   },
-  // Extra modules for the richer bar of the "islands" and "prism" looks
   // CPU, RAM and GPU color only their icon (Dracula orange, yellow, green from colors.css; CSS
   // cannot reach a part of the text), the values stay in the text color unless they warn
   // Click on CPU, RAM or GPU opens a card with details under the pill (scripts/panel.py)
@@ -106,23 +99,7 @@
   },
   // CPU, RAM and GPU share one pill
   "group/stats": { "orientation": "horizontal", "modules": ["custom/cpu", "memory", "custom/gpu"] },
-  // Volume: click the level to slide out a slider and a mute button, click again to hide them.
-  // Scrolling on the level changes the volume as before.
-  "group/audio": {
-    "orientation": "horizontal",
-    "drawer": { "click-to-reveal": true, "transition-duration": 250, "transition-left-to-right": true },
-    "modules": ["pulseaudio#level", "pulseaudio/slider", "custom/mute"]
-  },
-  "pulseaudio#level": {
-    // The click is handled by the drawer, so Waybar would not show the pointer by itself
-    "cursor": true,
-    "format": "{icon} {volume}%",
-    "format-muted": "\udb81\udf5f muted",
-    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
-    "tooltip-format": "{desc}: {volume}%"
-  },
-  "pulseaudio/slider": { "min": 0, "max": 100, "orientation": "horizontal" },
-  // Volume in the prism look: click opens the audio panel (output device, master, apps,
+  // Volume: click opens the audio panel (output device, master, apps,
   // microphone; scripts/panel.py), scrolling changes the volume
   "pulseaudio#panel": {
     "format": "{icon} {volume}%",
@@ -130,13 +107,6 @@
     "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
     "tooltip-format": "{desc}: {volume}%\nClick: mixer, scroll: volume",
     "on-click": "~/.config/waybar/scripts/panel.py audio"
-  },
-  "custom/mute": {
-    "exec": "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo '\udb81\udf5f' || echo '\udb81\udd7e'",
-    "interval": 2,
-    "signal": 9,
-    "tooltip-format": "Mute / unmute",
-    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; pkill -RTMIN+9 -x waybar"
   },
   // AI: Claude Code usage and the loaded local model, like the tmux status bar (scripts/ai.sh)
   "custom/claude": {
