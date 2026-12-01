@@ -104,11 +104,16 @@ box:hover > #custom-power {
   padding: 0 6px 0 0;
 }
 
-/* Only the active workspace is filled; the others are plain numbers */
+/* Only the active workspace is filled; the others are plain numbers. The GTK theme draws buttons
+   with a border and a border image: without resetting both the active one had square left
+   corners and a light line on the right. */
 #workspaces button {
   padding: 0 10px;
   margin: 0 2px;
+  border: none;
+  border-image: none;
   border-radius: 6px;
+  box-shadow: none;
   color: @dim;
   background: transparent;
 }
