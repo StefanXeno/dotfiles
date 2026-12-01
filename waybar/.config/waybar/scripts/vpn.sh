@@ -3,7 +3,8 @@
 #
 #   vpn.sh status   Waybar module (runs on): green "󰖂 wg-pc" while a tunnel is up, a dim icon
 #                   while none is; a notification when a tunnel goes up or down, also on its own
-#   vpn.sh toggle   click: with one tunnel switch it on/off, with several open the menu
+#   vpn.sh toggle   right click: with one tunnel switch it on/off, with several open the menu
+#                   (a left click opens the tunnel list, scripts/panel.py vpn)
 #   vpn.sh menu     right click / Super + A, then v: pick a tunnel in walker to switch it
 #
 # nmcli needs no sudo: NetworkManager lets the logged-in user control connections.
@@ -33,9 +34,9 @@ cmd_status() {
     while true; do
         up="$(active | paste -sd ' ')"
         if [[ -n "$up" ]]; then
-            printf '{"text": "%s %s", "tooltip": "VPN connected: %s", "class": "up"}\n' "$ICON" "$up" "$up"
+            printf '{"text": "%s %s", "tooltip": "VPN connected: %s\\nClick: tunnels, right click: off", "class": "up"}\n' "$ICON" "$up" "$up"
         else
-            printf '{"text": "%s", "tooltip": "VPN off (click to connect)", "class": "down"}\n' "$ICON"
+            printf '{"text": "%s", "tooltip": "VPN off\\nClick: tunnels, right click: on", "class": "down"}\n' "$ICON"
         fi
         if [[ "$up" != "$last" ]] && flock -n "$lock_fd"; then
             if [[ -n "$up" ]]; then

@@ -1,8 +1,9 @@
 #!/usr/bin/python3
-"""Detail popups for the Waybar pills: "cpu", "ram" and "gpu" show a card with more numbers,
-"audio" a mixer (output device, master volume, one slider per app, microphone).
+"""Detail popups for the Waybar pills: "cpu", "ram", "gpu" and "net" show a card with more
+numbers, "audio" a mixer (output device, master volume, one slider per app, microphone), "vpn" the
+WireGuard tunnels to switch.
 
-    panel.py cpu|ram|gpu|audio
+    panel.py cpu|ram|gpu|net|audio|vpn
 
 A click on a pill opens its card, a second click on the same pill closes it; a click on another
 pill swaps the card. Escape or a click outside closes it too (popup.py); moving the mouse away
@@ -29,14 +30,15 @@ from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
 
 import popup  # noqa: E402  (scripts/popup.py: one popup at a time, closes on a click outside)
 
-KINDS = ("cpu", "ram", "gpu", "audio")
+KINDS = ("cpu", "ram", "gpu", "net", "audio", "vpn")
 CLASS = "waybar-panel"
 GLib.set_prgname(CLASS)  # the Wayland app id (Hyprland's window class)
 
 # Dracula (waybar/colors.css)
 CUR = (0x44, 0x47, 0x5A)  # empty part of meters and core columns
-# Same colors as the icons of the pills: CPU orange, RAM yellow, GPU green
+# Same colors as the icons of the pills: CPU orange, RAM yellow, GPU green; network down cyan, up pink
 ORANGE, GREEN, YELLOW, PURPLE = (0xFF, 0xB8, 0x6C), (0x50, 0xFA, 0x7B), (0xF1, 0xFA, 0x8C), (0xBD, 0x93, 0xF9)
+CYAN, PINK = (0x8B, 0xE9, 0xFD), (0xFF, 0x79, 0xC6)
 
 CSS = b"""
     /* "panel-card", not "card": the GTK theme styles .card with a square background and border */
@@ -50,17 +52,19 @@ CSS = b"""
     .val { font-family: "MonaspiceNe Nerd Font"; font-feature-settings: "tnum"; }
     .procs { border-top: 1px solid rgba(248, 248, 242, 0.08); padding-top: 8px; margin-top: 8px; }
     .icon { font-family: "MonaspiceNe Nerd Font Propo"; min-width: 20px; }
-    button.device, button.mute {
+    button.device, button.mute, button.tunnel {
         min-height: 0; min-width: 0; padding: 6px; border: none; border-radius: 6px;
         background: none; box-shadow: none; outline: none;
     }
     /* pressed looks like hover: the theme's pressed style moved the icon off center */
-    button.device:hover, button.device:active, button.mute:hover, button.mute:active {
+    button.device:hover, button.device:active, button.mute:hover, button.mute:active,
+    button.tunnel:hover, button.tunnel:active {
         background: #44475a; border: none; box-shadow: none; outline: none; padding: 6px;
     }
     /* "current", not GTK's own "default" class, which the theme styles */
     button.device.current { background: rgba(189, 147, 249, 0.16); }
     .muted { color: rgba(248, 248, 242, 0.35); }
+    .up { color: #50fa7b; }
     scale trough { min-height: 6px; border-radius: 3px; background: #44475a; }
     scale highlight { border-radius: 3px; background-image: linear-gradient(90deg, #bd93f9, #ff79c6); }
     scale slider { min-width: 12px; min-height: 12px; border-radius: 50%; background: #f8f8f2; border: none; box-shadow: none; }
@@ -286,8 +290,9 @@ def meminfo():
 
 
 def history(key):
-    """The last minute of "cpu" or "gpu" load from waybar-stats.service (stats-history.py), so a
-    graph opens full. Empty when the service does not run or its file is stale."""
+    """The last minute of "cpu" or "gpu" load (%) or "rx" / "tx" traffic (bytes per second) from
+    waybar-stats.service (stats-history.py), so a graph opens full. Empty when the service does
+    not run or its file is stale."""
     path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "waybar-stats.json")
     try:
         with open(path) as f:
@@ -299,6 +304,59 @@ def history(key):
 
 def gib(value):
     return f"{value / 2**30:.1f}"
+
+
+def net_devices():
+    """Physical network interfaces that are up (a VPN tunnel's traffic also passes one of them, so
+    it is not counted twice). Same choice as stats-history.py."""
+    return [os.path.basename(d) for d in glob.glob("/sys/class/net/*")
+            if os.path.exists(d + "/device") and read(d + "/operstate").strip() == "up"]
+
+
+def net_bytes():
+    """(received, sent) bytes of the physical interfaces since boot."""
+    rx = tx = 0
+    for dev in net_devices():
+        rx += int(read(f"/sys/class/net/{dev}/statistics/rx_bytes", "0") or 0)
+        tx += int(read(f"/sys/class/net/{dev}/statistics/tx_bytes", "0") or 0)
+    return rx, tx
+
+
+def rate(value):
+    """Bytes per second in decimal units, like the Waybar module: 980 B/s, 13.4 kB/s, 5.2 MB/s."""
+    for unit, size in (("GB/s", 1e9), ("MB/s", 1e6), ("kB/s", 1e3)):
+        if value >= size:
+            return f"{value / size:.1f} {unit}"
+    return f"{value:.0f} B/s"
+
+
+def size(value):
+    for unit, step in (("TB", 1e12), ("GB", 1e9), ("MB", 1e6), ("kB", 1e3)):
+        if value >= step:
+            return f"{value / step:.1f} {unit}"
+    return f"{value:.0f} B"
+
+
+def run_json(*cmd):
+    try:
+        return json.loads(subprocess.run(cmd, capture_output=True, text=True, timeout=2).stdout or "[]")
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return []
+
+
+def wireguard():
+    """[(name, connected)] of the WireGuard connections in NetworkManager."""
+    try:
+        out = subprocess.run(["nmcli", "-t", "-f", "NAME,TYPE,ACTIVE", "connection", "show"],
+                             capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    tunnels = []
+    for line in out.splitlines():
+        name, kind, active = (line.rsplit(":", 2) + ["", ""])[:3]
+        if kind == "wireguard":
+            tunnels.append((name.replace("\\:", ":"), active == "yes"))
+    return tunnels
 
 
 # ---------- cards ----------
@@ -410,6 +468,130 @@ class GpuCard(Gtk.Box):
         self.temp.set(f"{float(temp):.0f} °C")
         self.power.set(f"{float(power):.0f} / {float(limit):.0f} W")
         self.fan.set(f"{fan} % · {clock} MHz")
+
+
+class RateSpark(Spark):
+    """Spark for bytes per second: scaled to the largest value shown (at least 64 kB/s), so quiet
+    traffic stays a low line instead of filling the chart."""
+
+    FLOOR = 64e3
+
+    def __init__(self, color, values=()):
+        self.raw = list(values)[-60:]
+        super().__init__(color)
+        self.rescale()
+
+    def push(self, value):
+        self.raw = (self.raw + [max(0.0, value)])[-self.samples:]
+        self.rescale()
+        self.queue_draw()
+
+    def rescale(self):
+        top = max(self.raw + [self.FLOOR])
+        self.values = [100 * v / top for v in self.raw]
+
+
+class NetCard(Gtk.Box):
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        devices = net_devices()
+        speeds = [read(f"/sys/class/net/{d}/speed").strip() for d in devices]
+        link = " · ".join(f"{d} {int(s) // 1000 if int(s) >= 1000 else s} {'Gbit/s' if int(s) >= 1000 else 'Mbit/s'}"
+                          if s.lstrip("-").isdigit() and int(s) > 0 else d for d, s in zip(devices, speeds))
+        self.pack_start(header("Network", link or "offline"), False, False, 0)
+        self.down, self.down_spark = Row("Download"), RateSpark(CYAN, history("rx"))
+        self.up, self.up_spark = Row("Upload"), RateSpark(PINK, history("tx"))
+        self.address, self.gateway = Row("Address"), Row("Gateway")
+        self.total, self.vpn = Row("Since boot (down · up)"), Row("VPN")
+        for widget in (self.down, self.down_spark, self.up, self.up_spark, self.address, self.gateway,
+                       self.total, self.vpn):
+            self.pack_start(widget, False, False, 0)
+        self.last, self.last_time = net_bytes(), time.monotonic()
+
+    def update(self):
+        now, now_time = net_bytes(), time.monotonic()
+        seconds = max(now_time - self.last_time, 0.001)
+        down, up = (now[0] - self.last[0]) / seconds, (now[1] - self.last[1]) / seconds
+        self.last, self.last_time = now, now_time
+        self.down.set(rate(down))
+        self.down_spark.push(down)
+        self.up.set(rate(up))
+        self.up_spark.push(up)
+        addrs = [f"{a['local']}/{a['prefixlen']}" for i in run_json("ip", "-j", "-4", "addr", "show")
+                 if i.get("ifname") in net_devices() for a in i.get("addr_info", [])]
+        self.address.set(", ".join(addrs) or "none")
+        routes = run_json("ip", "-j", "route", "show", "default")
+        self.gateway.set(", ".join(f"{r['gateway']} ({r['dev']})" for r in routes if "gateway" in r) or "none")
+        self.total.set(f"{size(now[0])} · {size(now[1])}")
+        up_tunnels = [name for name, connected in wireguard() if connected]
+        self.vpn.set(", ".join(up_tunnels) or "off")
+        style = self.vpn.value.get_style_context()
+        if up_tunnels:
+            style.add_class("up")
+        else:
+            style.remove_class("up")
+
+
+class VpnCard(Gtk.Box):
+    """The WireGuard tunnels from NetworkManager; a click switches one on or off (like scripts/vpn.sh,
+    nmcli needs no sudo). The list is read again every second, so it follows changes from elsewhere."""
+
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.get_style_context().add_class("audio")  # same tight padding as the mixer's device rows
+        self.pack_start(header("VPN", "WireGuard · click to switch"), False, False, 0)
+        self.get_children()[0].set_margin_start(6)
+        self.get_children()[0].set_margin_end(6)
+        self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.pack_start(self.list, False, False, 0)
+        self.shown, self.busy = None, set()
+
+    def switch(self, name, connected):
+        self.busy.add(name)
+        self.shown = None  # redraw with "connecting ..." at once
+        self.update()
+        proc = subprocess.Popen(["nmcli", "connection", "down" if connected else "up", name],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        def done():
+            if proc.poll() is None:
+                return True  # check again
+            self.busy.discard(name)
+            if proc.returncode != 0:
+                subprocess.Popen(["notify-send", "-a", "VPN", "-u", "critical", "VPN", f"Could not switch {name}"])
+            self.shown = None
+            self.update()
+            return False
+        GLib.timeout_add(200, done)
+
+    def update(self):
+        tunnels = wireguard()
+        state = (tuple(tunnels), tuple(sorted(self.busy)))
+        if state == self.shown:
+            return
+        self.shown = state
+        for child in self.list.get_children():
+            self.list.remove(child)
+        if not tunnels:
+            self.list.pack_start(label("No WireGuard connection in NetworkManager", "sub"), False, False, 6)
+        for name, connected in tunnels:
+            button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+            button.set_can_focus(False)
+            button.get_style_context().add_class("tunnel")
+            if connected:
+                button.get_style_context().add_class("current")
+            row = Gtk.Box(spacing=10)
+            icon = label("\U000f0582", "icon")  # shield, green while connected
+            icon.get_style_context().add_class("up" if connected else "muted")
+            row.pack_start(icon, False, False, 0)
+            row.pack_start(label(name), True, True, 0)
+            status = "connecting ..." if name in self.busy and not connected else \
+                "disconnecting ..." if name in self.busy else "connected" if connected else "off"
+            row.pack_end(label(status, "sub", xalign=1.0), False, False, 0)
+            button.add(row)
+            button.connect("clicked", lambda _b, n=name, c=connected: n not in self.busy and self.switch(n, c))
+            self.list.pack_start(button, False, False, 0)
+        self.list.show_all()
 
 
 class ProcessList(Gtk.Box):
@@ -602,10 +784,13 @@ def main():
     css.load_from_data(CSS)
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
-    card = {"cpu": CpuCard, "ram": RamCard, "gpu": GpuCard, "audio": AudioCard}[kind]()
+    card = {"cpu": CpuCard, "ram": RamCard, "gpu": GpuCard, "net": NetCard, "audio": AudioCard,
+            "vpn": VpnCard}[kind]()
     card.get_style_context().add_class("panel-card")
-    if kind != "audio":
+    if kind not in ("audio", "vpn"):
         card.set_size_request(330, -1)
+    elif kind == "vpn":
+        card.set_size_request(300, -1)
     card.update()
 
     popup.run(card, f"Waybar {kind}", tick=card.update)

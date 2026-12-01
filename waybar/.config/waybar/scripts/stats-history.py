@@ -1,17 +1,19 @@
 #!/usr/bin/python3
-"""Background history for the CPU and GPU cards of the Waybar pills (scripts/panel.py).
+"""Background history for the CPU, GPU and network cards of the Waybar pills (scripts/panel.py).
 
-Samples the total CPU load and the GPU load once a second and keeps the last minute, so a card
-opens with a full graph instead of starting empty. Writes $XDG_RUNTIME_DIR/waybar-stats.json
-(tmpfs, gone after logout) once a second:
+Samples the total CPU load, the GPU load and the network traffic once a second and keeps the last
+minute, so a card opens with a full graph instead of starting empty. Writes
+$XDG_RUNTIME_DIR/waybar-stats.json (tmpfs, gone after logout) once a second:
 
-    {"time": <unix seconds>, "cpu": [<load %>, ...], "gpu": [<load %>, ...]}
+    {"time": <unix seconds>, "cpu": [<load %>, ...], "gpu": [<load %>, ...],
+     "rx": [<bytes/s down>, ...], "tx": [<bytes/s up>, ...]}
 
 Runs as the user unit waybar-stats.service (started by the Hyprland autostart). Cheap on purpose:
 /proc/stat for the CPU and one long-running "nvidia-smi -lms" for the GPU instead of starting
 nvidia-smi every second. Without nvidia-smi the GPU list stays empty.
 """
 import ctypes
+import glob
 import json
 import os
 import selectors
@@ -31,6 +33,21 @@ def cpu_times():
     return sum(values) - idle, sum(values)
 
 
+def net_bytes():
+    """(received, sent) bytes since boot of the physical interfaces that are up; a VPN tunnel's
+    traffic also passes one of them, so it is not counted twice (same as panel.py)."""
+    rx = tx = 0
+    for dev in glob.glob("/sys/class/net/*"):
+        try:
+            if not os.path.exists(dev + "/device") or open(dev + "/operstate").read().strip() != "up":
+                continue
+            rx += int(open(dev + "/statistics/rx_bytes").read())
+            tx += int(open(dev + "/statistics/tx_bytes").read())
+        except (OSError, ValueError):
+            continue
+    return rx, tx
+
+
 def _die_with_parent():
     """In the child: get SIGTERM when this script ends, however it ends (prctl PR_SET_PDEATHSIG)."""
     ctypes.CDLL(None, use_errno=True).prctl(1, signal.SIGTERM)
@@ -44,21 +61,21 @@ def start_gpu():
         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1, preexec_fn=_die_with_parent)
 
 
-def write(cpu, gpu):
+def write(cpu, gpu, rx, tx):
     tmp = OUT + ".tmp"
     with open(tmp, "w") as f:
-        json.dump({"time": time.time(), "cpu": cpu, "gpu": gpu}, f)
+        json.dump({"time": time.time(), "cpu": cpu, "gpu": gpu, "rx": rx, "tx": tx}, f)
     os.replace(tmp, OUT)  # readers never see a half-written file
 
 
 def main():
-    cpu, gpu = [], []
+    cpu, gpu, rx, tx = [], [], [], []
     gpu_proc = start_gpu()
     selector = selectors.DefaultSelector()
     if gpu_proc:
         selector.register(gpu_proc.stdout, selectors.EVENT_READ)
     gpu_now = None  # latest GPU value, taken over once per tick
-    last = cpu_times()
+    last, last_net = cpu_times(), net_bytes()
     tick = time.monotonic()
     while True:
         tick += 1.0
@@ -83,7 +100,12 @@ def main():
             cpu = (cpu + [100 * busy / total])[-SAMPLES:]
         if gpu_now is not None:
             gpu = (gpu + [gpu_now])[-SAMPLES:]
-        write(cpu, gpu)
+        net = net_bytes()
+        # max(0, ...): counters start over when an interface goes down and up again
+        rx = (rx + [max(0, net[0] - last_net[0])])[-SAMPLES:]
+        tx = (tx + [max(0, net[1] - last_net[1])])[-SAMPLES:]
+        last_net = net
+        write(cpu, gpu, rx, tx)
 
 
 if __name__ == "__main__":

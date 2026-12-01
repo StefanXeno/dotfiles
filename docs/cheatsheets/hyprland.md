@@ -93,13 +93,13 @@
 | Action | Keys | What it does |
 |---|---|---|
 | Keep awake | Click the coffee cup in Waybar | Full green cup: no lock and no screen off while it is on |
-| Network traffic | Look at the arrows in Waybar | Download (cyan) and upload (pink) per second; hover shows interface and IP |
+| Network | Click the traffic in Waybar | The bar shows download (cyan) and upload (pink) per second; the card adds graphs of the last minute, address, gateway, totals since boot and the VPN state |
 | Night light | Click the sun/moon in Waybar | Orange moon: warmer colors are on. Click switches until the next switch time of the schedule |
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |
 | Volume | Media keys or click the volume in Waybar | Click opens the audio panel (output device, volume, one slider per app, microphone; click an icon to mute), scrolling changes the volume. The media keys show a popup |
 | System details | Click CPU, RAM or GPU in Waybar | A card with per-core load, temperatures, clock, history and top processes (RAM: memory, swap and top processes; GPU: load, VRAM, power, fan). Click again, Escape or click elsewhere to close |
-| VPN | Click the shield in Waybar | Click connects/disconnects the tunnel, right-click picks one; green while connected |
+| VPN | Click the shield in Waybar | Click lists the WireGuard tunnels, a click on one connects or disconnects it; right-click switches on/off at once; green while connected |
 | Calendar | Click the clock in Waybar | Opens a calendar with week numbers, click again, Escape or click outside to close; arrows or scrolling change the month, a click on the month goes back to today |
 | Media | Click the track in Waybar | Click play/pause, right-click next, middle-click previous, scroll seeks |
 | Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |

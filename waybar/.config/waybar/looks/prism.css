@@ -2,8 +2,7 @@
    are set apart by spacing only; segments inside have the 6px inner radius. The two accents carry
    the purple-pink-cyan gradient of the focused window border: the active workspace and the clock.
    Only clickable segments light up on hover (see "Hover"); read-only ones (window title, AI
-   usage, network) never do. A thin comment-blue edge keeps the bar's outline visible on dark
-   wallpapers. Monaspace Neon for the segments, Mona Sans for long free text.
+   usage) never do. A thin comment-blue edge keeps the bar's outline visible on dark wallpapers. Monaspace Neon for the segments, Mona Sans for long free text.
    Stand-alone on purpose: importing another look's CSS made its rules and these fight over
    specificity (hover and state colors got lost). Tokens: docs/design.md. */
 @import url("../colors.css");
@@ -71,6 +70,7 @@ window#waybar > box {
 #custom-cpu,
 #memory,
 #custom-gpu,
+#network,
 #custom-vpn,
 #pulseaudio,
 #idle_inhibitor,
@@ -86,6 +86,7 @@ box:hover > #custom-media,
 box:hover > #custom-cpu,
 #memory:hover,
 box:hover > #custom-gpu,
+#network:hover,
 box:hover > #custom-vpn,
 #pulseaudio:hover,
 #idle_inhibitor:hover,
@@ -221,7 +222,8 @@ box:hover > #custom-power {
   color: @red;
 }
 
-/* Network: download and upload per second, read-only; arrows colored in modules.jsonc */
+/* Network: link icon, download and upload per second (colored in modules.jsonc); click opens the
+   network card */
 #network {
   color: @foreground;
 }

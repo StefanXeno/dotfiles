@@ -51,15 +51,18 @@
     "format-icons": { "on": "\udb81\udd94", "off": "\udb81\udd99" },
     "on-click": "~/bin/hypr-nightlight toggle"
   },
-  // Network traffic: download and upload per second, read-only. The values are padded to a fixed
-  // width (Monaspace digits and spaces are equally wide), so the bar does not jump every 2 s.
+  // Network: the link icon (ethernet or Wi-Fi), then download and upload per second. The values are
+  // padded to a fixed width (Monaspace digits and spaces are equally wide), so the bar does not jump
+  // every 2 s. Click opens the network card (scripts/panel.py net).
   "network": {
     "interval": 2,
-    "format": "<span color='#8be9fd'>\udb80\udc45</span>{bandwidthDownBytes:>9} <span color='#ff79c6'>\udb80\udc5d</span>{bandwidthUpBytes:>9}",
+    "format-ethernet": "<span color='#8be9fd'>\udb80\ude00</span>  <span color='#8be9fd'>\udb80\udc45</span>{bandwidthDownBytes:>9} <span color='#ff79c6'>\udb80\udc5d</span>{bandwidthUpBytes:>9}",
+    "format-wifi": "<span color='#8be9fd'>\uf1eb</span>  <span color='#8be9fd'>\udb80\udc45</span>{bandwidthDownBytes:>9} <span color='#ff79c6'>\udb80\udc5d</span>{bandwidthUpBytes:>9}",
     "format-disconnected": "\udb80\udf19 offline",
-    "tooltip-format": "{ifname} {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}",
-    "tooltip-format-wifi": "{essid} ({signalStrength}%), {ifname} {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}",
-    "tooltip-format-disconnected": "No network connection"
+    "tooltip-format": "{ifname} {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}\nClick for details",
+    "tooltip-format-wifi": "{essid} ({signalStrength}%), {ifname} {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}\nClick for details",
+    "tooltip-format-disconnected": "No network connection",
+    "on-click": "~/.config/waybar/scripts/panel.py net"
   },
   "tray": { "spacing": 8 },
   // Notification center (swaync): click opens the panel, right click toggles do-not-disturb
@@ -93,13 +96,14 @@
   // cannot reach a part of the text), the values stay in the text color unless they warn
   // Click on CPU, RAM or GPU opens a card with details under the pill (scripts/panel.py)
   "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB, click for details", "on-click": "~/.config/waybar/scripts/panel.py ram" },
-  // WireGuard (scripts/vpn.sh): green with the tunnel name while connected. Click switches the
-  // tunnel on/off, right click picks one in walker (also Super + A, then v)
+  // WireGuard (scripts/vpn.sh): green with the tunnel name while connected. Click opens the tunnel
+  // list to switch one (scripts/panel.py vpn), right click switches on/off at once (with several
+  // tunnels it asks in walker, like Super + A, then v)
   "custom/vpn": {
     "exec": "~/.config/waybar/scripts/vpn.sh status",
     "return-type": "json",
-    "on-click": "~/.config/waybar/scripts/vpn.sh toggle",
-    "on-click-right": "~/.config/waybar/scripts/vpn.sh menu"
+    "on-click": "~/.config/waybar/scripts/panel.py vpn",
+    "on-click-right": "~/.config/waybar/scripts/vpn.sh toggle"
   },
   // Volume: click opens the audio panel (output device, master, apps,
   // microphone; scripts/panel.py), scrolling changes the volume
