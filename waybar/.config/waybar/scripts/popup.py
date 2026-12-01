@@ -10,7 +10,7 @@ Two windows (the card plus a backdrop) did not work: Hyprland either let clicks 
 backdrop (no_focus) or kept the pointer on the card (stay_focused), which also blocked hypr-shot.
 
 The frame matches a focused window of the prism look (docs/design.md): 2px purple-pink-cyan
-gradient, 10px radius, soft shadow. It is drawn with cairo as two concentric rounded rectangles
+gradient, 10px radius, soft purple glow. It is drawn with cairo as two concentric rounded rectangles
 (10px outside, 8px inside); nested GTK boxes with CSS radii did not line up at the corners.
 """
 import glob
@@ -27,11 +27,13 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
-# Dracula (waybar/colors.css): background and the purple-pink-cyan border gradient
+# Dracula (waybar/colors.css): background, the purple-pink-cyan border gradient and the purple of
+# the glow (like the focused window's shadow in hypr/looks/prism.lua)
 BACKGROUND = (0x28 / 255, 0x2A / 255, 0x36 / 255)
 GRADIENT = ((0xBD, 0x93, 0xF9), (0xFF, 0x79, 0xC6), (0x8B, 0xE9, 0xFD))
+GLOW = (0xBD / 255, 0x93 / 255, 0xF9 / 255)
 BORDER, RADIUS = 2, 10
-SHADOW, SHADOW_Y = 16, 4  # soft shadow around the card, a little lower than the card
+SHADOW, SHADOW_Y = 16, 0  # glow around the card, centered like Hyprland's window shadow
 TOP = 62  # under the bar: 4px margin + 52px bar + 6px gap
 EDGE = 14  # the outer gap: the card never gets closer to the screen edge
 
@@ -104,13 +106,13 @@ def _rounded(cr, x, y, width, height, radius):
 
 
 def _draw_card(widget, cr):
-    """Shadow, gradient border and background; GTK draws the card's content on top."""
+    """Glow, gradient border and background; GTK draws the card's content on top."""
     alloc = widget.get_allocation()
     x, y = SHADOW, SHADOW
     width, height = alloc.width - 2 * SHADOW, alloc.height - 2 * SHADOW - SHADOW_Y
-    for grow in range(SHADOW, 0, -2):  # rings fading outwards
+    for grow in range(SHADOW, 0, -2):  # rings fading outwards, about 35 % next to the border
         _rounded(cr, x - grow, y - grow + SHADOW_Y, width + 2 * grow, height + 2 * grow, RADIUS + grow)
-        cr.set_source_rgba(0, 0, 0, 0.05)
+        cr.set_source_rgba(*GLOW, 0.05)
         cr.fill()
     gradient = cairo.LinearGradient(x, y, x + width, y + height)
     for stop, (r, g, b) in zip((0, 0.5, 1), GRADIENT):

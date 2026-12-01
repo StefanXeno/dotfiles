@@ -52,7 +52,7 @@ stays installed: fontconfig falls back to it.
 | Inner radius | 6 px | Elements inside a rounded surface: bar segments, workspace buttons, the clock, launcher items and search, calendar days |
 | Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges; floating Dolphin keeps the outer gap |
 | Border | 2 px | Focused window: gradient; other windows: surface color |
-| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards soft black | None under the bar (with the bar blur it made its bottom edge look heavier) |
+| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards the same purple glow | None under the bar (with the bar blur it made its bottom edge look heavier) |
 | Opacity | Every window opaque, Ghostty included (`background-opacity = 1`) | Blur only shows behind layers (bar, launcher, notifications) |
 | Dimming | 6 % on inactive windows | Light on purpose: GTK already fades inactive header bars |
 
@@ -81,7 +81,7 @@ A click on CPU, RAM, GPU or the volume opens a detail card under the pill
 (`waybar/scripts/panel.py`), the clock opens the calendar (`calendar.py`). The key overview (`keys.py`, `Super` + `F1`) is the
 same kind of card in the middle of the monitor. All of them use
 `waybar/scripts/popup.py`: one transparent window over the monitor that draws the card (frame of a
-focused window: 2 px gradient, 10 px radius, soft shadow) and closes on a click outside, Escape or
+focused window: 2 px gradient, 10 px radius, soft purple glow) and closes on a click outside, Escape or
 a second click on the pill. One popup at a time; data is read once a second only while it is open, except the CPU and
 GPU load graphs: `waybar-stats.service` (`scripts/stats-history.py`) keeps their last minute in
 `$XDG_RUNTIME_DIR/waybar-stats.json`, so the graphs open full.
