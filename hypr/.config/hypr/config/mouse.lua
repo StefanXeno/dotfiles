@@ -34,7 +34,7 @@ end
 ---------------------
 
 -- Leaving the monitor layout on one side brings the cursor back on the opposite side.
--- Paused while the focused window is fullscreen (games). Vertical wrap also triggers at the top
+-- Paused while the focused window is really fullscreen (games), not while it is only maximized. Vertical wrap also triggers at the top
 -- edge, where Waybar is: set WRAP_VERTICAL = false if that gets in the way.
 local WRAP_HORIZONTAL = true
 local WRAP_VERTICAL = true
@@ -83,10 +83,11 @@ local function wrap_cursor()
         dist = math.min(dist, y - b.min_y, b.max_y - 1 - y)
     end
     -- Only warp to a point that is really on a monitor (layouts are not always rectangular), and
-    -- not while the focused window is fullscreen (games).
+    -- not while the focused window is fullscreen (games). The fullscreen state is a bit mask:
+    -- 1 maximized, 2 fullscreen; a maximized window must not stop the wrap.
     if (nx ~= x or ny ~= y) and on_a_monitor(nx, ny) then
         local win = hl.get_active_window()
-        if not (win and win.fullscreen and win.fullscreen ~= 0) then
+        if not (win and (tonumber(win.fullscreen) or 0) >= 2) then
             hl.dispatch(hl.dsp.cursor.move({ x = nx, y = ny }))
         end
     end
