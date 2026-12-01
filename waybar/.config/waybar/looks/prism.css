@@ -195,14 +195,12 @@ box:hover > #custom-power {
 
 /* ---------- monitor: AI usage, CPU, RAM, GPU, network ---------- */
 
-/* AI usage in the colors of the tmux status bar: purple local model, Claude's orange. Claude's
-   segment fills in from 80 % usage (scripts/ai.sh), so the color means "close to the limit". */
-#custom-ai-model {
-  color: @purple;
-}
-
+/* AI usage: the icons in the colors of the tmux status bar (purple local model, Claude's orange,
+   markup from scripts/ai.sh), the values in the text color. Claude's segment fills in from 80 %
+   usage, so the color means "close to the limit". */
+#custom-ai-model,
 #custom-claude {
-  color: @claude;
+  color: @foreground;
 }
 
 #custom-claude.high {

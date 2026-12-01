@@ -62,7 +62,8 @@ The volume OSD (swayosd) stays a capsule (fully round): it is a transient indica
 
 One floating bar (`waybar/looks/prism.{jsonc,css}`) with the outer radius and a 1 px edge in
 Dracula's comment blue at 50 %, so its outline shows on dark wallpapers too. Its sections are set
-apart by an 18 px gap only, no lines. From left to right it goes from where you are to what you
+apart by an 18 px gap only, no lines. AI usage, CPU, RAM, GPU and network color only their icons;
+the values stay in the text color. From left to right it goes from where you are to what you
 can switch, with power at the edge:
 
 - left, work: workspaces (only the active one filled, with the gradient), window title, media
