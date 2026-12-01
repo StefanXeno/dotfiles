@@ -70,7 +70,8 @@ window#waybar {
    starts with the workspaces, the others end with the stats and the power button, which are
    always there. */
 #custom-window,
-#media,
+#image.cover,
+#custom-media.nocover,
 #custom-ai-model,
 #custom-claude,
 #idle_inhibitor,
@@ -86,7 +87,8 @@ window#waybar {
 }
 
 #custom-window,
-#media {
+#image.cover,
+#custom-media.nocover {
   background-position: left center;
 }
 
@@ -170,9 +172,22 @@ box:hover > #custom-power {
 }
 
 /* Media: cover, then the track (green, dimmed when paused). Only the track lights up on hover;
-   it carries the clicks (play/pause, next, previous, seek). */
+   it carries the clicks (play/pause, next, previous, seek). The group box stays visible when
+   nothing plays, so it has no padding or line itself: the line and the 10px before it belong to
+   the cover, or to the track when it has no cover. */
 #media {
-  padding: 0 4px 0 10px;
+  padding: 0;
+}
+
+#image.cover,
+#custom-media.nocover {
+  padding-left: 10px;
+}
+
+/* Without a cover the image module keeps its box and only marks it "empty" */
+#image.cover.empty {
+  background-image: none;
+  padding: 0;
 }
 
 #image.cover image {
@@ -183,6 +198,7 @@ box:hover > #custom-power {
 #custom-media {
   border-radius: 6px;
   padding: 0 6px;
+  margin-right: 4px;
   color: @green;
 }
 
