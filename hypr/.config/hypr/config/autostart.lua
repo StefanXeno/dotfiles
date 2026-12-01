@@ -59,6 +59,13 @@ local function start_shell_when_locked(tries)
     end
 end
 
+-- A monitor that comes back (link drop, replug) starts without the night light color. Registered
+-- on every config load, unlike the start handler below, so it survives reloads.
+hl.on("monitor.added", function()
+    hl.timer(function() hl.exec_cmd(os.getenv("HOME") .. "/bin/hypr-nightlight reapply") end,
+        { timeout = 1000, type = "oneshot" })
+end)
+
 hl.on("hyprland.start", function ()
     local autologin = autologin_enabled()
     local autolock = os.getenv("HOME") .. "/bin/hypr-autolock"

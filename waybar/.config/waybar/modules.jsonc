@@ -40,6 +40,17 @@
     "tooltip-format-activated": "Keep awake: on",
     "tooltip-format-deactivated": "Keep awake: off"
   },
+  // Night light (hyprsunset): moon while on. Click switches on/off until the next switch time of
+  // the schedule in hypr/hyprsunset.conf (zsh/bin/hypr-nightlight, also Super + A, then n)
+  "custom/nightlight": {
+    "exec": "~/bin/hypr-nightlight status",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 10,
+    "format": "{icon}",
+    "format-icons": { "on": "\udb81\udd94", "off": "\udb81\udd99" },
+    "on-click": "~/bin/hypr-nightlight toggle"
+  },
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "\udb81\udf5f muted",

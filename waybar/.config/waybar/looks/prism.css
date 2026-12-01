@@ -52,6 +52,7 @@ window#waybar {
 #custom-claude,
 #stats,
 #idle_inhibitor,
+#custom-nightlight,
 #pulseaudio,
 #custom-vpn,
 #network,
@@ -75,6 +76,7 @@ window#waybar {
 #custom-ai-model,
 #custom-claude,
 #idle_inhibitor,
+#custom-nightlight,
 #pulseaudio,
 #custom-vpn,
 #network,
@@ -101,6 +103,7 @@ window#waybar {
 #memory,
 #custom-gpu,
 #idle_inhibitor,
+#custom-nightlight,
 #pulseaudio,
 #custom-vpn,
 #custom-notification,
@@ -115,6 +118,7 @@ box:hover > #custom-cpu,
 #memory:hover,
 box:hover > #custom-gpu,
 #idle_inhibitor:hover,
+box:hover > #custom-nightlight,
 #pulseaudio:hover,
 box:hover > #custom-vpn,
 box:hover > #custom-notification,
@@ -246,6 +250,15 @@ box:hover > #custom-power {
 
 #idle_inhibitor.activated {
   color: @green;
+}
+
+/* Night light: warm orange while on */
+#custom-nightlight {
+  color: @dim;
+}
+
+#custom-nightlight.on {
+  color: @orange;
 }
 
 #pulseaudio {

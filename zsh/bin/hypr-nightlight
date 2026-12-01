@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Night light (hyprsunset): warmer colors in the evening. hyprsunset.conf switches by time; this
+# script switches by hand, and the next profile of the schedule takes over again.
+#
+#   hypr-nightlight toggle    on or off (Waybar button, Super + A, then n)
+#   hypr-nightlight on|off
+#   hypr-nightlight status    JSON for the Waybar module (custom/nightlight)
+#   hypr-nightlight reapply   send the current state again: a monitor that comes back (link drop,
+#                             screen off and on) starts without the color change
+#
+# hyprsunset cannot tell whether it shows the identity right now (after "identity" it still
+# reports the last temperature), so the state is: the hand override, as long as the profile it was
+# made in is still the active one, else the active profile itself (hyprctl hyprsunset profile).
+set -uo pipefail
+
+WARM=4500  # "on" by hand; the schedule sets its own temperatures
+SIGNAL=10  # Waybar refreshes custom/nightlight on SIGRTMIN+10
+OVERRIDE="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight"  # "<profile time> on|off", gone at logout
+
+# Active profile as "<time> <identity true|false> <temperature>"
+profile() {
+    hyprctl hyprsunset profile 2>/dev/null | awk -F': ' '
+        /^Time/ { t = $2 } /^Identity/ { i = $2 } /^Temperature/ { k = $2 }
+        END { if (t != "") print t, i, k; else exit 1 }'
+}
+
+# Current state as "on <temperature>" or "off"
+state() {
+    local time identity temp o_time o_state
+    read -r time identity temp <<<"$(profile)" || return 1
+    [[ -n "$time" ]] || return 1
+    if read -r o_time o_state 2>/dev/null <"$OVERRIDE" && [[ "$o_time" == "$time" ]]; then
+        [[ "$o_state" == on ]] && echo "on $WARM" || echo off
+    elif [[ "$identity" == true ]]; then
+        echo off
+    else
+        echo "on $temp"
+    fi
+}
+
+set_state() {
+    local time _
+    read -r time _ <<<"$(profile)" || exit 1
+    if [[ "$1" == on ]]; then
+        hyprctl hyprsunset temperature "$WARM" >/dev/null
+    else
+        hyprctl hyprsunset identity >/dev/null
+    fi
+    echo "$time $1" >"$OVERRIDE"
+    pkill "-RTMIN+$SIGNAL" -x waybar
+}
+
+case "${1:-}" in
+    on | off)
+        set_state "$1"
+        ;;
+    toggle)
+        s="$(state)" || exit 1
+        if [[ "$s" == on* ]]; then set_state off; else set_state on; fi
+        ;;
+    status)
+        # Without hyprsunset the module hides (empty text)
+        if ! s="$(state)"; then
+            echo '{"text": ""}'
+        elif [[ "$s" == on* ]]; then
+            printf '{"text": "on", "alt": "on", "class": "on", "tooltip": "Night light: on (%sK)\\nClick: off until the next switch time"}\n' "${s#on }"
+        else
+            printf '%s\n' '{"text": "off", "alt": "off", "class": "off", "tooltip": "Night light: off\nClick: on until the next switch time (hyprsunset.conf)"}'
+        fi
+        ;;
+    reapply)
+        s="$(state)" || exit 0
+        if [[ "$s" == on* ]]; then
+            hyprctl hyprsunset temperature "${s#on }" >/dev/null
+        else
+            hyprctl hyprsunset identity >/dev/null
+        fi
+        ;;
+    *)
+        echo "usage: hypr-nightlight toggle|on|off|status|reapply" >&2
+        exit 2
+        ;;
+esac

@@ -178,6 +178,7 @@ hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special())
 -- Like tmux's Ctrl + A: press Super + A, then one key. Esc leaves without doing anything.
 --   r: resize mode (h/j/k/l or arrows, Esc or Enter leaves)   z: zoom (fullscreen with bar)
 --   t: pick a look (zsh/bin/hypr-look)   p: power menu (zsh/bin/hypr-power)   1-9: workspace 1-9
+--   n: night light on/off (zsh/bin/hypr-nightlight)
 local function then_reset(dispatcher)
     return function()
         hl.dispatch(dispatcher)
@@ -192,6 +193,7 @@ hl.define_submap("prefix", function()
     hl.bind("P",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-power")))
     hl.bind("W",      then_reset(hl.dsp.exec_cmd("waypaper --folder ~/.config/hypr/wallpapers --backend awww")))
     hl.bind("V",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/waybar/scripts/vpn.sh menu")))
+    hl.bind("N",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-nightlight toggle")))
     for i = 1, 9 do
         hl.bind(digitCode(i), then_reset(hl.dsp.focus({ workspace = i })))
     end

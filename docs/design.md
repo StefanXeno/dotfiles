@@ -61,12 +61,12 @@ The volume OSD (swayosd) stays a capsule (fully round): it is a transient indica
 ## Bar layout (prism)
 
 The bar is split into sections, one island each: work (workspaces, window title, media), the
-clock, system (AI usage, CPU, RAM, GPU) and controls (keep awake, volume, VPN, network, tray,
-notifications, power). Segments inside an island have the inner radius and a short 1 px line at
+clock, system (AI usage, CPU, RAM, GPU) and controls (keep awake, night light, volume, VPN, network,
+tray, notifications, power). Segments inside an island have the inner radius and a short 1 px line at
 25 % text color between them (`waybar/looks/prism.{jsonc,css}`).
 
 Only clickable segments light up on hover (surface color): workspaces, track, clock, CPU, RAM,
-GPU, keep awake, volume, VPN, notifications, power. Read-only ones (window title, AI usage,
+GPU, keep awake, night light, volume, VPN, notifications, power. Read-only ones (window title, AI usage,
 network) never do, so the hover tells what reacts to a click. A new clickable module needs its
 hover rule in `prism.css`; the tooltip says what the click does.
 
