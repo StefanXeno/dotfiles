@@ -1,5 +1,6 @@
-/* Look "prism": the bar in sections (looks/prism.jsonc). Each section is one island with the
-   10px window radius; its modules are segments with the 6px inner radius, split by short lines.
+/* Look "prism": one floating bar with the 10px window radius (looks/prism.jsonc). Its sections
+   are set apart by spacing only; segments inside have the 6px inner radius. The two accents carry
+   the purple-pink-cyan gradient of the focused window border: the active workspace and the clock.
    Only clickable segments light up on hover (see "Hover"); read-only ones (window title, AI
    usage, network) never do. Monaspace Neon for the segments, Mona Sans for long free text.
    Stand-alone on purpose: importing another look's CSS made its rules and these fight over
@@ -18,80 +19,46 @@ window#waybar {
   color: @foreground;
 }
 
-/* ---------- islands: one per section, the clock stands alone ---------- */
+/* ---------- the bar: one strip ---------- */
 
-/* No shadow: it fell below the island only and Hyprland blurs what is behind the bar, so on a dark
-   wallpaper the bottom edge looked thicker and its corners rounder than the top ones */
-#work,
-#system,
-#controls,
-#clock {
-  border-radius: 10px;
-  margin: 4px 5px 10px 5px;
-}
-
-#work,
-#system,
-#controls {
+/* The box that holds the left, center and right modules. Same height and place as the islands
+   before (4px above, 10px below inside the 52px window), so popups and window gaps stay put. No
+   shadow: Hyprland blurs what is behind the bar, and a shadow made the bottom edge look heavier. */
+window#waybar > box {
   background: @background;
+  border-radius: 10px;
+  margin: 4px 0 10px 0;
   padding: 0 4px;
 }
 
-#clock {
-  background: @purple;
-  color: @background;
-  padding: 0 14px;
+/* Sections: the gap between them is the only separator */
+#monitor,
+#controls,
+#session {
+  margin-left: 18px;
 }
 
 /* ---------- segments ---------- */
 
 #workspaces,
 #custom-window,
-#media,
 #custom-ai-model,
 #custom-claude,
-#stats,
+#custom-cpu,
+#memory,
+#custom-gpu,
+#network,
+#custom-vpn,
+#pulseaudio,
 #idle_inhibitor,
 #custom-nightlight,
-#pulseaudio,
-#custom-vpn,
-#network,
 #tray,
 #custom-notification,
 #custom-power {
   background-color: transparent;
   border-radius: 6px;
   margin: 4px 0;
-  padding: 0 10px;
-}
-
-/* Short line between segments, drawn as a 1px background image at the segment's edge: unlike a
-   border it stays straight next to the rounded corners. It hangs on segments that can hide (no
-   window title, no media, no local model), so a hidden one leaves no stray line. The work island
-   starts with the workspaces, the others end with the stats and the power button, which are
-   always there. */
-#custom-window,
-#image.cover,
-#custom-media.nocover,
-#custom-ai-model,
-#custom-claude,
-#idle_inhibitor,
-#custom-nightlight,
-#pulseaudio,
-#custom-vpn,
-#network,
-#tray,
-#custom-notification {
-  background-image: linear-gradient(alpha(@foreground, 0.25), alpha(@foreground, 0.25));
-  background-size: 1px 60%;
-  background-repeat: no-repeat;
-  background-position: right center;
-}
-
-#custom-window,
-#image.cover,
-#custom-media.nocover {
-  background-position: left center;
+  padding: 0 9px;
 }
 
 /* ---------- hover: clickable segments only ---------- */
@@ -102,32 +69,28 @@ window#waybar {
 #custom-cpu,
 #memory,
 #custom-gpu,
+#custom-vpn,
+#pulseaudio,
 #idle_inhibitor,
 #custom-nightlight,
-#pulseaudio,
-#custom-vpn,
 #custom-notification,
 #custom-power {
   transition: background-color 150ms ease, color 150ms ease;
 }
 
 /* Waybar puts the hover state of custom modules on the box around their label, so those match
-   through the parent. background-color only: the separator line is the background image. */
+   through the parent */
 box:hover > #custom-media,
 box:hover > #custom-cpu,
 #memory:hover,
 box:hover > #custom-gpu,
+box:hover > #custom-vpn,
+#pulseaudio:hover,
 #idle_inhibitor:hover,
 box:hover > #custom-nightlight,
-#pulseaudio:hover,
-box:hover > #custom-vpn,
 box:hover > #custom-notification,
 box:hover > #custom-power {
   background-color: @current-line;
-}
-
-#clock:hover {
-  background: @pink;
 }
 
 #workspaces button:hover {
@@ -137,20 +100,20 @@ box:hover > #custom-power {
 
 /* ---------- work: workspaces, window title, media ---------- */
 
-/* 8px + the button's 2px margin = the 10px the next segment keeps on the other side of the line */
 #workspaces {
-  padding: 0 8px 0 0;
+  padding: 0 6px 0 0;
 }
 
+/* Only the active workspace is filled; the others are plain numbers */
 #workspaces button {
   padding: 0 10px;
   margin: 0 2px;
   border-radius: 6px;
   color: @dim;
-  background: @current-line;
+  background: transparent;
 }
 
-/* The first button keeps the same 4px to the island's edge as above and below */
+/* The first button keeps the same 4px to the bar's edge as above and below */
 #workspaces button:first-child {
   margin-left: 0;
 }
@@ -162,7 +125,7 @@ box:hover > #custom-power {
 }
 
 #workspaces button.active {
-  background: @purple;
+  background-image: linear-gradient(135deg, @purple, @pink 55%, @cyan);
   color: @background;
 }
 
@@ -177,20 +140,19 @@ box:hover > #custom-power {
 
 /* Media: cover, then the track (green, dimmed when paused). Only the track lights up on hover;
    it carries the clicks (play/pause, next, previous, seek). The group box stays visible when
-   nothing plays, so it has no padding or line itself: the line and the 10px before it belong to
-   the cover, or to the track when it has no cover. */
+   nothing plays, so the space before the media belongs to the cover, or to the track when it has
+   no cover. */
 #media {
   padding: 0;
 }
 
 #image.cover,
 #custom-media.nocover {
-  padding-left: 10px;
+  padding-left: 6px;
 }
 
 /* Without a cover the image module keeps its box and only marks it "empty" */
 #image.cover.empty {
-  background-image: none;
   padding: 0;
 }
 
@@ -202,7 +164,7 @@ box:hover > #custom-power {
 #custom-media {
   border-radius: 6px;
   padding: 0 6px;
-  margin-right: 4px;
+  margin: 4px 4px 4px 0;
   color: @green;
 }
 
@@ -210,7 +172,21 @@ box:hover > #custom-power {
   color: @dim;
 }
 
-/* ---------- system: AI usage, CPU, RAM, GPU ---------- */
+/* ---------- clock: the gradient pill in the middle ---------- */
+
+#clock {
+  background-image: linear-gradient(135deg, @purple, @pink 55%, @cyan);
+  color: @background;
+  border-radius: 6px;
+  margin: 4px 0;
+  padding: 0 14px;
+}
+
+#clock:hover {
+  background-image: linear-gradient(135deg, @pink, @purple 55%, @cyan);
+}
+
+/* ---------- monitor: AI usage, CPU, RAM, GPU, network ---------- */
 
 /* AI usage in the colors of the tmux status bar: purple local model, Claude's orange. Claude's
    segment fills in from 80 % usage (scripts/ai.sh), so the color means "close to the limit". */
@@ -227,17 +203,11 @@ box:hover > #custom-power {
   color: @background;
 }
 
-/* CPU, RAM and GPU: one segment, each value clickable on its own (detail card, scripts/panel.py).
-   The icons carry the color (markup in modules.jsonc), the values turn red only when hot. */
-#stats {
-  padding: 0 2px;
-}
-
+/* CPU, RAM and GPU: each value opens its detail card (scripts/panel.py). The icons carry the
+   color (markup in modules.jsonc), the values turn red only when hot. */
 #custom-cpu,
 #memory,
 #custom-gpu {
-  padding: 0 8px;
-  border-radius: 6px;
   color: @foreground;
 }
 
@@ -246,7 +216,38 @@ box:hover > #custom-power {
   color: @red;
 }
 
-/* ---------- controls ---------- */
+/* Network: download and upload per second, read-only; arrows colored in modules.jsonc */
+#network {
+  color: @foreground;
+}
+
+#network.disconnected {
+  color: @red;
+}
+
+/* ---------- controls: VPN, volume, keep awake, night light ---------- */
+
+/* VPN: dim while off, green while a tunnel is up */
+#custom-vpn {
+  color: @dim;
+}
+
+#custom-vpn.up {
+  color: @green;
+}
+
+#pulseaudio {
+  color: @cyan;
+}
+
+#pulseaudio.muted {
+  color: @dim;
+}
+
+/* Keep awake: empty cup while off, full green cup while on */
+#idle_inhibitor {
+  color: @dim;
+}
 
 #idle_inhibitor.activated {
   color: @green;
@@ -261,32 +262,7 @@ box:hover > #custom-power {
   color: @orange;
 }
 
-#pulseaudio {
-  color: @cyan;
-}
-
-#pulseaudio.muted {
-  color: @dim;
-}
-
-/* VPN: dim while off, green while a tunnel is up */
-#custom-vpn {
-  color: @dim;
-}
-
-#custom-vpn.up {
-  color: @green;
-}
-
-/* Network: not clickable and nearly always up, so it stays in the background until the
-   connection is gone */
-#network {
-  color: @dim;
-}
-
-#network.disconnected {
-  color: @red;
-}
+/* ---------- session: tray, notifications, power ---------- */
 
 #custom-notification {
   color: @purple;

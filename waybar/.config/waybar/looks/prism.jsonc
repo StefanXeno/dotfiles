@@ -1,7 +1,10 @@
-// Look "prism": the bar in sections. Related modules share one island with thin separators:
-// work (workspaces, window title, media), the clock, system (AI usage, CPU, RAM, GPU) and
-// controls (keep awake, night light, volume, VPN, network, tray, notifications, power). A click on CPU, RAM,
-// GPU or the volume opens a detail card (scripts/panel.py). Modules in modules.jsonc.
+// Look "prism": one floating bar, its sections set apart by spacing only. From left to right it
+// goes from where you are to what you can switch:
+//   work (workspaces, window title, media) | clock | monitor (AI usage, CPU, RAM, GPU, network
+//   traffic) - controls (VPN, volume, keep awake, night light) - session (tray, notifications,
+//   power at the edge)
+// A click on CPU, RAM, GPU or the volume opens a detail card (scripts/panel.py). Modules in
+// modules.jsonc, layout reasons in docs/design.md.
 {
   "layer": "top",
   "position": "top",
@@ -12,14 +15,16 @@
   "spacing": 0,
   "modules-left": ["group/work"],
   "modules-center": ["clock"],
-  "modules-right": ["group/system", "group/controls"],
+  "modules-right": ["group/monitor", "group/controls", "group/session"],
   "group/work": { "orientation": "horizontal", "modules": ["hyprland/workspaces", "custom/window", "group/media"] },
   // Cover and track share one segment
   "group/media": { "orientation": "horizontal", "modules": ["image#cover", "custom/media"] },
-  "group/system": { "orientation": "horizontal", "modules": ["custom/ai-model", "custom/claude", "group/stats"] },
-  "group/controls": {
+  // Read-only values next to each other; VPN starts the controls right after the network traffic
+  "group/monitor": {
     "orientation": "horizontal",
-    "modules": ["idle_inhibitor", "custom/nightlight", "pulseaudio#panel", "custom/vpn", "network", "tray", "custom/notification", "custom/power"]
+    "modules": ["custom/ai-model", "custom/claude", "custom/cpu", "memory", "custom/gpu", "network"]
   },
+  "group/controls": { "orientation": "horizontal", "modules": ["custom/vpn", "pulseaudio#panel", "idle_inhibitor", "custom/nightlight"] },
+  "group/session": { "orientation": "horizontal", "modules": ["tray", "custom/notification", "custom/power"] },
   "include": ["~/.config/waybar/modules.jsonc"]
 }

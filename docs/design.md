@@ -16,11 +16,11 @@ Dracula (https://draculatheme.com/contribute). The palette lives in
 |---|---|---|
 | Background | `#282a36` | Windows, bar pills, notifications, launcher, GTK and Qt window content |
 | Header bar | `#21222c` | GTK header bars (from the Dracula GTK theme) |
-| Surface | `#44475a` | Inactive workspace buttons, sliders, hover, inactive window border |
+| Surface | `#44475a` | Sliders, hover, inactive window border |
 | Text | `#f8f8f2` | All text |
 | Dim text | text at 60 % | Secondary text: paused track, inactive network, VPN off. Keeps at least 4.3:1 on surfaces |
-| Accent | `#bd93f9` (purple) | Focus: active workspace, clock, selection, notification frame |
-| Border gradient | purple → pink `#ff79c6` → cyan `#8be9fd`, 45° | Border of the focused window only |
+| Accent | `#bd93f9` (purple) | Focus: selection, notification frame, workspace shown on the other monitor, glow of the focused window |
+| Border gradient | purple → pink `#ff79c6` → cyan `#8be9fd`, 45° | Border of the focused window and of popup cards; fill of the active workspace and the clock (the bar's only two filled accents) |
 | Status | green `#50fa7b`, orange `#ffb86c`, red `#ff5555` | Running / connected, warning, critical or failed |
 | Claude | `#d97757` | Claude usage pill, as in the tmux status bar |
 
@@ -38,7 +38,7 @@ instead of dashes, as in `gtk/.config/gtk-4.0/gtk.css`.
 | Interface (GTK, Qt, KDE, swaync, walker, lock screen, Discord) | Mona Sans | 11 pt | `vesktop/.../midnight-dracula.theme.css`, `fontconfig`, `gtk-3.0`/`gtk-4.0` `settings.ini`, `xsettingsd.conf`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` (gsettings), `swaync/style.css`, `hyprlock.conf` |
 | Code (Ghostty, Neovim, Discord code blocks, fixed-width UI text) | Monaspace Neon (`MonaspiceNe Nerd Font`) | 15 px in Ghostty, 11 pt elsewhere | `ghostty/config.ghostty`, `midnight-dracula.theme.css`, `fontconfig`, `qt5ct`, `qt6ct`, `kdeglobals`, `install.sh` |
 | Italics in the terminal (comments) | Monaspace Radon (`MonaspiceRn Nerd Font`) | as code | `ghostty/config.ghostty` |
-| Bar pills, OSD | Monaspace Neon Propo, bold | 13 px | `waybar/looks/prism.css`, `swayosd/style.css` |
+| Bar segments, OSD | Monaspace Neon Propo, bold | 13 px | `waybar/looks/prism.css`, `swayosd/style.css` |
 | Bar free text (window title, track) | Mona Sans, regular, tabular digits | 13 px | `waybar/looks/prism.css` |
 
 Packages (Arch): `ttf-mona-sans`, `otf-monaspace-nerd`. The old pair (Inter, JetBrains Mono)
@@ -48,11 +48,11 @@ stays installed: fontconfig falls back to it.
 
 | Token | Value | Where |
 |---|---|---|
-| Outer radius | 10 px | Windows (`looks/prism.lua`), bar pills, notifications, launcher, calendar popup, lock screen input and cover |
-| Inner radius | 6 px | Elements inside a rounded surface: workspace buttons, launcher items and search, calendar days |
+| Outer radius | 10 px | Windows (`looks/prism.lua`), the bar, notifications, launcher, calendar popup, lock screen input and cover |
+| Inner radius | 6 px | Elements inside a rounded surface: bar segments, workspace buttons, the clock, launcher items and search, calendar days |
 | Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges; floating Dolphin keeps the outer gap |
 | Border | 2 px | Focused window: gradient; other windows: surface color |
-| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards soft black | None under the bar islands (with the bar blur it made their bottom edge look heavier) |
+| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards soft black | None under the bar (with the bar blur it made its bottom edge look heavier) |
 | Opacity | Every window opaque, Ghostty included (`background-opacity = 1`) | Blur only shows behind layers (bar, launcher, notifications) |
 | Dimming | 6 % on inactive windows | Light on purpose: GTK already fades inactive header bars |
 
@@ -60,10 +60,17 @@ The volume OSD (swayosd) stays a capsule (fully round): it is a transient indica
 
 ## Bar layout (prism)
 
-The bar is split into sections, one island each: work (workspaces, window title, media), the
-clock, system (AI usage, CPU, RAM, GPU) and controls (keep awake, night light, volume, VPN, network,
-tray, notifications, power). Segments inside an island have the inner radius and a short 1 px line at
-25 % text color between them (`waybar/looks/prism.{jsonc,css}`).
+One floating bar (`waybar/looks/prism.{jsonc,css}`) with the outer radius. Its sections are set
+apart by an 18 px gap only, no lines. From left to right it goes from where you are to what you
+can switch, with power at the edge:
+
+- left, work: workspaces (only the active one filled, with the gradient), window title, media
+  (long free text needs the room)
+- center: the clock, a gradient pill
+- right, monitor: AI usage, CPU, RAM, GPU, network traffic (down and up per second): the values
+  you only read
+- right, controls: VPN (next to the network traffic), volume, keep awake (coffee cup), night light
+- right, session: tray, notifications, power
 
 Only clickable segments light up on hover (surface color): workspaces, track, clock, CPU, RAM,
 GPU, keep awake, night light, volume, VPN, notifications, power. Read-only ones (window title, AI usage,

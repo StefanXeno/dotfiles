@@ -92,7 +92,8 @@
 
 | Action | Keys | What it does |
 |---|---|---|
-| Keep awake | Click the eye in Waybar | Green: no lock and no screen off while it is on |
+| Keep awake | Click the coffee cup in Waybar | Full green cup: no lock and no screen off while it is on |
+| Network traffic | Look at the arrows in Waybar | Download (cyan) and upload (pink) per second; hover shows interface and IP |
 | Night light | Click the sun/moon in Waybar | Orange moon: warmer colors are on. Click switches until the next switch time of the schedule |
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |

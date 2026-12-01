@@ -45,8 +45,10 @@ The repo is `${DOTFILES_DIR:-$HOME/dotfiles}` (`$REPO` below). It is public: no 
   module says what the click does.
 - Custom modules carry their hover state on the box around the label (`box:hover > #custom-x`);
   built-in modules on themselves (`#pulseaudio:hover`).
-- Hover changes `background-color` only when a segment also uses a background image (prism's
-  separator lines are one).
+- Hover changes `background-color` only when a segment also uses a background image (a gradient
+  fill like prism's clock and active workspace, or separator lines drawn as an image).
+- Waybar's image module does not hide without an image: its box stays and gets the class `empty`.
+  A group box stays visible when all its children are hidden.
 
 ## Popups (calendar, detail cards)
 
