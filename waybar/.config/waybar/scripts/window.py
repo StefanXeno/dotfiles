@@ -48,7 +48,7 @@ def title():
         monitor = next((m for m in monitors if m["focused"]), None)
     if monitor is None:
         return ""
-    # By name: named workspaces (gaming) have no id in activeWorkspace (Hyprland 0.57)
+    # By name: named workspaces have no id in activeWorkspace (Hyprland 0.57)
     workspace = next((w for w in request("workspaces")
                       if w["name"] == monitor["activeWorkspace"]["name"]), None)
     if workspace is None or not workspace["windows"]:

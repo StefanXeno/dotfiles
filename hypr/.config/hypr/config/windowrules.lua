@@ -16,15 +16,16 @@ hl.window_rule({
 -- browsers and players, so background music no longer stops the lock (see hypridle.conf)
 hl.window_rule({ match = { class = ".*" }, idle_inhibit = "fullscreen" })
 
--- Gaming
+-- Gaming: games open on the primary (fast) monitor, on its current workspace. There is no
+-- separate gaming workspace: workspaces are numbers only.
 local gamingApps = "^(steam_app.*|gamescope)$"
-local gamingWorkspace = "name:gaming"
+local gamingMonitor = PRIMARY_MONITOR
 
-hl.window_rule({ match = { content = "game" }, workspace = gamingWorkspace })
-hl.window_rule({ match = { xdg_tag = "^(.*game.*)$" }, workspace = gamingWorkspace, fullscreen_state = 2, content = "game", sync_fullscreen = true })
-hl.window_rule({ match = { class = gamingApps }, workspace = gamingWorkspace })
+hl.window_rule({ match = { content = "game" }, monitor = gamingMonitor })
+hl.window_rule({ match = { xdg_tag = "^(.*game.*)$" }, monitor = gamingMonitor, fullscreen_state = 2, content = "game", sync_fullscreen = true })
+hl.window_rule({ match = { class = gamingApps }, monitor = gamingMonitor })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Friends List)$" }, float = true })
-hl.window_rule({ match = { class = "^(steam)$", title = "^(Launching\\.{3})$" }, float = true, center = true, workspace = gamingWorkspace })
+hl.window_rule({ match = { class = "^(steam)$", title = "^(Launching\\.{3})$" }, float = true, center = true, monitor = gamingMonitor })
 hl.window_rule({
     match = {
         class         = gamingApps,
@@ -46,7 +47,7 @@ hl.window_rule({
     float            = true,
     fullscreen       = false,
     fullscreen_state = 0,
-    workspace        = gamingWorkspace,
+    monitor          = gamingMonitor,
 })
 
 -- Apps
