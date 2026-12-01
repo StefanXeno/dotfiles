@@ -1,20 +1,12 @@
--- Look and feel: Dracula with the full set of effects (blur, shadows, glow, wobbly windows).
--- Fullscreen windows (games) stay fully opaque.
+-- Decorations every look shares: grabbing and resizing at the border, group colors, and the blur
+-- behind layers (bar, launcher, notifications) and popups. Windows themselves are opaque.
+-- Gaps, border colors, rounding, opacity, dimming and shadow belong to the look
+-- (looks/<look>.lua, standard prism); the tokens are in docs/design.md.
 
 hl.config({
     general = {
-        gaps_in = 6,
-        gaps_out = 14,
-        border_size = 3,
         extend_border_grab_area = 10,
         resize_on_border = true,
-        col = {
-            active_border = {
-                colors = { DRACULA_PURPLE, DRACULA_PINK, DRACULA_CYAN },
-                angle = 45,
-            },
-            inactive_border = "rgba(44475a99)",
-        },
     },
     group = {
         col = {
@@ -33,13 +25,9 @@ hl.config({
         },
     },
     decoration = {
-        rounding = 14,
         rounding_power = 2.5,
-        active_opacity = 0.92,
-        inactive_opacity = 0.82,
+        -- Fullscreen windows (games, videos) stay fully opaque whatever the look sets
         fullscreen_opacity = 1,
-        dim_inactive = true,
-        dim_strength = 0.08,
         dim_special = 0.4,
         blur = {
             enabled = true,
@@ -50,16 +38,6 @@ hl.config({
             noise = 0.02,
             popups = true,
             special = true,
-        },
-        shadow = {
-            enabled = true,
-            range = 24,
-            render_power = 3,
-            color = "rgba(bd93f955)",
-            color_inactive = "rgba(00000066)",
-        },
-        wobble = {
-            enabled = true,
         },
     },
 })
