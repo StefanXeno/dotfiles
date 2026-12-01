@@ -120,7 +120,7 @@
     "return-type": "json",
     "interval": 15
   },
-  // CPU temperature and load in one pill, like the GPU (scripts/cpu.sh)
+  // CPU load; the temperature joins it only when critical (scripts/cpu.sh)
   "custom/cpu": {
     "format": "<span color='#ffb86c'>\uf2db</span> {}",
     "exec": "~/.config/waybar/scripts/cpu.sh",
@@ -128,7 +128,7 @@
     "interval": 5,
     "on-click": "~/.config/waybar/scripts/panel.py cpu"
   },
-  // GPU temperature, load and VRAM (scripts/gpu.sh)
+  // GPU load; the temperature joins it only when critical (scripts/gpu.sh)
   "custom/gpu": {
     "format": "<span color='#50fa7b'>\udb82\udcae</span> {}",
     "exec": "~/.config/waybar/scripts/gpu.sh",

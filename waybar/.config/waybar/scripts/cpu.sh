@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Waybar CPU module: temperature and load in one line, like the GPU module ("46°C 19%").
+# Waybar CPU module: the load ("19%"), and the temperature in front only from 85 °C on, when it
+# matters ("87°C 19%", class "critical"). Both numbers always in the tooltip.
 # Temperature from AMD's k10temp ("Tctl"): the hwmon number changes between boots, the PCI path
 # does not. Load is measured over half a second from /proc/stat. Units in pango markup, dimmed like
 # in the other pills (docs/design.md).
@@ -17,7 +18,11 @@ temp_file=$(echo /sys/devices/pci0000:00/0000:00:18.3/hwmon/hwmon*/temp1_input)
 if [[ -r "$temp_file" ]]; then
     temp=$(( $(<"$temp_file") / 1000 ))
     class=$([[ $temp -ge 85 ]] && echo critical || echo normal)
-    printf '{"text": "%s%s°C%s %s%s%%%s", "tooltip": "CPU temperature and load, click for details", "class": "%s"}\n' "$temp" "$U" "$E" "$load" "$U" "$E" "$class"
+    if [[ $class == critical ]]; then
+        printf '{"text": "%s%s°C%s %s%s%%%s", "tooltip": "CPU %s°C, load %s%%, click for details", "class": "critical"}\n' "$temp" "$U" "$E" "$load" "$U" "$E" "$temp" "$load"
+    else
+        printf '{"text": "%s%s%%%s", "tooltip": "CPU %s°C, load %s%%, click for details", "class": "normal"}\n' "$load" "$U" "$E" "$temp" "$load"
+    fi
 else
     printf '{"text": "%s%s%%%s", "tooltip": "CPU load, click for details", "class": "normal"}\n' "$load" "$U" "$E"
 fi

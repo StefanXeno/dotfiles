@@ -93,7 +93,7 @@
 | Action | Keys | What it does |
 |---|---|---|
 | Keep awake | Click the coffee cup in Waybar | Full green cup: no lock and no screen off while it is on |
-| Network | Click the traffic in Waybar | The bar shows download (cyan) and upload (pink) per second; the card adds graphs of the last minute, address, gateway, totals since boot and the VPN state |
+| Network | Click the traffic in Waybar | The bar shows download (cyan) and upload (pink) in Mbit/s; the card adds graphs of the last minute, address, gateway, totals since boot and the VPN state |
 | Night light | Click the sun/moon in Waybar | Orange moon: warmer colors are on. Click switches until the next switch time of the schedule |
 | Notification center | Click the bell in Waybar | History, Clear All, do-not-disturb |
 | Do not disturb | Right-click the bell | Toggle do-not-disturb |

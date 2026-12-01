@@ -1,8 +1,9 @@
 #!/usr/bin/python3
-"""Waybar network module (custom/network): download and upload per second, one JSON line every 2 s.
+"""Waybar network module (custom/network): download and upload in Mbit/s, one JSON line every 2 s.
 
-Replaces Waybar's built-in network module because that one prints a rate as one token
-("2.8kB/s"), so the unit could not be dimmed like the units of the other pills (docs/design.md).
+Replaces Waybar's built-in network module: that one prints each rate in bytes as one token
+("2.8kB/s"), so the unit could neither be dimmed like in the other pills (docs/design.md) nor
+shared by both values.
 Counts the physical interfaces that are up, like the network card (scripts/panel.py): a VPN
 tunnel's traffic also passes one of them, so it is not counted twice.
 """
@@ -32,15 +33,12 @@ def sample():
     return devices
 
 
-def rate(value, markup=True):
-    """Bytes per second with decimal prefixes like Waybar's own module: 2.8kB/s"""
-    for prefix in ("", "k", "M", "G"):
-        if value < 1000 or prefix == "G":
-            break
-        value /= 1000
-    number = f"{value:.0f}" if prefix == "" else f"{value:.1f}"
-    unit = f"{prefix}B/s"
-    return number + (UNIT.format(unit) if markup else unit)
+def mbit(value):
+    """Bytes per second as Mbit/s, at most three digits so the bar barely moves: 0.4, 7.3, 24, 940"""
+    value = value * 8 / 1_000_000
+    if value < 0.05:
+        return "0"
+    return f"{value:.1f}" if value < 10 else f"{value:.0f}"
 
 
 def main():
@@ -56,10 +54,11 @@ def main():
             down = sum(rx - last[d][0] for d, (rx, _) in now.items() if d in last) / seconds
             up = sum(tx - last[d][1] for d, (_, tx) in now.items() if d in last) / seconds
             down, up = max(down, 0), max(up, 0)
+            # One unit for both values: "↓24 ↑1.2 Mbit/s"
             out = {
-                "text": f"{DOWN}{rate(down)} {UP}{rate(up)}",
+                "text": f"{DOWN}{mbit(down)} {UP}{mbit(up)} {UNIT.format('Mbit/s')}",
                 "class": "connected",
-                "tooltip": f"{', '.join(sorted(now))}\nDown {rate(down, False)}, up {rate(up, False)}\nClick for details",
+                "tooltip": f"{', '.join(sorted(now))}\nDown {mbit(down)} Mbit/s, up {mbit(up)} Mbit/s\nClick for details",
             }
         print(json.dumps(out), flush=True)
         last, last_time = now, now_time

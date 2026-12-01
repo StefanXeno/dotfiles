@@ -64,16 +64,17 @@ One floating bar (`waybar/looks/prism.{jsonc,css}`) with the outer radius and a 
 Dracula's comment blue at 50 %, so its outline shows on dark wallpapers too. Dense on purpose:
 segments have 4 px padding on each side (8 px between neighbours), and on the right a thin line in
 the same blue, 16 px high, parts the sections with 8 px on each side. AI usage, CPU, RAM, GPU and
-network color only their icons; the values stay in the text color and their units (`°C`, `%`,
-`kB/s`, `G`, `h`/`m`) are dimmed to 60 % at normal weight in the modules' pango markup, so the
+network color only their icons; the values stay in the text color and their units (`%`, `°C`,
+`Mbit/s`, `h`/`m`) are dimmed to 60 % at normal weight in the modules' pango markup, so the
 numbers stand out. From left to right it goes from where you are to what you
 can switch, with power at the edge:
 
 - left, work: workspaces (only the active one filled, with the gradient), window title, media
   (long free text needs the room)
 - center: the clock, a gradient pill
-- right, monitor: AI usage (local model name, Claude usage), CPU, RAM, GPU, network (down and up
-  per second, `scripts/net.py`): values to read, the hardware ones open a detail card
+- right, monitor: AI usage (local model name, Claude usage), CPU, RAM and GPU load, network (down
+  and up in Mbit/s with one shared unit, `scripts/net.py`): values to read. CPU and GPU show their
+  temperature only when it is critical (85 / 83 °C), in red; the tooltip always has it, the hardware ones open a detail card
 - right, controls: VPN (icon only, green while a tunnel is up), volume, keep awake (coffee cup), night light
 - right, session: tray, notifications, power
 
