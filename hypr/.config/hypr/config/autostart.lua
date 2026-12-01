@@ -82,8 +82,9 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("hypridle")
     -- Clipboard history starts empty in every session and is wiped on every lock (hypridle.conf):
-    -- copied passwords do not stay in ~/.cache/cliphist
-    hl.exec_cmd("sh -c 'cliphist wipe; exec wl-paste --watch cliphist store'")
+    -- copied passwords do not stay in ~/.cache/cliphist. hypr-clipboard store also leaves out
+    -- copies from password managers (zsh/bin/hypr-clipboard)
+    hl.exec_cmd("sh -c 'cliphist wipe; exec wl-paste --watch \"$HOME/bin/hypr-clipboard\" store'")
     hl.exec_cmd("xhost +SI:localuser:root")
     if autolock_file then
         start_shell_when_locked(LOCK_POLL_TRIES)

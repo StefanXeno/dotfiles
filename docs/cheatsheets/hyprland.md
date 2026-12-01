@@ -69,7 +69,8 @@
 | Screenshot of an area | `Print` | Freezes the screen, then select an area; hovered tooltips and menus stay in the image. Clipboard and `~/Pictures/Screenshots` |
 | Screenshot of the screen | `Super` + `Print` | All screens; clipboard and `~/Pictures/Screenshots` |
 | Delayed screenshot | `Shift` + `Print` | Select an area, then it is captured 3 s later (time to hover something) |
-| Clipboard history | `Super` + `V` | Pick an older clipboard entry; emptied at login and on every lock |
+| Clipboard history | `Super` + `V` | Pick an older clipboard entry in walker; emptied at login and on every lock. Copies from password managers (secret hint or focused Bitwarden/KeePassXC window) are never stored |
+| Forget the clipboard | `Super` + `Shift` + `V` | Empty the clipboard and the whole history, for example after pasting a password from the browser |
 | Color picker | `Super` + `P` | Click a pixel; the color code goes to the clipboard |
 | Screen zoom | `Super` + `+` / `-` | Magnify around the cursor |
 | Find the mouse | Shake the mouse or tap `Ctrl` twice | The cursor gets big for a moment |

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Clipboard history (cliphist) in walker. Bound in hypr/.config/hypr/config/binds.lua.
+#
+#   hypr-clipboard pick     pick an entry and copy it again (Super + V)
+#   hypr-clipboard forget   empty the clipboard and the whole history (Super + Shift + V)
+#   hypr-clipboard store    store the current copy (wl-paste --watch, config/autostart.lua)
+#
+# Secrets stay out of the history in three ways:
+# - wl-paste marks copies with the password manager hint (x-kde-passwordManagerHint=secret, set by
+#   KeePassXC) as sensitive, and cliphist does not store them
+# - "store" skips every copy made while a password manager window is focused (PASSWORD_MANAGERS),
+#   for apps that set no hint
+# - the history is wiped at login and on every lock (config/autostart.lua, hypridle.conf)
+# A password copied from a browser extension gets none of these: "forget" removes it.
+set -uo pipefail
+
+# Window classes of password managers (Hyprland class, regex)
+PASSWORD_MANAGERS='^(Bitwarden|org\.keepassxc\.KeePassXC|KeePassXC|1Password)$'
+
+case "${1:-pick}" in
+    pick)
+        # Escape in walker selects nothing: leave the clipboard as it is
+        choice="$(cliphist list | walker --dmenu --placeholder "Clipboard")" || exit 0
+        [[ -n "$choice" ]] || exit 0
+        cliphist decode <<<"$choice" | wl-copy
+        ;;
+    store)
+        # CLIPBOARD_STATE (set by wl-paste) passes on to cliphist
+        class="$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty')"
+        [[ "$class" =~ $PASSWORD_MANAGERS ]] && exit 0
+        exec cliphist store
+        ;;
+    forget)
+        cliphist wipe
+        wl-copy --clear
+        notify-send -a clipboard -i edit-clear "Clipboard cleared" "Clipboard and history are empty"
+        ;;
+    *)
+        echo "usage: hypr-clipboard [pick|forget|store]" >&2
+        exit 2
+        ;;
+esac

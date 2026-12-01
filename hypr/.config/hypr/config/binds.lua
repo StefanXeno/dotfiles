@@ -129,8 +129,11 @@ hl.bind("Print",               hl.dsp.exec_cmd(shot .. "region"))
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(shot .. "screen"))
 hl.bind("SHIFT + Print",       hl.dsp.exec_cmd(shot .. "delay 3"))
 
--- Clipboard history (cliphist, filled by autostart.lua)
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd([[sh -c 'cliphist list | fuzzel --dmenu | cliphist decode | wl-copy']]))
+-- Clipboard history (cliphist, filled by autostart.lua) in walker; Shift empties clipboard and
+-- history, for example after pasting a password (zsh/bin/hypr-clipboard)
+local clipboard = os.getenv("HOME") .. "/bin/hypr-clipboard "
+hl.bind(mainMod .. " + V",         hl.dsp.exec_cmd(clipboard .. "pick"))
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd(clipboard .. "forget"))
 
 -------------------------------
 ---- WORKSPACES & MONITORS ----
