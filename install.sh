@@ -548,6 +548,21 @@ configure_desktop_theme() {
     log "GTK theme, icons and cursor set to Dracula, interface font to Mona Sans."
 }
 
+# Firefox opens links and local HTML files (xdg-open, other apps). Chrome registers itself for
+# text/html, so the defaults are set explicitly; ~/.config/mimeapps.list is not stowed because apps
+# rewrite it. Only on the Hyprland desktop.
+configure_default_apps() {
+    if ! command_exists Hyprland || ! command_exists xdg-mime || ! command_exists firefox; then
+        return
+    fi
+    section "Default Apps"
+    # Refuses while $BROWSER is set (uwsm/env sets it to firefox already)
+    xdg-settings set default-web-browser firefox.desktop 2>/dev/null || true
+    xdg-mime default firefox.desktop text/html application/xhtml+xml x-scheme-handler/http \
+        x-scheme-handler/https x-scheme-handler/about x-scheme-handler/unknown
+    log "Firefox is the default browser."
+}
+
 # ---------- 7c. Claude Code statusLine ----------
 
 # `claude-usage record` is the statusLine command that feeds the 5-hour usage shown in the prompt
@@ -751,6 +766,7 @@ main() {
     stow_dotfiles
     link_ai_skills
     configure_desktop_theme
+    configure_default_apps
 
     # Now mise can find its config and install all tools (including fzf)
     install_mise
