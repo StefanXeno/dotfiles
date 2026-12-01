@@ -3,7 +3,8 @@
 //   work (workspaces, window title, media) | clock | monitor (AI usage, CPU, RAM, GPU, network
 //   traffic) - controls (VPN, volume, keep awake, night light) - session (tray, notifications,
 //   power at the edge)
-// A click on CPU, RAM, GPU or the volume opens a detail card (scripts/panel.py). Modules in
+// A click on CPU, RAM, GPU, the network or the volume opens a detail card (scripts/panel.py), a
+// click on the VPN the tunnel list. Modules in
 // modules.jsonc, layout reasons in docs/design.md.
 {
   "layer": "top",
@@ -22,7 +23,7 @@
   // Read-only values next to each other; VPN starts the controls right after the network traffic
   "group/monitor": {
     "orientation": "horizontal",
-    "modules": ["custom/ai-model", "custom/claude", "custom/cpu", "memory", "custom/gpu", "network"]
+    "modules": ["custom/ai-model", "custom/claude", "custom/cpu", "memory", "custom/gpu", "custom/network"]
   },
   "group/controls": { "orientation": "horizontal", "modules": ["custom/vpn", "pulseaudio#panel", "idle_inhibitor", "custom/nightlight"] },
   "group/session": { "orientation": "horizontal", "modules": ["tray", "custom/notification", "custom/power"] },

@@ -51,17 +51,12 @@
     "format-icons": { "on": "\udb81\udd94", "off": "\udb81\udd99" },
     "on-click": "~/bin/hypr-nightlight toggle"
   },
-  // Network: the link icon (ethernet or Wi-Fi), then download and upload per second. The values are
-  // padded to a fixed width (Monaspace digits and spaces are equally wide), so the bar does not jump
-  // every 2 s. Click opens the network card (scripts/panel.py net).
-  "network": {
-    "interval": 2,
-    "format-ethernet": "<span color='#8be9fd'>\udb80\ude00</span>  <span color='#8be9fd'>\udb80\udc45</span>{bandwidthDownBytes:>9} <span color='#ff79c6'>\udb80\udc5d</span>{bandwidthUpBytes:>9}",
-    "format-wifi": "<span color='#8be9fd'>\uf1eb</span>  <span color='#8be9fd'>\udb80\udc45</span>{bandwidthDownBytes:>9} <span color='#ff79c6'>\udb80\udc5d</span>{bandwidthUpBytes:>9}",
-    "format-disconnected": "\udb80\udf19 offline",
-    "tooltip-format": "{ifname} {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}\nClick for details",
-    "tooltip-format-wifi": "{essid} ({signalStrength}%), {ifname} {ipaddr}\nDown {bandwidthDownBytes}, up {bandwidthUpBytes}\nClick for details",
-    "tooltip-format-disconnected": "No network connection",
+  // Network: download and upload per second, units dimmed (scripts/net.py; Waybar's own network
+  // module prints a rate as one token, so its unit could not be dimmed). Click opens the network
+  // card (scripts/panel.py net).
+  "custom/network": {
+    "exec": "~/.config/waybar/scripts/net.py",
+    "return-type": "json",
     "on-click": "~/.config/waybar/scripts/panel.py net"
   },
   "tray": { "spacing": 8 },
@@ -95,7 +90,7 @@
   // CPU, RAM and GPU color only their icon (Dracula orange, yellow, green from colors.css; CSS
   // cannot reach a part of the text), the values stay in the text color unless they warn
   // Click on CPU, RAM or GPU opens a card with details under the pill (scripts/panel.py)
-  "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}%", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB, click for details", "on-click": "~/.config/waybar/scripts/panel.py ram" },
+  "memory": { "format": "<span color='#f1fa8c'>\udb80\udf5b</span> {percentage}<span alpha='60%' weight='normal'>%</span>", "interval": 5, "tooltip-format": "RAM {used:0.1f} / {total:0.1f} GiB, click for details", "on-click": "~/.config/waybar/scripts/panel.py ram" },
   // WireGuard (scripts/vpn.sh): green with the tunnel name while connected. Click opens the tunnel
   // list to switch one (scripts/panel.py vpn), right click switches on/off at once (with several
   // tunnels it asks in walker, like Super + A, then v)
@@ -108,7 +103,7 @@
   // Volume: click opens the audio panel (output device, master, apps,
   // microphone; scripts/panel.py), scrolling changes the volume
   "pulseaudio#panel": {
-    "format": "{icon} {volume}%",
+    "format": "{icon} {volume}<span alpha='60%' weight='normal'>%</span>",
     "format-muted": "\udb81\udf5f muted",
     "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
     "tooltip-format": "{desc}: {volume}%\nClick: mixer, scroll: volume",

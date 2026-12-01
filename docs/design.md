@@ -61,17 +61,20 @@ The volume OSD (swayosd) stays a capsule (fully round): it is a transient indica
 ## Bar layout (prism)
 
 One floating bar (`waybar/looks/prism.{jsonc,css}`) with the outer radius and a 1 px edge in
-Dracula's comment blue at 50 %, so its outline shows on dark wallpapers too. Its sections are set
-apart by an 18 px gap only, no lines. AI usage, CPU, RAM, GPU and network color only their icons;
-the values stay in the text color. From left to right it goes from where you are to what you
+Dracula's comment blue at 50 %, so its outline shows on dark wallpapers too. Dense on purpose:
+segments have 4 px padding on each side (8 px between neighbours), and on the right a thin line in
+the same blue, 16 px high, parts the sections with 8 px on each side. AI usage, CPU, RAM, GPU and
+network color only their icons; the values stay in the text color and their units (`°C`, `%`,
+`kB/s`, `G`, `h`/`m`) are dimmed to 60 % at normal weight in the modules' pango markup, so the
+numbers stand out. From left to right it goes from where you are to what you
 can switch, with power at the edge:
 
 - left, work: workspaces (only the active one filled, with the gradient), window title, media
   (long free text needs the room)
 - center: the clock, a gradient pill
-- right, monitor: AI usage, CPU, RAM, GPU, network (link icon, down and up per second): values
-  to read, the hardware ones open a detail card
-- right, controls: VPN (next to the network traffic), volume, keep awake (coffee cup), night light
+- right, monitor: AI usage (local model name, Claude usage), CPU, RAM, GPU, network (down and up
+  per second, `scripts/net.py`): values to read, the hardware ones open a detail card
+- right, controls: VPN (icon only, green while a tunnel is up), volume, keep awake (coffee cup), night light
 - right, session: tray, notifications, power
 
 Only clickable segments light up on hover (surface color): workspaces, track, clock, CPU, RAM,
