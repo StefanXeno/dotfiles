@@ -1,5 +1,9 @@
 #!/usr/bin/python3
-"""Waybar network module (custom/network): download and upload in Mbit/s, one JSON line every 2 s.
+"""Waybar network modules (group/network in looks/prism.jsonc):
+
+    net.py        custom/network: download above upload in Mbit/s, in small type so both fit the
+                  bar's height; one JSON line every 2 s
+    net.py icon   custom/network-icon: the link icon next to it (ethernet, Wi-Fi or offline)
 
 Replaces Waybar's built-in network module: that one prints each rate in bytes as one token
 ("2.8kB/s"), so the unit could neither be dimmed like in the other pills (docs/design.md) nor
@@ -10,10 +14,12 @@ tunnel's traffic also passes one of them, so it is not counted twice.
 import glob
 import json
 import os
+import sys
 import time
 
 INTERVAL = 2
 UNIT = "<span alpha='60%' weight='normal'>{}</span>"  # dim units, as in modules.jsonc
+STACK = "<span size='7.5pt' line_height='0.9'>{}</span>"  # two lines in the 30px segment
 DOWN = "<span color='#8be9fd'>\U000f0045</span>"  # cyan arrow down
 UP = "<span color='#ff79c6'>\U000f005d</span>"  # pink arrow up
 
@@ -41,6 +47,18 @@ def mbit(value):
     return f"{value:.1f}" if value < 10 else f"{value:.0f}"
 
 
+def icon():
+    """Link icon: Wi-Fi when a wireless interface is up, else ethernet; offline when none is"""
+    up = sample()
+    if not up:
+        glyph, cls, tip = "\U000f0319", "disconnected", "No network connection"
+    elif any(os.path.exists(f"/sys/class/net/{d}/wireless") for d in up):
+        glyph, cls, tip = "\uf1eb", "connected", "Wi-Fi: " + ", ".join(sorted(up))
+    else:
+        glyph, cls, tip = "\U000f0200", "connected", "Ethernet: " + ", ".join(sorted(up))
+    print(json.dumps({"text": glyph, "class": cls, "tooltip": tip + "\nClick for details"}), flush=True)
+
+
 def main():
     last, last_time = sample(), time.monotonic()
     while True:
@@ -54,9 +72,11 @@ def main():
             down = sum(rx - last[d][0] for d, (rx, _) in now.items() if d in last) / seconds
             up = sum(tx - last[d][1] for d, (_, tx) in now.items() if d in last) / seconds
             down, up = max(down, 0), max(up, 0)
-            # One unit for both values: "↓24 ↑1.2 Mbit/s"
+            # Download above upload, numbers right-aligned to three places (Monaspace digits and
+            # spaces are equally wide), so both lines keep their width
+            lines = (f"{arrow}{value:>3} {UNIT.format('Mbit/s')}" for arrow, value in ((DOWN, mbit(down)), (UP, mbit(up))))
             out = {
-                "text": f"{DOWN}{mbit(down)} {UP}{mbit(up)} {UNIT.format('Mbit/s')}",
+                "text": STACK.format("\n".join(lines)),
                 "class": "connected",
                 "tooltip": f"{', '.join(sorted(now))}\nDown {mbit(down)} Mbit/s, up {mbit(up)} Mbit/s\nClick for details",
             }
@@ -65,4 +85,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["icon"]:
+        icon()
+    else:
+        main()

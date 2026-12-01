@@ -51,9 +51,15 @@
     "format-icons": { "on": "\udb81\udd94", "off": "\udb81\udd99" },
     "on-click": "~/bin/hypr-nightlight toggle"
   },
-  // Network: download and upload per second, units dimmed (scripts/net.py; Waybar's own network
-  // module prints a rate as one token, so its unit could not be dimmed). Click opens the network
-  // card (scripts/panel.py net).
+  // Network: the link icon, next to it download above upload in Mbit/s (scripts/net.py; Waybar's
+  // own network module prints a rate in bytes as one token). Both open the network card
+  // (scripts/panel.py net); looks/prism.jsonc groups them as group/network.
+  "custom/network-icon": {
+    "exec": "~/.config/waybar/scripts/net.py icon",
+    "return-type": "json",
+    "interval": 10,
+    "on-click": "~/.config/waybar/scripts/panel.py net"
+  },
   "custom/network": {
     "exec": "~/.config/waybar/scripts/net.py",
     "return-type": "json",

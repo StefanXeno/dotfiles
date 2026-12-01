@@ -60,7 +60,9 @@ The volume OSD (swayosd) stays a capsule (fully round): it is a transient indica
 
 ## Bar layout (prism)
 
-One floating bar (`waybar/looks/prism.{jsonc,css}`) with the outer radius and a 1 px edge in
+One floating bar (`waybar/looks/prism.{jsonc,css}`), 38 px high and 8 px from the top of the
+screen, so windows start the 14 px outer gap below it, as at the sides. It has the outer radius
+and a 1 px edge in
 Dracula's comment blue at 50 %, so its outline shows on dark wallpapers too. Dense on purpose:
 segments have 4 px padding on each side (8 px between neighbours), and on the right a thin line in
 the same blue, 16 px high, parts the sections with 8 px on each side. AI usage, CPU, RAM, GPU and
@@ -72,8 +74,8 @@ can switch, with power at the edge:
 - left, work: workspaces (only the active one filled, with the gradient), window title, media
   (long free text needs the room)
 - center: the clock, a gradient pill
-- right, monitor: AI usage (local model name, Claude usage), CPU, RAM and GPU load, network (down
-  and up in Mbit/s with one shared unit, `scripts/net.py`): values to read. CPU and GPU show their
+- right, monitor: AI usage (local model name, Claude usage), CPU, RAM and GPU load, network (link
+  icon, next to it download above upload in Mbit/s in small type, `scripts/net.py`): values to read. CPU and GPU show their
   temperature only when it is critical (85 / 83 °C), in red; the tooltip always has it, the hardware ones open a detail card
 - right, controls: VPN (icon only, green while a tunnel is up), volume, keep awake (coffee cup), night light
 - right, session: tray, notifications, power

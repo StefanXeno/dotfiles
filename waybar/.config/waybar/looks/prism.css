@@ -24,14 +24,14 @@ window#waybar {
 
 /* ---------- the bar: one strip ---------- */
 
-/* The box that holds the left, center and right modules. Same height and place as the islands
-   before (4px above, 10px below inside the 52px window), so popups and window gaps stay put. No
-   shadow: Hyprland blurs what is behind the bar, and a shadow made the bottom edge look heavier. */
+/* The box that holds the left, center and right modules fills the 38px window (8px from the top
+   of the screen, looks/prism.jsonc), so the windows below start the 14px outer gap under its edge,
+   as at the sides. No shadow: Hyprland blurs what is behind the bar, and a shadow made the bottom
+   edge look heavier. */
 window#waybar > box {
   background: @background;
   border: 1px solid alpha(@comment, 0.5);
   border-radius: 10px;
-  margin: 4px 0 10px 0;
   padding: 0 4px;
 }
 
@@ -60,7 +60,7 @@ window#waybar > box {
 #custom-cpu,
 #memory,
 #custom-gpu,
-#custom-network,
+#network,
 #custom-vpn,
 #pulseaudio,
 #idle_inhibitor,
@@ -82,7 +82,7 @@ window#waybar > box {
 #custom-cpu,
 #memory,
 #custom-gpu,
-#custom-network,
+#network,
 #custom-vpn,
 #pulseaudio,
 #idle_inhibitor,
@@ -98,7 +98,7 @@ box:hover > #custom-media,
 box:hover > #custom-cpu,
 #memory:hover,
 box:hover > #custom-gpu,
-box:hover > #custom-network,
+#network:hover,
 box:hover > #custom-vpn,
 #pulseaudio:hover,
 #idle_inhibitor:hover,
@@ -234,12 +234,18 @@ box:hover > #custom-power {
   color: @red;
 }
 
-/* Network: download and upload per second (arrows colored in scripts/net.py); click opens the
-   network card */
-#custom-network {
+/* Network: one segment (group/network) of the link icon and download above upload in small type
+   (arrows colored in scripts/net.py); click opens the network card */
+#network {
   color: @foreground;
 }
 
+#custom-network-icon {
+  color: @cyan;
+  padding-right: 6px;
+}
+
+#custom-network-icon.disconnected,
 #custom-network.disconnected {
   color: @red;
 }

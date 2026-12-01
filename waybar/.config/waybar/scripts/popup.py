@@ -34,7 +34,7 @@ GRADIENT = ((0xBD, 0x93, 0xF9), (0xFF, 0x79, 0xC6), (0x8B, 0xE9, 0xFD))
 GLOW = (0xBD / 255, 0x93 / 255, 0xF9 / 255)
 BORDER, RADIUS = 2, 10
 SHADOW, SHADOW_Y = 16, 0  # glow around the card, centered like Hyprland's window shadow
-TOP = 62  # under the bar: 4px margin + 52px bar + 6px gap
+TOP = 62  # under the bar: 8px margin + 38px bar + 16px gap
 EDGE = 14  # the outer gap: the card never gets closer to the screen edge
 
 
