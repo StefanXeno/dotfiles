@@ -1,8 +1,8 @@
-"""Shared behavior of the Waybar popups (calendar.py, panel.py).
+"""Shared behavior of the Waybar popups (calendar.py, panel.py) and the key overview (keys.py).
 
-A popup is one transparent window over the whole monitor (window rule for "waybar-calendar" and
-"waybar-panel" in windowrules.lua) with the card drawn under the cursor, that is under the
-clicked pill. Every click lands in this window: inside the card it goes to the card, outside it
+A popup is one transparent window over the whole monitor (window rule for "waybar-calendar",
+"waybar-panel" and "waybar-keys" in windowrules.lua) with the card drawn under the cursor, that is
+under the clicked pill, or in the middle of the monitor. Every click lands in this window: inside the card it goes to the card, outside it
 closes the popup. Moving the mouse away does not. Escape closes too. The bar is a layer above all
 windows, so its pills stay clickable while a popup is open.
 
@@ -37,8 +37,8 @@ EDGE = 14  # the outer gap: the card never gets closer to the screen edge
 
 
 def _popups():
-    """(pid, kind) of the open popups. Only a Python interpreter that runs calendar.py or
-    panel.py itself counts: a shell, an editor or grep with that path in its command line must
+    """(pid, kind) of the open popups. Only a Python interpreter that runs calendar.py, panel.py
+    or keys.py itself counts: a shell, an editor or grep with that path in its command line must
     never be killed."""
     found = []
     for path in glob.glob("/proc/[0-9]*/cmdline"):
@@ -50,9 +50,12 @@ def _popups():
         if len(argv) < 2 or not os.path.basename(argv[0]).startswith("python"):
             continue
         script = os.path.basename(argv[1])
-        if not argv[1].endswith("/waybar/scripts/" + script) or script not in ("calendar.py", "panel.py"):
+        if not argv[1].endswith("/waybar/scripts/" + script) or script not in ("calendar.py", "panel.py", "keys.py"):
             continue
-        kind = "calendar" if script == "calendar.py" else (argv[2] if len(argv) > 2 else "")
+        if script == "panel.py":
+            kind = argv[2] if len(argv) > 2 else ""
+        else:
+            kind = script[:-3]
         found.append((int(path.split("/")[2]), kind))
     return found
 
@@ -145,9 +148,10 @@ def _clear(_widget, cr):
     return False  # let GTK draw the card on top
 
 
-def run(content, title, on_scroll=None, tick=None):
-    """Show content as a card under the cursor; run the GTK main loop until the popup closes.
-    on_scroll(event) gets the scroll events over the card; tick() runs once a second."""
+def run(content, title, on_scroll=None, tick=None, center=False, focus=None):
+    """Show content as a card under the cursor (center: in the middle of the monitor); run the
+    GTK main loop until the popup closes. on_scroll(event) gets the scroll events over the card;
+    tick() runs once a second; focus is the widget that gets the keyboard focus."""
     width, height, cursor_x = _monitor_and_cursor()
     win = Gtk.Window(title=title)
     win.set_decorated(False)
@@ -164,8 +168,13 @@ def run(content, title, on_scroll=None, tick=None):
         GLib.timeout_add(1000, lambda: tick() or True)
     card_width = card.get_preferred_width().natural_width - 2 * SHADOW
     x = int(max(EDGE, min(cursor_x - card_width / 2, width - card_width - EDGE)))
+    y = TOP
+    if center:
+        card_height = card.get_preferred_height().natural_height - 2 * SHADOW - SHADOW_Y
+        x = int(max(EDGE, (width - card_width) / 2))
+        y = int(max(TOP, (height - card_height) / 2))
     fixed = Gtk.Fixed()
-    fixed.put(card, x - SHADOW, TOP - SHADOW)
+    fixed.put(card, x - SHADOW, y - SHADOW)
     win.add(fixed)
 
     win.connect("draw", _clear)
@@ -186,5 +195,5 @@ def run(content, title, on_scroll=None, tick=None):
     win.connect("key-press-event", lambda _w, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit())
     win.connect("destroy", Gtk.main_quit)
     win.show_all()
-    win.set_focus(None)  # no focus ring on the first button of the card
+    win.set_focus(focus)  # None: no focus ring on the first button of the card
     Gtk.main()

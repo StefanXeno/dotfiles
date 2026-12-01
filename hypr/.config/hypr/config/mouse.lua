@@ -26,7 +26,7 @@ if hl.plugin.dynamic_cursors then
         hl.timer(function()
             if tap == this_tap then armed = false end
         end, { timeout = DOUBLE_TAP_MS, type = "oneshot" })
-    end, { release = true, non_consuming = true })
+    end, { release = true, non_consuming = true, description = "Mouse: Find the mouse (tap Ctrl twice, or shake it)" })
 end
 
 ---------------------

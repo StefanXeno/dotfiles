@@ -1,7 +1,7 @@
 # Hyprland Cheatsheet
 
 **Super** is the Windows key. Keys are defined in `hypr/.config/hypr/config/binds.lua` and `mouse.lua`;
-`hyprctl binds` lists everything that is active.
+`Super` + `F1` (or `Super` + `/`) shows every active key on screen, with search.
 
 ## Apps and launcher
 
@@ -17,6 +17,7 @@
 | Text editor | `Super` + `T` | Open the GNOME text editor |
 | Task manager | `Ctrl` + `Shift` + `Esc` | btop in a terminal |
 | Lock screen | `Super` + `L` | hyprlock; also locks itself after 10 minutes idle |
+| All shortcuts | `Super` + `F1` or `Super` + `/` | Overview of every key binding, read from the running Hyprland; type to search, `Esc` closes |
 
 ## Windows
 
@@ -53,13 +54,14 @@
 
 | Action | Keys | What it does |
 |---|---|---|
-| Workspace 1–3 | `Super` + `Alt` + `1`–`3` | Jump to workspace 1–3 |
+| Workspace 1–3 of this monitor | `Super` + `1`–`3` | Also `Super` + `Ctrl` + `1`–`3`; on the right monitor these are its workspaces |
+| Workspace 1–3 (any monitor) | `Super` + `Alt` + `1`–`3` | Jump to workspace 1–3 wherever it is |
 | Next / previous workspace | `Super` + `Ctrl` + `→` / `←` | Also `Super` + mouse wheel |
 | Next empty workspace | `Super` + `Ctrl` + `↓` | Open an empty workspace on this monitor |
-| Window to workspace | `Super` + `Shift` + `Ctrl` + `1`–`3` | Move the focused window there and follow it |
+| Window to workspace | `Super` + `Shift` + `1`–`3` | Move the focused window to that workspace of this monitor and follow it (also with `Ctrl`) |
 | Window to workspace, stay | `Super` + `Shift` + `Alt` + `1`–`3` | Move the window without following it |
-| Focus monitor | `Super` + `1`–`3` | Monitor 1–3 (not workspaces) |
-| Window to monitor | `Super` + `Shift` + `1`–`3` | Move the focused window to monitor 1–3 |
+| Focus the other monitor | `Super` + arrow keys | Focus moves across the monitor edge |
+| Window to the other monitor | `Super` + `Shift` + mouse wheel | Or `Super` + `Shift` + arrows across the edge |
 | Scratchpad | `Super` + `S` | Show or hide the scratchpad workspace |
 | Window to scratchpad | `Super` + `Shift` + `S` | Park the window in the scratchpad |
 
@@ -106,7 +108,7 @@
 | Task | Command | What it does |
 |---|---|---|
 | Reload the config | `hyprctl reload` | Usually not needed: Hyprland reloads when a config file is saved |
-| Show all keys | `hyprctl binds` | List every active key binding |
+| Show all keys | `hyprctl binds` | List every active key binding (on screen: `Super` + `F1`) |
 | Night light | `hypr-nightlight toggle` | Also `on` / `off`; holds until the next scheduled change (warmer from 20:30, schedule in `hyprsunset.conf`) |
 | Show monitors | `hyprctl monitors` | Output names for the monitor rules in `~/.config/hypr/hyprland.local` |
 | Config errors | `hyprctl configerrors` | Show what is wrong in the config |

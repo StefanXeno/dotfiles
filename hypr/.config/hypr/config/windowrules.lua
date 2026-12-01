@@ -71,13 +71,13 @@ hl.window_rule({
     },
 })
 
--- Waybar popups: the calendar of the clock and the detail cards of the pills
--- (waybar/.config/waybar/scripts/calendar.py, panel.py, popup.py). Each is one transparent window
+-- Waybar popups: the calendar of the clock, the detail cards of the pills and the key overview
+-- (waybar/.config/waybar/scripts/calendar.py, panel.py, keys.py, popup.py). Each is one transparent window
 -- over the whole monitor that draws its card (frame, shadow) under the clicked pill itself and
 -- closes on a click outside the card. So Hyprland adds nothing: no border, shadow, dimming, blur
 -- or animation (with no_anim Hyprland once left a shadow on screen after closing).
 hl.window_rule({
-    match    = { class = "^(waybar-calendar|waybar-panel)$" },
+    match    = { class = "^(waybar-calendar|waybar-panel|waybar-keys)$" },
     float    = true,
     pin      = true,
     no_anim  = true,

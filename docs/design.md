@@ -71,7 +71,8 @@ network) never do, so the hover tells what reacts to a click. A new clickable mo
 hover rule in `prism.css`; the tooltip says what the click does.
 
 A click on CPU, RAM, GPU or the volume opens a detail card under the pill
-(`waybar/scripts/panel.py`), the clock opens the calendar (`calendar.py`). Both use
+(`waybar/scripts/panel.py`), the clock opens the calendar (`calendar.py`). The key overview (`keys.py`, `Super` + `F1`) is the
+same kind of card in the middle of the monitor. All of them use
 `waybar/scripts/popup.py`: one transparent window over the monitor that draws the card (frame of a
 focused window: 2 px gradient, 10 px radius, soft shadow) and closes on a click outside, Escape or
 a second click on the pill. One popup at a time; data is read once a second only while it is open, except the CPU and
