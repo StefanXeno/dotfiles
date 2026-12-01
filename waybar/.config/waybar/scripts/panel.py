@@ -499,11 +499,12 @@ class NetCard(Gtk.Box):
         link = " · ".join(f"{d} {int(s) // 1000 if int(s) >= 1000 else s} {'Gbit/s' if int(s) >= 1000 else 'Mbit/s'}"
                           if s.lstrip("-").isdigit() and int(s) > 0 else d for d, s in zip(devices, speeds))
         self.pack_start(header("Network", link or "offline"), False, False, 0)
-        self.down, self.down_spark = Row("Download"), RateSpark(CYAN, history("rx"))
+        # Upload above download, as in the bar (scripts/net.py)
         self.up, self.up_spark = Row("Upload"), RateSpark(PINK, history("tx"))
+        self.down, self.down_spark = Row("Download"), RateSpark(CYAN, history("rx"))
         self.address, self.gateway = Row("Address"), Row("Gateway")
-        self.total, self.vpn = Row("Since boot (down · up)"), Row("VPN")
-        for widget in (self.down, self.down_spark, self.up, self.up_spark, self.address, self.gateway,
+        self.total, self.vpn = Row("Since boot (up · down)"), Row("VPN")
+        for widget in (self.up, self.up_spark, self.down, self.down_spark, self.address, self.gateway,
                        self.total, self.vpn):
             self.pack_start(widget, False, False, 0)
         self.last, self.last_time = net_bytes(), time.monotonic()
@@ -522,7 +523,7 @@ class NetCard(Gtk.Box):
         self.address.set(", ".join(addrs) or "none")
         routes = run_json("ip", "-j", "route", "show", "default")
         self.gateway.set(", ".join(f"{r['gateway']} ({r['dev']})" for r in routes if "gateway" in r) or "none")
-        self.total.set(f"{size(now[0])} · {size(now[1])}")
+        self.total.set(f"{size(now[1])} · {size(now[0])}")
         up_tunnels = [name for name, connected in wireguard() if connected]
         self.vpn.set(", ".join(up_tunnels) or "off")
         style = self.vpn.value.get_style_context()
