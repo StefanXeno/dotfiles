@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Waybar network modules (group/network in looks/prism.jsonc):
 
-    net.py        custom/network: download above upload in Mbit/s, in small type so both fit the
+    net.py        custom/network: upload above download in Mbit/s, in small type so both fit the
                   bar's height; one JSON line every 2 s
     net.py icon   custom/network-icon: the link icon next to it (ethernet, Wi-Fi or offline)
 
@@ -72,9 +72,9 @@ def main():
             down = sum(rx - last[d][0] for d, (rx, _) in now.items() if d in last) / seconds
             up = sum(tx - last[d][1] for d, (_, tx) in now.items() if d in last) / seconds
             down, up = max(down, 0), max(up, 0)
-            # Download above upload, numbers right-aligned to three places (Monaspace digits and
+            # Upload above download, numbers right-aligned to three places (Monaspace digits and
             # spaces are equally wide), so both lines keep their width
-            lines = (f"{arrow}{value:>3} {UNIT.format('Mbit/s')}" for arrow, value in ((DOWN, mbit(down)), (UP, mbit(up))))
+            lines = (f"{arrow}{value:>3} {UNIT.format('Mbit/s')}" for arrow, value in ((UP, mbit(up)), (DOWN, mbit(down))))
             out = {
                 "text": STACK.format("\n".join(lines)),
                 "class": "connected",

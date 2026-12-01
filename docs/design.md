@@ -75,8 +75,9 @@ can switch, with power at the edge:
   (long free text needs the room)
 - center: the clock, a gradient pill
 - right, monitor: AI usage (local model name, Claude usage), CPU, RAM and GPU load, network (link
-  icon, next to it download above upload in Mbit/s in small type, `scripts/net.py`): values to read. CPU and GPU show their
-  temperature only when it is critical (85 / 83 °C), in red; the tooltip always has it, the hardware ones open a detail card
+  icon, next to it upload above download in Mbit/s in small type, `scripts/net.py`): values to
+  read, the hardware ones open a detail card. CPU and GPU show their temperature only when it is
+  critical (85 / 83 °C), in red; the tooltip always has it
 - right, controls: VPN (icon only, green while a tunnel is up), volume, keep awake (coffee cup), night light
 - right, session: tray, notifications, power
 

@@ -234,7 +234,7 @@ box:hover > #custom-power {
   color: @red;
 }
 
-/* Network: one segment (group/network) of the link icon and download above upload in small type
+/* Network: one segment (group/network) of the link icon and upload above download in small type
    (arrows colored in scripts/net.py); click opens the network card */
 #network {
   color: @foreground;
