@@ -14,8 +14,9 @@
 # A password copied from a browser extension gets none of these: "forget" removes it.
 set -uo pipefail
 
-# Window classes of password managers (Hyprland class, regex)
-PASSWORD_MANAGERS='^(Bitwarden|org\.keepassxc\.KeePassXC|KeePassXC|1Password)$'
+# Window classes of password managers (Hyprland class, regex, any case). Bitwarden's desktop file
+# says "Bitwarden", Electron on Wayland may report "bitwarden" from the desktop file name.
+PASSWORD_MANAGERS='^(bitwarden|bitwarden-desktop|org\.keepassxc\.keepassxc|keepassxc|1password)$'
 
 case "${1:-pick}" in
     pick)
@@ -27,7 +28,9 @@ case "${1:-pick}" in
     store)
         # CLIPBOARD_STATE (set by wl-paste) passes on to cliphist
         class="$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty')"
+        shopt -s nocasematch
         [[ "$class" =~ $PASSWORD_MANAGERS ]] && exit 0
+        shopt -u nocasematch
         exec cliphist store
         ;;
     forget)
