@@ -55,5 +55,19 @@
   "instructions": [
     "{env:HOME}/.config/opencode/global-rules.md",
     "{env:HOME}/.config/opencode/memory/*.md"
-  ]
+  ],
+  "permission": {
+    "bash": {
+      "*": "allow",
+      "git push*": "ask",
+      "git reset --hard*": "ask",
+      "git clean*": "ask",
+      "rm -rf*": "ask",
+      "sudo *": "ask",
+      "pacman -R*": "ask",
+      "systemctl stop*": "ask",
+      "systemctl disable*": "ask",
+      "systemctl mask*": "ask"
+    }
+  }
 }
