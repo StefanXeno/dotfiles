@@ -314,11 +314,17 @@ def net_devices():
 
 
 def net_bytes():
-    """(received, sent) bytes of the physical interfaces since boot."""
-    rx = tx = 0
-    for dev in net_devices():
-        rx += int(read(f"/sys/class/net/{dev}/statistics/rx_bytes", "0") or 0)
-        tx += int(read(f"/sys/class/net/{dev}/statistics/tx_bytes", "0") or 0)
+    """{interface: (received, sent)} bytes since boot of the physical interfaces that are up."""
+    return {dev: (int(read(f"/sys/class/net/{dev}/statistics/rx_bytes", "0") or 0),
+                  int(read(f"/sys/class/net/{dev}/statistics/tx_bytes", "0") or 0)) for dev in net_devices()}
+
+
+def net_delta(last, now):
+    """(received, sent) bytes between two net_bytes() samples, as in stats-history.py: only
+    interfaces up in both count (one that just came up would add all its bytes since boot), and a
+    counter that started over counts as 0."""
+    rx = sum(max(0, now[d][0] - last[d][0]) for d in now if d in last)
+    tx = sum(max(0, now[d][1] - last[d][1]) for d in now if d in last)
     return rx, tx
 
 
@@ -512,7 +518,7 @@ class NetCard(Gtk.Box):
     def update(self):
         now, now_time = net_bytes(), time.monotonic()
         seconds = max(now_time - self.last_time, 0.001)
-        down, up = (now[0] - self.last[0]) / seconds, (now[1] - self.last[1]) / seconds
+        down, up = (b / seconds for b in net_delta(self.last, now))
         self.last, self.last_time = now, now_time
         self.down.set(rate(down))
         self.down_spark.push(down)
@@ -523,7 +529,7 @@ class NetCard(Gtk.Box):
         self.address.set(", ".join(addrs) or "none")
         routes = run_json("ip", "-j", "route", "show", "default")
         self.gateway.set(", ".join(f"{r['gateway']} ({r['dev']})" for r in routes if "gateway" in r) or "none")
-        self.total.set(f"{size(now[1])} · {size(now[0])}")
+        self.total.set(f"{size(sum(tx for _, tx in now.values()))} · {size(sum(rx for rx, _ in now.values()))}")
         up_tunnels = [name for name, connected in wireguard() if connected]
         self.vpn.set(", ".join(up_tunnels) or "off")
         style = self.vpn.value.get_style_context()

@@ -34,17 +34,26 @@ def cpu_times():
 
 
 def net_bytes():
-    """(received, sent) bytes since boot of the physical interfaces that are up; a VPN tunnel's
-    traffic also passes one of them, so it is not counted twice (same as panel.py)."""
-    rx = tx = 0
+    """{interface: (received, sent)} bytes since boot of the physical interfaces that are up; a VPN
+    tunnel's traffic also passes one of them, so it is not counted twice (same as panel.py)."""
+    devices = {}
     for dev in glob.glob("/sys/class/net/*"):
         try:
             if not os.path.exists(dev + "/device") or open(dev + "/operstate").read().strip() != "up":
                 continue
-            rx += int(open(dev + "/statistics/rx_bytes").read())
-            tx += int(open(dev + "/statistics/tx_bytes").read())
+            devices[os.path.basename(dev)] = (int(open(dev + "/statistics/rx_bytes").read()),
+                                              int(open(dev + "/statistics/tx_bytes").read()))
         except (OSError, ValueError):
             continue
+    return devices
+
+
+def net_delta(last, now):
+    """(received, sent) bytes between two net_bytes() samples. Only interfaces up in both count:
+    one that just came up would add all its bytes since boot as one sample. max(0, ...): counters
+    start over when an interface goes down and up again."""
+    rx = sum(max(0, now[d][0] - last[d][0]) for d in now if d in last)
+    tx = sum(max(0, now[d][1] - last[d][1]) for d in now if d in last)
     return rx, tx
 
 
@@ -101,9 +110,9 @@ def main():
         if gpu_now is not None:
             gpu = (gpu + [gpu_now])[-SAMPLES:]
         net = net_bytes()
-        # max(0, ...): counters start over when an interface goes down and up again
-        rx = (rx + [max(0, net[0] - last_net[0])])[-SAMPLES:]
-        tx = (tx + [max(0, net[1] - last_net[1])])[-SAMPLES:]
+        down, up = net_delta(last_net, net)
+        rx = (rx + [down])[-SAMPLES:]
+        tx = (tx + [up])[-SAMPLES:]
         last_net = net
         write(cpu, gpu, rx, tx)
 
