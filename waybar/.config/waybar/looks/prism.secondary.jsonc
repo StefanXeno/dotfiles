@@ -1,0 +1,6 @@
+// Look "prism" on every monitor but the primary one: the same bar without the tray, so tray icons
+// show once. hypr-look puts this in front of prism.jsonc for those outputs (Waybar keeps the first
+// value of a key it sees, so these win); without a primary monitor every bar is prism.jsonc.
+{
+  "group/session": { "orientation": "horizontal", "modules": ["custom/notification", "custom/power"] }
+}

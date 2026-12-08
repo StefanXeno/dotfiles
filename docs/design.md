@@ -79,7 +79,7 @@ can switch, with power at the edge:
   read, the hardware ones open a detail card. CPU and GPU show their temperature only when it is
   critical (85 / 83 °C), in red; the tooltip always has it
 - right, controls: VPN (icon only, green while a tunnel is up), volume, keep awake (coffee cup), night light
-- right, session: tray, notifications, power
+- right, session: tray (on the primary monitor only), notifications, power
 
 Only clickable segments light up on hover (surface color): workspaces, track, clock, CPU, RAM,
 GPU, network, keep awake, night light, volume, VPN, notifications, power. Read-only ones (window
@@ -96,6 +96,14 @@ a second click on the pill. One popup at a time; data is read once a second only
 GPU and network graphs: `waybar-stats.service` (`scripts/stats-history.py`) keeps their last minute in
 `$XDG_RUNTIME_DIR/waybar-stats.json`, so the graphs open full.
 A click on an empty part of the bar does not close it (the bar is a separate layer).
+
+## Tray on one monitor
+
+Waybar draws a tray on every bar, so the icons showed twice. `hyprland.lua` writes
+`PRIMARY_MONITOR` (from `hyprland.local`) to `$XDG_RUNTIME_DIR/hypr-primary-monitor`; `hypr-look`
+then starts one bar on that output and one on every other output with the overrides of
+`looks/<look>.secondary.jsonc` (prism: the session section without the tray). Without a primary
+monitor, or while it is not connected, every monitor gets the plain look with the tray.
 
 ## Motion
 

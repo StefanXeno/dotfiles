@@ -7,6 +7,8 @@
 #   hypr-look <name>     switch to a look: prism (standard, the only one for now)
 #   hypr-look start      start Waybar and set the wallpaper for the saved look (autostart)
 #
+# Waybar runs one bar per monitor; a look with looks/<look>.secondary.jsonc shows its tray only on
+# the primary monitor (see bar_config).
 # The choice is saved in ~/.local/state/hypr/look; hyprland.lua reads it on every (re)load. The
 # look's wallpaper is linked to ~/.local/state/hypr/lock-wallpaper.png for the lock screen.
 # Wallpapers are local only (~/.config/hypr/wallpapers is not in the repo); a look whose image is
@@ -28,10 +30,28 @@ saved_look() {
     [[ -n "$look" && -n "${WALLPAPER[$look]:-}" ]] && echo "$look" || echo prism
 }
 
+# Waybar config for the look. A look with looks/<look>.secondary.jsonc gets one bar on the primary
+# monitor (hyprland.lua writes it to $XDG_RUNTIME_DIR/hypr-primary-monitor) and one with those
+# overrides on every other output, so the tray shows once. Without a primary monitor, or while it is
+# not connected, it is the plain look on every monitor.
+bar_config() {
+    local look="$1" cfg="$BAR/looks/$1.jsonc" secondary="$BAR/looks/$1.secondary.jsonc"
+    local primary out="${XDG_RUNTIME_DIR:-/tmp}/waybar-$1.jsonc"
+    primary="$(cat "${XDG_RUNTIME_DIR:-/tmp}/hypr-primary-monitor" 2>/dev/null)"
+    if [[ -f "$secondary" && -n "$primary" ]] \
+        && hyprctl monitors -j | jq -e --arg p "$primary" 'any(.[]; .description == $p or .name == $p)' >/dev/null; then
+        jq -n --arg p "$primary" --arg cfg "$cfg" --arg secondary "$secondary" \
+            '[{output: $p, include: [$cfg]}, {output: ("!" + $p), include: [$secondary, $cfg]}]' >"$out"
+        echo "$out"
+    else
+        echo "$cfg"
+    fi
+}
+
 start_bar_and_wallpaper() {
-    local look="$1" cfg="$BAR/looks/$1.jsonc" css="$BAR/looks/$1.css"
+    local look="$1" css="$BAR/looks/$1.css"
     pkill -x waybar
-    setsid waybar -c "$cfg" -s "$css" >/dev/null 2>&1 &
+    setsid waybar -c "$(bar_config "$look")" -s "$css" >/dev/null 2>&1 &
     [[ -f "$HYPR/wallpapers/${WALLPAPER[$look]}.png" ]] || return 0
     set_wallpaper "$look" "${2:-}"
     # hyprlock.conf shows this link, so the lock screen matches the look

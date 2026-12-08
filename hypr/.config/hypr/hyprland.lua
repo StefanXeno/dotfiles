@@ -14,6 +14,19 @@ if local_file then
     local_file:close()
     dofile(local_config)
 end
+-- Publish the primary monitor for tools outside Hyprland: hypr-look shows the Waybar tray only
+-- there. A "desc:" rule becomes the bare description, which Waybar's "output" also matches.
+local primary_file = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-primary-monitor"
+local primary = (PRIMARY_MONITOR or ""):gsub("^desc:", "")
+if primary ~= "" then
+    local f = io.open(primary_file, "w")
+    if f then
+        f:write(primary, "\n")
+        f:close()
+    end
+else
+    os.remove(primary_file)
+end
 require("config.environment")
 require("config.inputs")
 require("config.binds")
