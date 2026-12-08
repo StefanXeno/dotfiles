@@ -98,6 +98,16 @@ done
 [[ "$row_count" -gt 0 ]] || { echo "cheatsheet parser produced no rows" >&2; exit 1; }
 echo "cheatsheet parser rows: $row_count"
 
+# AI layer without a provider (no Ollama in the container): degrades quietly
+if "$HOME/bin/ai" active; then
+    echo "ai active found a provider in a container without one" >&2
+    exit 1
+fi
+# Into a variable first: grep -q stops reading early, and pipefail counts the SIGPIPE as a failure
+card="$("$HOME/bin/ai" explain "ls -la")"
+grep -q "no AI" <<<"$card" || { echo "ai explain without a provider printed no hint card" >&2; exit 1; }
+echo "ai without a provider OK"
+
 # zsh must load cheatsheet helpers after install
 zsh -lic "whence -w cs cso ta tn tl" >/dev/null
 
