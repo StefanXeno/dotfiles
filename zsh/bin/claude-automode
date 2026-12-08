@@ -34,7 +34,8 @@ check_section() {
 # Prints the backup path.
 rewrite() {
     local section="$1" text="$2" filter="$3" backup tmp
-    backup="$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
+    # mktemp keeps backups apart when several calls run within the same second.
+    backup="$(mktemp "$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)-XXXX")"
     cp "$SETTINGS" "$backup"
     tmp="$(mktemp "$SETTINGS.XXXXXX")"
     chmod --reference="$SETTINGS" "$tmp"
