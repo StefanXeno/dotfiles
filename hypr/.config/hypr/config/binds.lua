@@ -133,6 +133,15 @@ hl.bind("Print",               hl.dsp.exec_cmd(shot .. "region"),   { descriptio
 hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd(shot .. "screen"),   { description = "Tools: Screenshot of all screens" })
 hl.bind("SHIFT + Print",       hl.dsp.exec_cmd(shot .. "delay 3"),  { description = "Tools: Screenshot of an area after 3 s" })
 
+-- Gameplay clips with GPU Screen Recorder (gsr-ui, started in autostart.lua), keys as in
+-- ShadowPlay. Hyprland handles the keys: gsr-ui's own hotkeys grab every keyboard and are off
+-- in its settings (~/.config/gpu-screen-recorder/config_ui, main.hotkeys_enable_option).
+local gsr = "gsr-ui-cli "
+hl.bind("ALT + Z",           hl.dsp.exec_cmd(gsr .. "toggle-show"),   { description = "Tools: Recorder overlay (replay, recording, settings)" })
+hl.bind("ALT + F10",         hl.dsp.exec_cmd(gsr .. "replay-save"),   { description = "Tools: Save the replay (last seconds of gameplay)" })
+hl.bind("ALT + SHIFT + F10", hl.dsp.exec_cmd(gsr .. "toggle-replay"), { description = "Tools: Replay buffer on / off" })
+hl.bind("ALT + F9",          hl.dsp.exec_cmd(gsr .. "toggle-record"), { description = "Tools: Start / stop recording" })
+
 -- Clipboard history (cliphist, filled by autostart.lua) in walker; Shift empties clipboard and
 -- history, for example after pasting a password (zsh/bin/hypr-clipboard)
 local clipboard = os.getenv("HOME") .. "/bin/hypr-clipboard "

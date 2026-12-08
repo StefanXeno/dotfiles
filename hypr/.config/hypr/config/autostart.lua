@@ -88,6 +88,9 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("swayosd-server")
     hl.exec_cmd("hyprsunset")
     hl.exec_cmd("hypridle")
+    -- GPU Screen Recorder in the background; it starts the replay buffer itself (setting
+    -- "turn on at system startup"). Keys in binds.lua.
+    hl.exec_cmd("gsr-ui launch-hide")
     -- Clipboard history starts empty in every session and is wiped on every lock (hypridle.conf):
     -- copied passwords do not stay in ~/.cache/cliphist. hypr-clipboard store also leaves out
     -- copies from password managers (zsh/bin/hypr-clipboard)
