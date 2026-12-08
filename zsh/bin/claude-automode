@@ -4,6 +4,8 @@
 #
 #   claude-automode add SECTION TEXT   append TEXT to SECTION (soft_deny, hard_deny, allow,
 #                                      environment); skips exact duplicates
+#   claude-automode remove SECTION TEXT
+#                                      remove the entry that is exactly TEXT from SECTION
 #   claude-automode list [SECTION]     print the custom entries (all sections by default)
 #
 # Claude Code reads auto mode rules only from the user settings, and the auto mode classifier
@@ -16,6 +18,7 @@ SECTIONS="soft_deny hard_deny allow environment"
 
 usage() {
     echo "usage: claude-automode add soft_deny|hard_deny|allow|environment TEXT" >&2
+    echo "       claude-automode remove soft_deny|hard_deny|allow|environment TEXT" >&2
     echo "       claude-automode list [SECTION]" >&2
     exit 2
 }
@@ -27,8 +30,26 @@ check_section() {
     }
 }
 
+# Back up the settings, then replace them with the output of the jq FILTER (atomic move).
+# Prints the backup path.
+rewrite() {
+    local section="$1" text="$2" filter="$3" backup tmp
+    backup="$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
+    cp "$SETTINGS" "$backup"
+    tmp="$(mktemp "$SETTINGS.XXXXXX")"
+    chmod --reference="$SETTINGS" "$tmp"
+    if jq --indent 2 --arg s "$section" --arg t "$text" "$filter" "$SETTINGS" >"$tmp"; then
+        mv "$tmp" "$SETTINGS"
+    else
+        rm -f "$tmp"
+        exit 1
+    fi
+    echo "$backup"
+}
+
+# shellcheck disable=SC2016 # jq filters and "$defaults" are literal on purpose
 cmd_add() {
-    local section="$1" text="$2" backup tmp
+    local section="$1" text="$2" backup
     check_section "$section"
     [[ -n "$text" ]] || usage
     [[ -f "$SETTINGS" ]] || echo '{}' >"$SETTINGS"
@@ -36,19 +57,25 @@ cmd_add() {
         echo "Already in autoMode.$section, nothing to do."
         return 0
     fi
-    backup="$SETTINGS.bak-$(date +%Y%m%d-%H%M%S)"
-    cp "$SETTINGS" "$backup"
-    tmp="$(mktemp "$SETTINGS.XXXXXX")"
-    chmod --reference="$SETTINGS" "$tmp"
-    if jq --indent 2 --arg s "$section" --arg t "$text" '
+    backup="$(rewrite "$section" "$text" '
         .autoMode[$s] = ((.autoMode[$s] // (if $s == "soft_deny" or $s == "allow" then ["$defaults"] else [] end)) + [$t])
-    ' "$SETTINGS" >"$tmp"; then
-        mv "$tmp" "$SETTINGS"
-    else
-        rm -f "$tmp"
+    ')"
+    echo "Added to autoMode.$section (backup: $backup)."
+    echo "Check the effective rules with: claude auto-mode config"
+}
+
+# shellcheck disable=SC2016 # jq filters and "$defaults" are literal on purpose
+cmd_remove() {
+    local section="$1" text="$2" backup
+    check_section "$section"
+    [[ -n "$text" && "$text" != '$defaults' ]] || usage
+    if [[ ! -f "$SETTINGS" ]] \
+        || ! jq -e --arg s "$section" --arg t "$text" '(.autoMode[$s] // []) | index($t)' "$SETTINGS" >/dev/null; then
+        echo "claude-automode: no entry in autoMode.$section is exactly that text (see: claude-automode list $section)" >&2
         exit 1
     fi
-    echo "Added to autoMode.$section (backup: $backup)."
+    backup="$(rewrite "$section" "$text" '.autoMode[$s] -= [$t]')"
+    echo "Removed from autoMode.$section (backup: $backup)."
     echo "Check the effective rules with: claude auto-mode config"
 }
 
@@ -69,6 +96,10 @@ case "${1:-}" in
     add)
         (($# == 3)) || usage
         cmd_add "$2" "$3"
+        ;;
+    remove)
+        (($# == 3)) || usage
+        cmd_remove "$2" "$3"
         ;;
     list)
         (($# <= 2)) || usage
