@@ -1,6 +1,9 @@
 /* Dracula colors on top of walker's default theme (https://draculatheme.com/contribute).
-   The window is slightly transparent; Hyprland blurs what is behind it (layer rule). */
-@define-color window_bg_color rgba(40, 42, 54, 0.82);
+   The box wears the frame of the Waybar popup cards and notifications (docs/design.md): opaque
+   background, 2px gradient border, soft purple glow. layout.xml is walker's default without the
+   fixed height, so short lists (power menu) get a compact box. */
+@define-color window_bg_color #282a36;
+@define-color surface_color #44475a;
 @define-color accent_bg_color #bd93f9;
 @define-color theme_fg_color #f8f8f2;
 @define-color error_bg_color #ff5555;
@@ -8,13 +11,14 @@
 
 * {
   all: unset;
+  font-family: "Mona Sans", "MonaspiceNe Nerd Font";
 }
 
 popover {
-  background: lighter(@window_bg_color);
-  border: 1px solid darker(@accent_bg_color);
+  background: @window_bg_color;
+  border: 1px solid alpha(@accent_bg_color, 0.5);
   border-radius: 10px;
-  padding: 10px;
+  padding: 6px;
 }
 
 .normal-icons {
@@ -29,14 +33,20 @@ scrollbar {
   opacity: 0;
 }
 
+/* GTK cannot round a border-image, so the frame is two background layers: the opaque fill inside
+   the border (padding-box) over the gradient, which shows only under the transparent border
+   (border-box), as in swaync/style.css */
 .box-wrapper {
-  box-shadow:
-    0 19px 38px rgba(0, 0, 0, 0.3),
-    0 15px 12px rgba(0, 0, 0, 0.22);
-  background: @window_bg_color;
-  padding: 20px;
+  border: 2px solid transparent;
   border-radius: 10px;
-  border: 1px solid darker(@accent_bg_color);
+  background-color: transparent;
+  background-image:
+    linear-gradient(@window_bg_color, @window_bg_color),
+    linear-gradient(to bottom right, #bd93f9, #ff79c6, #8be9fd);
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  box-shadow: 0 0 12px alpha(@accent_bg_color, 0.35);
+  padding: 12px;
 }
 
 .preview-box,
@@ -61,9 +71,11 @@ scrollbar {
 }
 
 .input {
-  caret-color: @theme_fg_color;
-  background: lighter(@window_bg_color);
-  padding: 10px;
+  caret-color: @accent_bg_color;
+  background: alpha(@surface_color, 0.5);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 15px;
   color: @theme_fg_color;
 }
 
@@ -82,6 +94,7 @@ scrollbar {
 
 .list {
   color: @theme_fg_color;
+  margin-top: 2px;
 }
 
 child {
@@ -89,19 +102,20 @@ child {
 
 .item-box {
   border-radius: 6px;
-  padding: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
 }
 
-.item-quick-activation {
-  background: alpha(@accent_bg_color, 0.25);
-  border-radius: 5px;
-  padding: 10px;
+/* Clicks activate items (single_click_activation), so the pointer gets the surface hover of the
+   rest of the desktop; the keyboard selection is the accent */
+child:hover .item-box {
+  background: alpha(@surface_color, 0.6);
 }
 
-/* child:hover .item-box, */
 child:selected .item-box,
 row:selected .item-box {
-  background: alpha(@accent_bg_color, 0.25);
+  background: alpha(@accent_bg_color, 0.22);
+  box-shadow: inset 3px 0 0 @accent_bg_color;
 }
 
 .item-text-box {
@@ -161,7 +175,7 @@ row:selected .item-box {
 
 .keybinds {
   padding-top: 10px;
-  border-top: 1px solid lighter(@window_bg_color);
+  border-top: 1px solid @surface_color;
   font-size: 12px;
   color: @theme_fg_color;
 }

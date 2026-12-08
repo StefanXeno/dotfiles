@@ -138,11 +138,11 @@ hl.window_rule({
     no_focus = true,
 })
 
--- Blur behind the semi-transparent bar, launcher, notifications and volume popup
+-- Blur behind the semi-transparent bar, notifications and volume popup (the launcher is opaque)
 hl.layer_rule({
   name = "blur-shell",
   match = {
-    namespace = "^(waybar|walker|swaync-control-center|swaync-notification-window|swayosd)$",
+    namespace = "^(waybar|swaync-control-center|swaync-notification-window|swayosd)$",
   },
   blur = true,
   ignore_alpha = 0.3,

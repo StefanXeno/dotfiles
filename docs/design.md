@@ -20,7 +20,7 @@ Dracula (https://draculatheme.com/contribute). The palette lives in
 | Text | `#f8f8f2` | All text |
 | Dim text | text at 60 % | Secondary text: paused track, inactive network, VPN off. Keeps at least 4.3:1 on surfaces |
 | Accent | `#bd93f9` (purple) | Focus: selection, workspace shown on the other monitor, glow of the focused window and of cards, the time-left line of notifications |
-| Border gradient | purple → pink `#ff79c6` → cyan `#8be9fd`, 45° | Border of the focused window, of popup cards, notifications and the notification center (`swaync/style.css`); fill of the active workspace and the clock (the bar's only two filled accents) |
+| Border gradient | purple → pink `#ff79c6` → cyan `#8be9fd`, 45° | Border of the focused window, of popup cards, notifications, the notification center (`swaync/style.css`) and the launcher (`walker/.../themes/dracula/style.css`); fill of the active workspace and the clock (the bar's only two filled accents) |
 | Status | green `#50fa7b`, orange `#ffb86c`, red `#ff5555` | Running / connected, warning, critical or failed |
 | Claude | `#d97757` | Claude usage pill, as in the tmux status bar |
 
@@ -58,8 +58,8 @@ stays installed: fontconfig falls back to it.
 | Inner radius | 6 px | Elements inside a rounded surface: bar segments, workspace buttons, the clock, launcher items and search, calendar days |
 | Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges |
 | Border | 2 px | Focused window: gradient; other windows: surface color |
-| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards, notifications and the notification center the same purple glow (critical notifications in red) | None under the bar (with the bar blur it made its bottom edge look heavier) |
-| Opacity | Every window opaque, Ghostty included (`background-opacity = 1`) | Blur only shows behind layers (bar, launcher, notifications) |
+| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards, notifications, the notification center and the launcher the same purple glow (critical notifications in red) | None under the bar (with the bar blur it made its bottom edge look heavier) |
+| Opacity | Every window opaque, Ghostty included (`background-opacity = 1`) | Blur only shows behind layers (bar, notifications); the launcher is opaque like the popup cards |
 | Dimming | 6 % on inactive windows | Light on purpose: GTK already fades inactive header bars |
 
 The volume OSD (swayosd) stays a capsule (fully round): it is a transient indicator, not a surface.
