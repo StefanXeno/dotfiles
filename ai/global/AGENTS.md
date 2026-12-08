@@ -29,7 +29,8 @@ add to them and win where they are more specific.
 
 ## Git
 - Commit finished, verified work on your own, in sensible focused commits (one concern each;
-  several small ones rather than one big one). Do not push unless I ask.
+  several small ones rather than one big one). Do not push unless I ask. In repos I don't own
+  (third-party clones), commit nothing and open no issues or PRs unless I ask; follow their rules.
 - Commits are signed: never bypass signing or hooks. Stage explicit paths and look at
   `git status` first: changes you did not make are not yours to commit.
 - Conventional commit messages (`feat(scope): ...`), imperative, with the reason in the body.
@@ -46,7 +47,8 @@ add to them and win where they are more specific.
 
 ## My machines
 - Main PC: CachyOS with Hyprland (native Linux). Elsewhere: WSL2 Ubuntu on Windows and Ubuntu in
-  Docker. Shell: zsh. Tools come from mise.
+  Docker. Shell: zsh. Tools come from mise. Agent shells have `KUBECONFIG=/dev/null` (kxd): pass
+  `KUBECONFIG` explicitly for kubectl.
 - Config files in `~` are GNU Stow symlinks into `~/dotfiles` (a public repo): edit the repo
   file, never append to `~/.zshrc`. Private or machine-specific settings go into `*.local` files.
 - Local AI: Ollama runs locally on the main PC (systemd service, localhost:11434); under WSL it
