@@ -57,5 +57,7 @@
     # Load machine-specific config (email, signing key, proxies, etc.)
     # This file is NOT tracked in git — must be created manually on each machine.
     path = ~/.gitconfig.local
+
 [init]
-	defaultBranch = main
+    # New repositories start on main
+    defaultBranch = main
