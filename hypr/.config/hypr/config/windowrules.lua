@@ -26,21 +26,20 @@ hl.window_rule({ match = { xdg_tag = "^(.*game.*)$" }, monitor = gamingMonitor, 
 hl.window_rule({ match = { class = gamingApps }, monitor = gamingMonitor })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Friends List)$" }, float = true })
 hl.window_rule({ match = { class = "^(steam)$", title = "^(Launching\\.{3})$" }, float = true, center = true, monitor = gamingMonitor })
--- Steam's context menus (friends list, library) are untitled windows that draw their own frame
--- and shadow. Hyprland's border, shadow, rounding, dimming and blur made them look off, and its
--- fade-out animation showed an empty see-through box while they closed. They also need a
--- minimum size to draw and the focus to stay on them while open.
+-- Context menus of Chromium-based apps (Steam, Spotify) are untitled windows that draw their own
+-- frame and shadow. Hyprland's border, shadow, rounding, dimming and blur made them look off (a
+-- grey see-through rim), and its fade-out animation showed an empty box while they closed.
 hl.window_rule({
-    match        = { class = "^(steam)$", title = "^$" },
-    stay_focused = true,
-    min_size     = { "1", "1" },
-    no_anim      = true,
-    border_size  = 0,
-    no_shadow    = true,
-    rounding     = 0,
-    no_dim       = true,
-    no_blur      = true,
+    match       = { class = "^(steam|Spotify)$", title = "^$" },
+    no_anim     = true,
+    border_size = 0,
+    no_shadow   = true,
+    rounding    = 0,
+    no_dim      = true,
+    no_blur     = true,
 })
+-- Steam's menus also need a minimum size to draw and the focus to stay on them while open
+hl.window_rule({ match = { class = "^(steam)$", title = "^$" }, stay_focused = true, min_size = { "1", "1" } })
 hl.window_rule({
     match = {
         class         = gamingApps,
