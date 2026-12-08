@@ -68,26 +68,28 @@
     "on-click": "~/.config/waybar/scripts/panel.py net"
   },
   "tray": { "spacing": 8 },
-  // Notification center (swaync): click opens the panel, right click toggles do-not-disturb
+  // Notification center (swaync): click opens the panel, right click toggles do-not-disturb.
+  // Only the bell carries the color (pink while unread, purple otherwise); the unread count next to
+  // it stays in the text color like the other values. jq drops the count while it is 0 and gives it
+  // its leading space, so a bell without unread notifications has no gap.
   "custom/notification": {
     "tooltip": false,
-    "format": "{icon}",
+    "format": "{icon}{0}",
     "format-icons": {
-      "notification": "\udb84\udd6b",
-      "none": "\udb80\udc9a",
-      "dnd-notification": "\udb80\udc9b",
-      "dnd-none": "\udb80\udc9b",
-      "inhibited-notification": "\udb84\udd6b",
-      "inhibited-none": "\udb80\udc9a",
-      "dnd-inhibited-notification": "\udb80\udc9b",
-      "dnd-inhibited-none": "\udb80\udc9b"
+      "notification": "<span color='#ff79c6'>\udb84\udd6b</span>",
+      "none": "<span color='#bd93f9'>\udb80\udc9a</span>",
+      "dnd-notification": "<span color='#ff79c6'>\udb80\udc9b</span>",
+      "dnd-none": "<span color='#bd93f9'>\udb80\udc9b</span>",
+      "inhibited-notification": "<span color='#ff79c6'>\udb84\udd6b</span>",
+      "inhibited-none": "<span color='#bd93f9'>\udb80\udc9a</span>",
+      "dnd-inhibited-notification": "<span color='#ff79c6'>\udb80\udc9b</span>",
+      "dnd-inhibited-none": "<span color='#bd93f9'>\udb80\udc9b</span>"
     },
     "return-type": "json",
     "exec-if": "which swaync-client",
-    "exec": "swaync-client -swb",
+    "exec": "swaync-client -swb | jq --unbuffered -c '.text |= (if . == \"0\" then \"\" else \" \" + . end)'",
     "on-click": "swaync-client -t -sw",
-    "on-click-right": "swaync-client -d -sw",
-    "escape": true
+    "on-click-right": "swaync-client -d -sw"
   },
   // Power menu: lock, log out, suspend, reboot, shut down (zsh/bin/hypr-power)
   "custom/power": {
@@ -109,11 +111,12 @@
     "on-click-right": "~/.config/waybar/scripts/vpn.sh toggle"
   },
   // Volume: click opens the audio panel (output device, master, apps,
-  // microphone; scripts/panel.py), scrolling changes the volume
+  // microphone; scripts/panel.py), scrolling changes the volume. Only the icon is cyan, the value
+  // stays in the text color like CPU, RAM and GPU; muted, all of it is dim (looks/prism.css)
   "pulseaudio#panel": {
     "format": "{icon} {volume}<span alpha='60%' weight='normal'>%</span>",
     "format-muted": "\udb81\udf5f muted",
-    "format-icons": { "default": ["\uf026", "\uf027", "\uf028"] },
+    "format-icons": { "default": ["<span color='#8be9fd'>\uf026</span>", "<span color='#8be9fd'>\uf027</span>", "<span color='#8be9fd'>\uf028</span>"] },
     "tooltip-format": "{desc}: {volume}%\nClick: mixer, scroll: volume",
     "on-click": "~/.config/waybar/scripts/panel.py audio"
   },

@@ -261,8 +261,9 @@ box:hover > #custom-power {
   color: @green;
 }
 
+/* The icon is cyan in the module's format-icons (modules.jsonc), the value in the text color */
 #pulseaudio {
-  color: @cyan;
+  color: @foreground;
 }
 
 #pulseaudio.muted {
@@ -289,14 +290,10 @@ box:hover > #custom-power {
 
 /* ---------- session: tray, notifications, power ---------- */
 
+/* The bell takes its color in the module's format-icons (modules.jsonc): purple, pink while
+   unread. The unread count next to it stays in the text color. */
 #custom-notification {
-  color: @purple;
-}
-
-/* Unread notifications: pink bell (swaync sets the state as CSS class) */
-#custom-notification.notification,
-#custom-notification.dnd-notification {
-  color: @pink;
+  color: @foreground;
 }
 
 #custom-power {
