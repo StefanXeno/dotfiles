@@ -162,8 +162,10 @@ hl.bind(mainMod .. " + CONTROL + Left",        hl.dsp.focus({ workspace = "m-1" 
 hl.bind(mainMod .. " + CONTROL + Down",        hl.dsp.focus({ workspace = "emptym" }), { description = "Workspaces: Next empty workspace" })
 
 -- Scroll through existing workspaces & monitors
-hl.bind(mainMod .. " + mouse_down",           hl.dsp.focus({ workspace = "m-1" }), { description = "Workspaces: Next / previous workspace" })
-hl.bind(mainMod .. " + mouse_up",             hl.dsp.focus({ workspace = "m+1" }), { description = "Workspaces: Next / previous workspace" })
+-- Scrolling down goes to the next workspace, up to the previous one, with or without Ctrl (like
+-- moving a window with Super + Ctrl + Shift + scroll)
+hl.bind(mainMod .. " + mouse_down",           hl.dsp.focus({ workspace = "m+1" }), { description = "Workspaces: Next / previous workspace" })
+hl.bind(mainMod .. " + mouse_up",             hl.dsp.focus({ workspace = "m-1" }), { description = "Workspaces: Next / previous workspace" })
 hl.bind(mainMod .. " + CONTROL + mouse_up",   hl.dsp.focus({ workspace = "m-1" }), { description = "Workspaces: Next / previous workspace" })
 hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m+1" }), { description = "Workspaces: Next / previous workspace" })
 
