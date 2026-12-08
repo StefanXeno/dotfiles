@@ -25,7 +25,7 @@ Dracula (https://draculatheme.com/contribute). The palette lives in
 | Claude | `#d97757` | Claude usage pill, as in the tmux status bar |
 
 Every bar module keeps its own icon color (CPU orange, RAM yellow, GPU green, volume cyan, VPN
-green, tray cyan, notification bell purple, both pink while something waits, ...); their detail cards (`scripts/panel.py`) use the same color. Values (volume and the unread count included) stay in the text color and only turn red when something runs hot.
+green, headset cyan, tray cyan, notification bell purple, both pink while something waits, ...); their detail cards (`scripts/panel.py`) use the same color. Values (volume and the unread count included) stay in the text color and only turn red when something runs hot.
 
 Qt apps use Kvantum `Dracula-Solid` with two local changes: the window and base color is the
 Dracula background (the theme ships a darker `#1e1f29`), and the focus frame is a solid line
@@ -78,7 +78,9 @@ can switch, with power at the edge:
   icon, next to it upload above download in Mbit/s in small type, `scripts/net.py`): values to
   read, the hardware ones open a detail card. CPU and GPU show their temperature only when it is
   critical (85 / 83 °C), in red; the tooltip always has it
-- right, controls: VPN (icon only, green while a tunnel is up), volume, keep awake (coffee cup), night light
+- right, controls: VPN (icon only, green while a tunnel is up), volume, headset battery (only with a
+  wireless headset, red at 20 % and below, with a critical notification at 20 and 10 %), keep awake
+  (coffee cup), night light
 - right, session: tray (one pill with the number of tray apps, on the primary monitor only),
   notifications (the unread count next to the bell, none while 0), power
 

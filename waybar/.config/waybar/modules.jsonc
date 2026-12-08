@@ -123,6 +123,14 @@
     "on-click": "~/.config/waybar/scripts/panel.py vpn",
     "on-click-right": "~/.config/waybar/scripts/vpn.sh toggle"
   },
+  // Headset battery (scripts/headset.py, from UPower): cyan headphones like the volume, the level
+  // in the text color, red at 20 % and below; hidden without a wireless headset. Read-only. At 20
+  // and 10 % a critical notification says to charge it (a low battery causes audio dropouts).
+  "custom/headset": {
+    "exec": "~/.config/waybar/scripts/headset.py",
+    "return-type": "json",
+    "format": "<span color='#8be9fd'>\udb80\udecb</span> {}"
+  },
   // Volume: click opens the audio panel (output device, master, apps,
   // microphone; scripts/panel.py), scrolling changes the volume. Only the icon is cyan, the value
   // stays in the text color like CPU, RAM and GPU; muted, all of it is dim (looks/prism.css)

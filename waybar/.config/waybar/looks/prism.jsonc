@@ -1,8 +1,8 @@
 // Look "prism": one floating bar, its sections set apart by spacing only. From left to right it
 // goes from where you are to what you can switch:
 //   work (workspaces, window title, media) | clock | monitor (AI usage, CPU, RAM, GPU, network
-//   traffic) - controls (VPN, volume, keep awake, night light) - session (tray, notifications,
-//   power at the edge)
+//   traffic) - controls (VPN, volume, headset battery, keep awake, night light) - session (tray,
+//   notifications, power at the edge)
 // A click on CPU, RAM, GPU, the network or the volume opens a detail card (scripts/panel.py), a
 // click on the VPN the tunnel list, on the media the player controls, on the tray its apps. Modules in
 // modules.jsonc, layout reasons in docs/design.md.
@@ -27,7 +27,7 @@
   },
   // Icon and the two stacked rates light up together on hover
   "group/network": { "orientation": "horizontal", "modules": ["custom/network-icon", "custom/network"] },
-  "group/controls": { "orientation": "horizontal", "modules": ["custom/vpn", "pulseaudio#panel", "idle_inhibitor", "custom/nightlight"] },
+  "group/controls": { "orientation": "horizontal", "modules": ["custom/vpn", "pulseaudio#panel", "custom/headset", "idle_inhibitor", "custom/nightlight"] },
   "group/session": { "orientation": "horizontal", "modules": ["custom/tray", "custom/notification", "custom/power"] },
   "include": ["~/.config/waybar/modules.jsonc"]
 }

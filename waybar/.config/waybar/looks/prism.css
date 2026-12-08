@@ -63,6 +63,7 @@ window#waybar > box {
 #network,
 #custom-vpn,
 #pulseaudio,
+#custom-headset,
 #idle_inhibitor,
 #custom-nightlight,
 #custom-tray,
@@ -252,7 +253,7 @@ box:hover > #custom-power {
   color: @red;
 }
 
-/* ---------- controls: VPN, volume, keep awake, night light ---------- */
+/* ---------- controls: VPN, volume, headset battery, keep awake, night light ---------- */
 
 /* VPN: dim while off, green while a tunnel is up */
 #custom-vpn {
@@ -270,6 +271,15 @@ box:hover > #custom-power {
 
 #pulseaudio.muted {
   color: @dim;
+}
+
+/* Headset battery: icon cyan in the module's format (modules.jsonc), red at 20 % and below */
+#custom-headset {
+  color: @foreground;
+}
+
+#custom-headset.low {
+  color: @red;
 }
 
 /* Keep awake: empty cup while off, full green cup while on */
