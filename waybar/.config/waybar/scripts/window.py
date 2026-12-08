@@ -6,6 +6,9 @@ out while it repeats what the media module already shows (a browser playing a vi
 video title as window title), so the bar does not show the same text twice. media.py writes the
 playing title to $XDG_RUNTIME_DIR/waybar-media-title.
 
+The bar's own popups (calendar, detail cards, key overview) are windows too, but never the title:
+while one is open the bar keeps the window before it, so the left side does not jump.
+
 Hyprland's event socket tells when windows, titles or workspaces change; the media title is
 checked every second. Waybar runs this once per bar and sets WAYBAR_OUTPUT_NAME to its monitor.
 """
@@ -21,6 +24,7 @@ RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 HYPR = os.path.join(RUNTIME, "hypr", os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", ""))
 MEDIA_TITLE = os.path.join(RUNTIME, "waybar-media-title")
 OUTPUT = os.environ.get("WAYBAR_OUTPUT_NAME", "")
+POPUPS = ("waybar-calendar", "waybar-panel", "waybar-keys")  # scripts/popup.py, windowrules.lua
 EVENTS = (b"activewindow", b"windowtitle", b"workspace", b"focusedmon", b"openwindow",
           b"closewindow", b"movewindow", b"moveworkspace")
 
@@ -41,19 +45,21 @@ def normalize(text):
 
 
 def title():
-    """Title of the last focused window on the active workspace of this bar's monitor."""
+    """Title of the last focused window on the active workspace of this bar's monitor, popups left
+    out."""
     monitors = request("monitors")
     monitor = next((m for m in monitors if m["name"] == OUTPUT), None)
     if monitor is None:
         monitor = next((m for m in monitors if m["focused"]), None)
     if monitor is None:
         return ""
-    # By name: named workspaces have no id in activeWorkspace (Hyprland 0.57)
-    workspace = next((w for w in request("workspaces")
-                      if w["name"] == monitor["activeWorkspace"]["name"]), None)
-    if workspace is None or not workspace["windows"]:
+    # By name: named workspaces have no id in activeWorkspace (Hyprland 0.57). The lowest focus
+    # history id is the window focused last.
+    windows = [c for c in request("clients")
+               if c["workspace"]["name"] == monitor["activeWorkspace"]["name"] and c["class"] not in POPUPS]
+    if not windows:
         return ""
-    return workspace["lastwindowtitle"]
+    return min(windows, key=lambda c: c["focusHistoryID"])["title"]
 
 
 def media_title():

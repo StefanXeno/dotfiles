@@ -2,7 +2,8 @@
 {
   // Workspace number plus an icon per open app (unknown apps get a generic window icon).
   // Each icon brings its own leading space, so an empty workspace has no trailing space and its
-  // number stays centered in the button.
+  // number stays centered in the button. The bar's own popups (scripts/popup.py) get no icon:
+  // they are windows too, and their icon widened the button and shifted the bar while one was open.
   "hyprland/workspaces": {
     // Buttons have no on-click option, so Waybar would not show the pointer by itself
     "cursor": true,
@@ -21,7 +22,8 @@
       "class<heroic>": " ",
       "class<net.lutris.Lutris|lutris>": " ",
       "class<code|cursor>": " 󰨞",
-      "class<Bitwarden>": " "
+      "class<Bitwarden>": " ",
+      "class<waybar-(calendar|panel|keys)>": ""
     }
   },
   // Click opens a calendar popup (scripts/calendar.py), a second click closes it
