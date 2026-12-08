@@ -13,9 +13,9 @@
 # made in is still the active one, else the active profile itself (hyprctl hyprsunset profile).
 set -uo pipefail
 
-WARM=4500  # "on" by hand; the schedule sets its own temperatures
-SIGNAL=10  # Waybar refreshes custom/nightlight on SIGRTMIN+10
-OVERRIDE="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight"  # "<profile time> on|off", gone at logout
+WARM=4500                                           # "on" by hand; the schedule sets its own temperatures
+SIGNAL=10                                           # Waybar refreshes custom/nightlight on SIGRTMIN+10
+OVERRIDE="${XDG_RUNTIME_DIR:-/tmp}/hypr-nightlight" # "<profile time> on|off", gone at logout
 
 # Active profile as "<time> <identity true|false> <temperature>"
 profile() {
