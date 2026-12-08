@@ -7,6 +7,9 @@ font-family-bold-italic = MonaspiceRn Nerd Font
 font-size = 15
 window-decoration = false
 confirm-close-surface = false
+# Selected text goes straight to the clipboard (Ctrl+V anywhere) and, as before, to the primary
+# selection (middle click)
+copy-on-select = both
 # Opaque like every other window in the prism look (docs/design.md)
 background-opacity = 1
 # Space between the text and the window edges
