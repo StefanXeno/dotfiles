@@ -1,0 +1,6 @@
+# Global ignores for every repo (git reads $XDG_CONFIG_HOME/git/ignore by default).
+
+# Personal, machine-local AI agent settings and notes: never part of a project.
+.claude/settings.local.json
+CLAUDE.local.md
+AGENTS.local.md

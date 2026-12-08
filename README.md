@@ -32,7 +32,8 @@ dotfiles/
 ├── claude/
 │   └── .claude/CLAUDE.md       # GENERATED -> ~/.claude/CLAUDE.md (personal rules)
 ├── git/
-│   └── .gitconfig              # Public-safe base config (SSH signing, aliases)
+│   ├── .gitconfig              # Public-safe base config (SSH signing, aliases)
+│   └── .config/git/ignore      # Global ignores (local AI agent settings and notes)
 ├── zsh/
 │   ├── .zshrc                  # Shell orchestrator — sources ~/.zsh/*.zsh modules
 │   ├── bin/
