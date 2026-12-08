@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Start Spotify with its Spicetify theme. spotify-launcher updates Spotify by replacing its files,
+# which drops the theme; after an update this applies the theme again before Spotify starts, so
+# it opens themed. Used by the Spotify launcher entry
+# (hypr/.local/share/applications/spotify-launcher.desktop).
+#
+# spotify-launcher --no-exec only installs or updates (on its own schedule). An applied theme
+# leaves Apps/xpui as a folder; a fresh install brings Apps/xpui.spa instead.
+set -uo pipefail
+
+APPS="$HOME/.local/share/spotify-launcher/install/usr/share/spotify/Apps"
+
+spotify-launcher --no-exec
+if [[ -f "$APPS/xpui.spa" ]] && command -v spicetify >/dev/null; then
+    # A new Spotify version needs a new backup before the theme goes on
+    if ! spicetify backup apply --no-restart >/dev/null 2>&1; then
+        notify-send -a Spotify -u critical "Spotify" "Could not apply the Spicetify theme after the update; run: spicetify backup apply"
+    fi
+fi
+exec spotify-launcher --skip-update "$@"

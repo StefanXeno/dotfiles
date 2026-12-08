@@ -1,0 +1,13 @@
+[Desktop Entry]
+# Replaces /usr/share/applications/spotify-launcher.desktop: start through zsh/bin/spotify-start in
+# the dotfiles, which applies the Spicetify theme again after a Spotify update
+Type=Application
+Name=Spotify (Launcher)
+GenericName=Music Player
+Icon=spotify-launcher
+TryExec=spotify-launcher
+Exec=sh -c "\\"\\$HOME/bin/spotify-start\\" \\"\\$@\\"" spotify-start %U
+Terminal=false
+MimeType=x-scheme-handler/spotify;
+Categories=Audio;Music;Player;AudioVideo;
+StartupWMClass=Spotify
