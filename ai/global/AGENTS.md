@@ -1,7 +1,7 @@
 # Personal rules (all projects)
 
-These apply to every project on every machine. Project rules (`AGENTS.md`, `.claude/rules/`,
-`.cursor/rules/`) add to them and win where they are more specific.
+These apply to every project on every machine. Project rules (`AGENTS.md`, `.claude/rules/`)
+add to them and win where they are more specific.
 
 ## Language
 - Chat with me in German or English, whichever I use. Everything that ends up in a project is

@@ -522,8 +522,8 @@ stow_dotfiles() {
 
 # ---------- 7b. AI Skills ----------
 
-# Skills live in ai/skills/ and are linked into ~/.claude/skills/ (Claude Code, opencode and
-# Cursor all read it). Needs no mise tool, so it can run right after stow.
+# Skills live in ai/skills/ and are linked into ~/.claude/skills/ (Claude Code and opencode
+# both read it). Needs no mise tool, so it can run right after stow.
 link_ai_skills() {
     section "AI Skills"
     "$DOTFILES_DIR/ai/link-skills"

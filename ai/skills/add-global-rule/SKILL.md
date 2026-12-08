@@ -1,6 +1,6 @@
 ---
 name: add-global-rule
-description: Add or change a personal rule that applies to every project and every AI coding tool (Claude Code, opencode, Cursor) by editing its single source in the dotfiles repo. Use when the user asks for a global rule, says "always do X in all projects", "remember this for every project" or "make this a rule for all my AIs".
+description: Add or change a personal rule that applies to every project and every AI coding tool (Claude Code, opencode) by editing its single source in the dotfiles repo. Use when the user asks for a global rule, says "always do X in all projects", "remember this for every project" or "make this a rule for all my AIs".
 argument-hint: "[the rule, in your own words]"
 ---
 
@@ -29,5 +29,4 @@ in a rule.
    English, with the reason in the body. The hooks must pass; if git cannot find the tools, run it as
    `mise exec -- git commit ...`. Do not push unless asked.
 7. Report in the user's chat language: the bullet you added, that Claude Code and opencode load it in new
-   sessions (opencode: after `opencode reload`), and the bullet itself once more to paste into Cursor's
-   own User Rules (Settings -> Rules), which cannot be set from a file.
+   sessions (opencode: after `opencode reload`).

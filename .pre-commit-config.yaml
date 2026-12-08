@@ -36,14 +36,14 @@ repos:
         language: system
         files: ^zsh/\.zsh/(aliases|cheatsheets|fzf|k9s-functions|ollama|tmux)\.zsh$
 
-      # Rules for Claude Code, Cursor and opencode come from ai/. This hook regenerates the copies;
+      # Rules for Claude Code and opencode come from ai/. This hook regenerates the copies;
       # if it changed files the commit fails once - `git add` them and commit again.
       - id: ai-rules
-        name: ai-rules (sync Claude / Cursor / opencode rules)
+        name: ai-rules (sync Claude / opencode rules)
         entry: ai/sync
         language: system
         pass_filenames: false
-        files: ^(ai/|\.claude/rules/|\.cursor/rules/|claude/|opencode/\.config/opencode/global-rules\.md)
+        files: ^(ai/|\.claude/rules/|claude/|opencode/\.config/opencode/global-rules\.md)
 
       - id: shfmt
         name: shfmt (options from .editorconfig)

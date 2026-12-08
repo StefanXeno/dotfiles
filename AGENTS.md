@@ -19,8 +19,8 @@ Linux, on the Windows host under WSL).
 
 ## Rules
 - Detailed, path-scoped rules are in `ai/rules/*.md`. opencode loads them through
-  `opencode.json`; Claude Code and Cursor use generated copies in `.claude/rules/` and
-  `.cursor/rules/`. Personal rules for every project: `ai/global/AGENTS.md`.
+  `opencode.json`; Claude Code uses generated copies in `.claude/rules/`. Personal rules for
+  every project: `ai/global/AGENTS.md`.
 - Edit the sources, then run `make rules`. Never edit generated files; a pre-commit hook and CI
   fail when they drift.
 

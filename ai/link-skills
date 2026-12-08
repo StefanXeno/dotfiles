@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Link every skill of ai/skills/ into ~/.claude/skills/.
 #
-# Claude Code, opencode and Cursor all read ~/.claude/skills/<name>/SKILL.md. The skill *directory*
+# Claude Code and opencode both read ~/.claude/skills/<name>/SKILL.md. The skill *directory*
 # is symlinked: Claude Code documents symlinked skill folders as supported, a symlinked SKILL.md
 # inside a real folder (what Stow would create) is not documented. Run by install.sh and `make stow`.
 set -euo pipefail

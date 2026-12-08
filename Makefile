@@ -27,7 +27,7 @@ stow: ## Re-stow all packages listed in install.sh
 	@for p in $(STOW_PACKAGES); do echo "stow $$p"; stow --no-folding -d "$(CURDIR)" -t "$$HOME" "$$p"; done
 	@ai/link-skills
 
-rules: ## Regenerate the Claude / Cursor / opencode rules from ai/
+rules: ## Regenerate the Claude / opencode rules from ai/
 	ai/sync
 
 rules-check: ## Fail if the generated rules are out of date

@@ -9,15 +9,14 @@
 #   ai/rules/*.md         project rules; frontmatter: `description`, optional `paths` (globs)
 #   ai/global/AGENTS.md   personal rules for every project (stowed into the home directory)
 #   ai/skills/<name>/     skills (SKILL.md); validated here, linked into ~/.claude/skills/ by
-#                         ai/link-skills (read by Claude Code, opencode and Cursor)
+#                         ai/link-skills (read by Claude Code and opencode)
 #
 # Derived - never edit (each carries a "Generated from" marker):
 #   .claude/rules/*.md                          Claude Code (same file, path-scoped via `paths`)
-#   .cursor/rules/*.mdc                         Cursor (`globs` + `alwaysApply`)
 #   claude/.claude/CLAUDE.md                    -> ~/.claude/CLAUDE.md
 #   opencode/.config/opencode/global-rules.md   -> ~/.config/opencode/global-rules.md
 #
-# Not generated: the root AGENTS.md (read by opencode, Cursor and Claude Code), CLAUDE.md
+# Not generated: the root AGENTS.md (read by opencode and Claude Code), CLAUDE.md
 # (imports it) and opencode.json (loads ai/rules/*.md; opencode has no path scoping).
 set -euo pipefail
 
@@ -31,34 +30,6 @@ OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
 marker() { printf '<!-- Generated from %s by ai/sync - edit the source, not this file. -->\n' "$1"; }
-
-# Source -> Cursor rule: `paths:` list becomes a comma separated `globs:`, rules without
-# paths apply always.
-cursor_rule() {
-    local src="$1"
-    awk '
-        /^---$/ { fm++; next }
-        fm == 1 && /^description:/ { sub(/^description:[ ]*/, ""); desc = $0; next }
-        fm == 1 && /^paths:/ { inpaths = 1; next }
-        fm == 1 && inpaths && /^[ ]*-[ ]/ {
-            g = $0
-            sub(/^[ ]*-[ ]*/, "", g)
-            gsub(/^"|"$/, "", g)
-            globs = globs (globs == "" ? "" : ",") g
-            next
-        }
-        fm == 1 { inpaths = 0 }
-        fm >= 2 { body = body $0 "\n" }
-        END {
-            print "---"
-            print "description: " desc
-            if (globs != "") print "globs: " globs
-            print "alwaysApply: " (globs == "" ? "true" : "false")
-            print "---"
-            printf "%s", body
-        }
-    ' "$src"
-}
 
 # Insert the generated-marker line right after the frontmatter of a rule (stdin -> stdout).
 with_marker() {
@@ -80,9 +51,8 @@ build() {
     for src in ai/rules/*.md; do
         name="$(basename "$src" .md)"
         rel="ai/rules/$name.md"
-        mkdir -p "$OUT/.claude/rules" "$OUT/.cursor/rules"
+        mkdir -p "$OUT/.claude/rules"
         with_marker "$(marker "$rel")" <"$src" >"$OUT/.claude/rules/$name.md"
-        cursor_rule "$src" | with_marker "$(marker "$rel")" >"$OUT/.cursor/rules/$name.mdc"
     done
     mkdir -p "$OUT/claude/.claude" "$OUT/opencode/.config/opencode"
     with_leading_marker ai/global/AGENTS.md ai/global/AGENTS.md >"$OUT/claude/.claude/CLAUDE.md"
@@ -90,10 +60,10 @@ build() {
 }
 
 # Generated files in the repo that no source produces any more (only files carrying the marker,
-# so a hand-written rule in .claude/rules or .cursor/rules is never touched).
+# so a hand-written rule in .claude/rules is never touched).
 orphans() {
     local f
-    for f in .claude/rules/*.md .cursor/rules/*.mdc; do
+    for f in .claude/rules/*.md; do
         [[ -f "$f" ]] || continue
         grep -q 'Generated from ai/rules/' "$f" || continue
         [[ -f "$OUT/$f" ]] || printf '%s\n' "$f"

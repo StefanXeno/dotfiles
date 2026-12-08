@@ -6,7 +6,6 @@ paths:
   - "CLAUDE.md"
   - "opencode.json"
   - ".claude/**"
-  - ".cursor/**"
   - "claude/**"
   - "opencode/**"
 ---
@@ -14,17 +13,16 @@ paths:
 
 # Shared AI Rules
 
-One source feeds Claude Code, Cursor and opencode.
+One source feeds Claude Code and opencode.
 
 | Source (edit) | Derived (never edit) | Read by |
 |---|---|---|
 | `ai/rules/*.md` | `.claude/rules/*.md` | Claude Code (path-scoped via `paths`) |
-| | `.cursor/rules/*.mdc` | Cursor (`globs` + `alwaysApply`) |
 | | (itself, via `opencode.json`) | opencode (loads every rule, no path scoping) |
 | `ai/global/AGENTS.md` | `claude/.claude/CLAUDE.md` -> `~/.claude/CLAUDE.md` | Claude Code, all projects |
 | | `opencode/.config/opencode/global-rules.md` | opencode, all projects (`instructions`) |
-| `AGENTS.md` (root, hand-written) | `CLAUDE.md` imports it | opencode, Cursor and Claude Code |
-| `ai/skills/<name>/SKILL.md` | symlinked as a directory into `~/.claude/skills/` by `ai/link-skills` | Claude Code, opencode and Cursor (all read that path) |
+| `AGENTS.md` (root, hand-written) | `CLAUDE.md` imports it | opencode and Claude Code |
+| `ai/skills/<name>/SKILL.md` | symlinked as a directory into `~/.claude/skills/` by `ai/link-skills` | Claude Code and opencode (both read that path) |
 
 ## Workflow
 
@@ -46,9 +44,7 @@ One source feeds Claude Code, Cursor and opencode.
 
 ## Tool facts
 
-- Cursor only reads `.mdc` rule files (`globs` is one comma separated string). Its personal "User
-  Rules" are set in the app (Settings -> Rules): paste `ai/global/AGENTS.md` there.
 - With an `AGENTS.md` and a `CLAUDE.md` Claude Code reads only `CLAUDE.md`, which imports `AGENTS.md`
   (`@AGENTS.md`). opencode reads `AGENTS.md` and ignores `CLAUDE.md` then.
-- Hand-written files in `.claude/rules/` or `.cursor/rules/` without the "Generated from" marker are
+- Hand-written files in `.claude/rules/` without the "Generated from" marker are
   left alone by `ai/sync`.
