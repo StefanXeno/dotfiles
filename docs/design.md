@@ -50,7 +50,7 @@ stays installed: fontconfig falls back to it.
 |---|---|---|
 | Outer radius | 10 px | Windows (`looks/prism.lua`), the bar, notifications, launcher, calendar popup, lock screen input and cover |
 | Inner radius | 6 px | Elements inside a rounded surface: bar segments, workspace buttons, the clock, launcher items and search, calendar days |
-| Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges; floating Dolphin keeps the outer gap |
+| Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges |
 | Border | 2 px | Focused window: gradient; other windows: surface color |
 | Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards, notifications and the notification center the same purple glow (critical notifications in red) | None under the bar (with the bar blur it made its bottom edge look heavier) |
 | Opacity | Every window opaque, Ghostty included (`background-opacity = 1`) | Blur only shows behind layers (bar, launcher, notifications) |

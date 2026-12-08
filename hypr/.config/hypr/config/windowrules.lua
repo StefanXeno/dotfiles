@@ -58,19 +58,6 @@ hl.window_rule({ match = { class = "^(.*[Cc]alc.*)$" }, float = true, size = { "
 hl.window_rule({ match = { class = "^(org\\.kde\\.keditfiletype)$" }, float = true })
 hl.window_rule({ match = { class = "^(org\\.kde\\.ark)$" }, size = { "max(monitor_w, monitor_h)*0.40", "min(monitor_w, monitor_h)*0.40" } })
 hl.window_rule({ match = { class = "^(.*swash)$", title = "^(Swash)$" }, min_size = { "max(monitor_w, monitor_h)*0.35", "min(monitor_w, monitor_h)*0.35" }, float = true })
-hl.window_rule({
-    match = {
-        class = "^(org\\.kde\\.dolphin)$",
-        title = "negative:^(Moving.*|Create New.*|Extract.*|Compress.*|Copying.*|Progress.*|Configure.*|Properties.*|Choose\\sApplication.*)$",
-    },
-    float = true,
-    size = { "max(monitor_w, monitor_h)*0.50", "min(monitor_w, monitor_h)*0.55" },
-    move = {
-        -- Clamped so the window keeps the outer gap (14px) to the right and bottom screen edges
-        "max(20, min(cursor_x - (window_w*0.50), monitor_w - window_w - 14))", -- X axis clamping
-        "max(20, min(cursor_y - 50, monitor_h - window_h - 14))" -- Y axis clamping
-    },
-})
 
 -- Waybar popups: the calendar of the clock, the detail cards of the pills and the key overview
 -- (waybar/.config/waybar/scripts/calendar.py, panel.py, keys.py, popup.py). Each is one transparent window
