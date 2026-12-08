@@ -159,7 +159,7 @@ box:hover > #custom-power {
 }
 
 /* Media: cover, then the track (green, dimmed when paused). Only the track lights up on hover;
-   it carries the clicks (play/pause, next, previous, seek). The group box stays visible when
+   it carries the clicks (media card, play/pause, next, seek). The group box stays visible when
    nothing plays, so the space before the media belongs to the cover, or to the track when it has
    no cover. */
 #media {

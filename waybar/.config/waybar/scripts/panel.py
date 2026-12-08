@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 """Detail popups for the Waybar pills: "cpu", "ram", "gpu" and "net" show a card with more
 numbers, "audio" a mixer (output device, master volume, one slider per app, microphone), "vpn" the
-WireGuard tunnels to switch.
+WireGuard tunnels to switch, "media" the player controls (seek, volume, switching players).
 
-    panel.py cpu|ram|gpu|net|audio|vpn
+    panel.py cpu|ram|gpu|net|audio|vpn|media
 
 A click on a pill opens its card, a second click on the same pill closes it; a click on another
 pill swaps the card. Escape or a click outside closes it too (popup.py); moving the mouse away
@@ -13,24 +13,32 @@ GTK theme; Hyprland floats it under the cursor (window rule for "waybar-panel" i
 Colors, fonts and radii follow docs/design.md.
 """
 import glob
+import hashlib
 import json
 import math
 import os
 import signal
 import subprocess
 import sys
+import threading
 import time
+import urllib.parse
+import urllib.request
 
+import cairo
 import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("Pango", "1.0")
-from gi.repository import Gdk, GLib, Gtk, Pango  # noqa: E402
+gi.require_version("PangoCairo", "1.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango, PangoCairo  # noqa: E402
 
+import media  # noqa: E402  (scripts/media.py: the players and their cover cache)
 import popup  # noqa: E402  (scripts/popup.py: one popup at a time, closes on a click outside)
 
-KINDS = ("cpu", "ram", "gpu", "net", "audio", "vpn")
+KINDS = ("cpu", "ram", "gpu", "net", "audio", "vpn", "media")
 CLASS = "waybar-panel"
 GLib.set_prgname(CLASS)  # the Wayland app id (Hyprland's window class)
 
@@ -52,15 +60,28 @@ CSS = b"""
     .val { font-family: "MonaspiceNe Nerd Font"; font-feature-settings: "tnum"; }
     .procs { border-top: 1px solid rgba(248, 248, 242, 0.08); padding-top: 8px; margin-top: 8px; }
     .icon { font-family: "MonaspiceNe Nerd Font Propo"; min-width: 20px; }
-    button.device, button.mute, button.tunnel {
+    button.device, button.mute, button.tunnel, button.control {
         min-height: 0; min-width: 0; padding: 6px; border: none; border-radius: 6px;
         background: none; box-shadow: none; outline: none;
     }
     /* pressed looks like hover: the theme's pressed style moved the icon off center */
     button.device:hover, button.device:active, button.mute:hover, button.mute:active,
-    button.tunnel:hover, button.tunnel:active {
+    button.tunnel:hover, button.tunnel:active, button.control:hover, button.control:active {
         background: #44475a; border: none; box-shadow: none; outline: none; padding: 6px;
     }
+    /* Media: the track, the transport buttons and the big play button in the clock's gradient */
+    .track { font-size: 15px; font-weight: 600; }
+    button.control { font-family: "MonaspiceNe Nerd Font Propo"; font-size: 18px; padding: 6px 10px; }
+    button.control:hover, button.control:active { padding: 6px 10px; }
+    button.control.off { color: rgba(248, 248, 242, 0.35); }
+    button.control.on { color: #bd93f9; }
+    button.play, button.play:hover, button.play:active {
+        min-width: 44px; min-height: 44px; padding: 0; margin: 0 8px; border: none; border-radius: 50%;
+        background-image: linear-gradient(135deg, #bd93f9, #ff79c6 55%, #8be9fd);
+        color: #282a36; font-size: 22px; box-shadow: none; outline: none;
+    }
+    button.play:hover { box-shadow: 0 0 12px rgba(189, 147, 249, 0.6); }
+    .time { font-size: 12px; color: rgba(248, 248, 242, 0.6); }
     /* "current", not GTK's own "default" class, which the theme styles */
     button.device.current { background: rgba(189, 147, 249, 0.16); }
     .muted { color: rgba(248, 248, 242, 0.35); }
@@ -775,6 +796,373 @@ class AudioCard(Gtk.Box):
         return button
 
 
+# ---------- media ----------
+
+COVER_SIZE = 104
+PLAY, PAUSE, PREVIOUS, NEXT = "\U000f040a", "\U000f03e4", "\U000f04ae", "\U000f04ad"
+SHUFFLE = "\U000f049d"
+LOOP = {"None": "\U000f0456", "Playlist": "\U000f0456", "Track": "\U000f0458"}  # repeat, repeat once
+NEXT_LOOP = {"None": "Playlist", "Playlist": "Track", "Track": "None"}
+
+
+def playerctl(player, *args):
+    """stdout of a playerctl command for one player, None when it fails (not supported)."""
+    return playerctl_all(player, args)[0]
+
+
+def playerctl_all(player, *commands):
+    """Several playerctl commands at once (each one is a process start): their stdout, None for
+    the ones that fail."""
+    try:
+        procs = [subprocess.Popen(["playerctl", "--player", player, *args], stdout=subprocess.PIPE,
+                                  stderr=subprocess.DEVNULL, text=True) for args in commands]
+    except OSError:
+        return [None] * len(commands)
+    results = []
+    for proc in procs:
+        try:
+            out = proc.communicate(timeout=2)[0]
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out = None
+        results.append(out.strip() if out is not None and proc.returncode == 0 else None)
+    return results
+
+
+def player_streams(name):
+    """The audio streams of a player ("firefox" -> Firefox's sink inputs). Their volume is the
+    player's volume: browsers ignore the MPRIS volume."""
+    base = name.lower().split(".")[0]
+    streams = []
+    for entry in pactl_json("sink-inputs"):
+        props = entry.get("properties", {})
+        if base in (props.get("application.name", "") + " " + props.get("application.process.binary", "")).lower():
+            streams.append(entry)
+    return streams
+
+
+def player_icon(name):
+    return next((icon for key, icon in media.PLAYER_ICONS.items() if key in name.lower()), media.DEFAULT_ICON)
+
+
+class Cover(Canvas):
+    """The cover as a rounded square; a gradient tile with the player's icon without one. Covers
+    come from media.py's cache (the square lock screen copy) or are fetched in the background."""
+
+    def __init__(self):
+        super().__init__()
+        self.set_size_request(COVER_SIZE, COVER_SIZE)
+        self.set_valign(Gtk.Align.START)
+        self.url, self.pixbuf, self.icon = None, None, media.DEFAULT_ICON
+
+    @staticmethod
+    def cached(url):
+        return os.path.join(media.CACHE, hashlib.sha1(url.encode()).hexdigest() + "-lock.png")
+
+    def set(self, url, icon):
+        if icon != self.icon:
+            self.icon = icon
+            self.queue_draw()
+        if url == self.url:
+            return
+        self.url, self.pixbuf = url, None
+        path = urllib.parse.unquote(url[7:]) if url.startswith("file://") else self.cached(url)
+        if url and os.path.exists(path):
+            self.load(path)
+        elif url.startswith(("http://", "https://")):
+            threading.Thread(target=self.fetch, args=(url,), daemon=True).start()
+        self.queue_draw()
+
+    def fetch(self, url):
+        os.makedirs(media.CACHE, exist_ok=True)
+        tmp = self.cached(url) + ".card.tmp"
+        try:
+            with urllib.request.urlopen(url, timeout=5) as r, open(tmp, "wb") as f:
+                f.write(r.read())
+            media.square_cover(tmp, tmp + ".png")
+            os.replace(tmp + ".png", self.cached(url))
+        except (OSError, GLib.Error):
+            return
+        finally:
+            for path in (tmp, tmp + ".png"):
+                if os.path.exists(path):
+                    os.remove(path)
+        GLib.idle_add(lambda: self.url == url and self.load(self.cached(url)))
+
+    def load(self, path):
+        try:
+            pb = GdkPixbuf.Pixbuf.new_from_file(path)
+        except GLib.Error:
+            return False
+        side = min(pb.get_width(), pb.get_height())
+        pb = pb.new_subpixbuf((pb.get_width() - side) // 2, (pb.get_height() - side) // 2, side, side)
+        self.pixbuf = pb.scale_simple(COVER_SIZE, COVER_SIZE, GdkPixbuf.InterpType.BILINEAR)
+        self.queue_draw()
+        return False
+
+    def on_draw(self, _w, cr):
+        rounded(cr, 0, 0, COVER_SIZE, COVER_SIZE, 8)
+        if self.pixbuf:
+            cr.save()
+            cr.clip()
+            Gdk.cairo_set_source_pixbuf(cr, self.pixbuf, 0, 0)
+            cr.paint()
+            cr.restore()
+            return False
+        gradient = cairo_gradient(COVER_SIZE)
+        cr.set_source(gradient)
+        cr.fill()
+        layout = PangoCairo.create_layout(cr)
+        layout.set_font_description(Pango.FontDescription("MonaspiceNe Nerd Font Propo 34"))
+        layout.set_text(self.icon, -1)
+        width, height = layout.get_pixel_size()
+        cr.move_to((COVER_SIZE - width) / 2, (COVER_SIZE - height) / 2)
+        cr.set_source_rgba(*rgb(PURPLE))
+        PangoCairo.show_layout(cr, layout)
+        return False
+
+
+def cairo_gradient(size):
+    """The purple-pink-cyan gradient of the theme, faint, as the tile behind a missing cover."""
+    gradient = cairo.LinearGradient(0, 0, size, size)
+    for stop, color in ((0, PURPLE), (0.55, PINK), (1, CYAN)):
+        gradient.add_color_stop_rgba(stop, *rgb(color, 0.22))
+    return gradient
+
+
+def managed(widget):
+    """Show the widget and its children now, and keep popup.run's show_all() away from it: the
+    card shows or hides it itself."""
+    widget.show_all()
+    widget.set_no_show_all(True)
+    return widget
+
+
+def control(icon, action, css="control"):
+    button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+    button.set_can_focus(False)
+    button.get_style_context().add_class(css)
+    button.add(label(icon, xalign=0.5))
+    button.connect("clicked", lambda _b: action())
+    return button
+
+
+class MediaCard(Gtk.Box):
+    """The selected player: cover, track, seek bar, transport buttons (shuffle and repeat only when
+    the player supports them) and its volume; below, with several players, the list to switch."""
+
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.set_size_request(380, -1)
+        self.get_style_context().add_class("audio")
+        title = header("Media", "")
+        title.set_margin_start(6)
+        title.set_margin_end(6)
+        self.source = title.get_children()[1]
+        self.pack_start(title, False, False, 0)
+        self.empty = label("Nothing is playing", "key")
+        self.empty.set_margin_start(6)
+        self.empty.set_margin_bottom(6)
+        self.pack_start(managed(self.empty), False, False, 0)
+        self.body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.pack_start(self.body, False, False, 0)
+
+        top = Gtk.Box(spacing=14)
+        top.set_margin_start(6)
+        top.set_margin_end(6)
+        self.cover = Cover()
+        top.pack_start(self.cover, False, False, 0)
+        info = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        info.set_valign(Gtk.Align.CENTER)
+        self.track = label("", "track")
+        self.track.set_line_wrap(True)
+        self.track.set_lines(2)
+        self.track.set_ellipsize(Pango.EllipsizeMode.END)
+        self.track.set_max_width_chars(24)
+        self.artist = label("", ellipsize=True)
+        self.album = label("", "sub", ellipsize=True)
+        for widget in (self.track, managed(self.artist), managed(self.album)):
+            widget.set_max_width_chars(24)
+            info.pack_start(widget, False, False, 0)
+        top.pack_start(info, True, True, 0)
+        self.body.pack_start(top, False, False, 0)
+
+        self.seek = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 1)
+        self.seek.set_draw_value(False)
+        self.seek.set_margin_top(10)
+        self.seek.connect("value-changed", self.seeked)
+        self.seek.connect("button-press-event", lambda *_: setattr(self, "dragging", True))
+        self.seek.connect("button-release-event", self.released)
+        self.body.pack_start(managed(self.seek), False, False, 0)
+        times = self.times = Gtk.Box()
+        times.set_margin_start(6)
+        times.set_margin_end(6)
+        self.position = label("", "val time")
+        self.length = label("", "val time", xalign=1.0)
+        times.pack_start(self.position, True, True, 0)
+        times.pack_end(self.length, False, False, 0)
+        self.body.pack_start(managed(times), False, False, 0)
+
+        controls = Gtk.Box(spacing=4)
+        controls.set_halign(Gtk.Align.CENTER)
+        controls.set_margin_top(6)
+        controls.set_margin_bottom(8)
+        self.shuffle = control(SHUFFLE, lambda: self.command("shuffle", "Toggle"))
+        self.play = control(PLAY, lambda: self.command("play-pause"), css="play")
+        self.loop = control(LOOP["None"], lambda: self.command("loop", NEXT_LOOP.get(self.loop_state, "None")))
+        for widget in (managed(self.shuffle), control(PREVIOUS, lambda: self.command("previous")), self.play,
+                       control(NEXT, lambda: self.command("next")), managed(self.loop)):
+            controls.pack_start(widget, False, False, 0)
+        self.body.pack_start(controls, False, False, 0)
+
+        self.volume = Slider("\U000f057e", "Volume", self.set_volume, self.toggle_mute)
+        self.body.pack_start(managed(self.volume), False, False, 0)
+        self.players_title = label("Players", "section")
+        self.body.pack_start(managed(self.players_title), False, False, 0)
+        self.players = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.body.pack_start(managed(self.players), False, False, 0)
+
+        managed(self.body)
+        self.selected, self.player = None, None
+        self.dragging, self.updating = False, False
+        self.list_key = self.caps_key = None
+        self.loop_state, self.streams = "None", []
+        try:  # start with the player the pill shows
+            with open(media.PLAYER_FILE) as f:
+                self.pill_player = f.read().strip()
+        except OSError:
+            self.pill_player = ""
+
+    # --- actions ---
+
+    def command(self, *args):
+        if self.player:
+            playerctl(self.player["playerInstance"], *args)
+            self.caps_key = None  # read shuffle and repeat again
+            GLib.timeout_add(150, lambda: self.update() and False)
+
+    def seeked(self, scale):
+        self.position.set_label(media.fmt_time(int(scale.get_value() * 1_000_000)))
+        if not self.updating and not self.dragging:
+            self.command("position", str(int(scale.get_value())))
+
+    def released(self, scale, _event):
+        self.dragging = False
+        self.command("position", str(int(scale.get_value())))
+
+    def set_volume(self, value):
+        if self.streams:
+            for stream in self.streams:
+                pactl("set-sink-input-volume", str(stream["index"]), f"{value}%")
+        elif self.player:
+            playerctl(self.player["playerInstance"], "volume", f"{value / 100:.2f}")
+
+    def toggle_mute(self):
+        for stream in self.streams:
+            pactl("set-sink-input-mute", str(stream["index"]), "toggle")
+
+    def select(self, instance, name):
+        """Control this player; the pill shows it too while no other one plays (media.py)."""
+        self.selected = instance
+        with open(media.PIN_FILE, "w") as f:
+            f.write(name)
+        self.update()
+
+    # --- state ---
+
+    def update(self):
+        found = media.players()
+        self.empty.set_visible(not found)
+        self.body.set_visible(bool(found))
+        if not found:
+            self.source.set_label("")
+            return
+        instances = [p["playerInstance"] for p in found]
+        if self.selected not in instances:
+            pill = [p for p in found if p["playerName"] == self.pill_player]
+            self.selected = (pill or found)[0]["playerInstance"]
+        p = self.player = found[instances.index(self.selected)]
+        name = p["playerName"]
+
+        self.source.set_label(name[:1].upper() + name[1:])
+        self.track.set_label(media.NOISE.sub("", p["title"]).strip() or name)
+        self.artist.set_label(p["artist"])
+        self.album.set_label(p["album"])
+        self.artist.set_visible(bool(p["artist"].strip()))
+        self.album.set_visible(bool(p["album"].strip()))
+        self.cover.set(p["mpris:artUrl"], player_icon(name))
+        self.play.get_children()[0].set_label(PAUSE if p["status"] == "Playing" else PLAY)
+
+        length = int(p["mpris:length"]) / 1_000_000 if p["mpris:length"].isdigit() else 0
+        position = int(p["position"]) / 1_000_000 if p["position"].isdigit() else 0
+        # Without a length (a browser before its first pause, live streams) there is nothing to seek
+        self.seek.set_visible(length > 0)
+        self.times.set_visible(length > 0)
+        self.length.set_label(media.fmt_time(int(length * 1_000_000)))
+        if not self.dragging:
+            self.updating = True
+            self.seek.set_range(0, max(length, 1))
+            self.seek.set_value(min(position, length))
+            self.updating = False
+            self.position.set_label(media.fmt_time(int(position * 1_000_000)))
+
+        # Shuffle and repeat: only for players that answer (Spotify, mpv); browsers do not
+        caps_key = (self.selected, p["title"])
+        if caps_key != self.caps_key:
+            self.caps_key = caps_key
+            shuffle, loop = playerctl_all(self.selected, ("shuffle",), ("loop",))
+            self.shuffle.set_visible(shuffle is not None)
+            self.loop.set_visible(loop is not None)
+            for button, on in ((self.shuffle, shuffle == "On"), (self.loop, loop not in (None, "None"))):
+                button.get_style_context().add_class("on" if on else "off")
+                button.get_style_context().remove_class("off" if on else "on")
+            self.loop_state = loop or "None"
+            self.loop.get_children()[0].set_label(LOOP.get(self.loop_state, LOOP["None"]))
+
+        self.streams = player_streams(name)
+        if self.streams:
+            volume = round(sum(volume_of(s) for s in self.streams) / len(self.streams))
+            self.volume.set(volume, all(s.get("mute", False) for s in self.streams))
+            self.volume.show()
+        else:
+            mpris = playerctl(self.selected, "volume")
+            self.volume.set(round(float(mpris) * 100) if mpris else 0, False)
+            self.volume.set_visible(mpris is not None)
+
+        self.update_players(found)
+
+    def update_players(self, found):
+        key = tuple((p["playerInstance"], p["status"], p["title"]) for p in found) + (self.selected,)
+        if key == self.list_key:
+            return
+        self.list_key = key
+        for child in self.players.get_children():
+            child.destroy()
+        several = len(found) > 1
+        self.players_title.set_visible(several)
+        self.players.set_visible(several)
+        if not several:
+            return
+        for p in found:
+            button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+            button.set_can_focus(False)
+            button.get_style_context().add_class("device")
+            if p["playerInstance"] == self.selected:
+                button.get_style_context().add_class("current")
+            row = Gtk.Box(spacing=10)
+            row.pack_start(label(player_icon(p["playerName"]), "icon", xalign=0.5), False, False, 0)
+            name = p["playerName"]
+            row.pack_start(label(name[:1].upper() + name[1:]), False, False, 0)
+            row.pack_start(label(media.label(p), "sub", ellipsize=True), True, True, 0)
+            status = label(PLAY if p["status"] == "Playing" else PAUSE, "icon", xalign=0.5)
+            status.get_style_context().add_class("up" if p["status"] == "Playing" else "muted")
+            row.pack_end(status, False, False, 0)
+            button.add(row)
+            button.connect("clicked", lambda _b, i=p["playerInstance"], n=name: self.select(i, n))
+            button.show_all()  # one by one: show_all() stops at the managed list box
+            self.players.pack_start(button, False, False, 0)
+
+
 # ---------- window ----------
 
 def main():
@@ -792,9 +1180,9 @@ def main():
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     card = {"cpu": CpuCard, "ram": RamCard, "gpu": GpuCard, "net": NetCard, "audio": AudioCard,
-            "vpn": VpnCard}[kind]()
+            "vpn": VpnCard, "media": MediaCard}[kind]()
     card.get_style_context().add_class("panel-card")
-    if kind not in ("audio", "vpn"):
+    if kind not in ("audio", "vpn", "media"):
         card.set_size_request(330, -1)
     elif kind == "vpn":
         card.set_size_request(300, -1)

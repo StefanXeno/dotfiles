@@ -4,7 +4,7 @@
 //   traffic) - controls (VPN, volume, keep awake, night light) - session (tray, notifications,
 //   power at the edge)
 // A click on CPU, RAM, GPU, the network or the volume opens a detail card (scripts/panel.py), a
-// click on the VPN the tunnel list. Modules in
+// click on the VPN the tunnel list, on the media the player controls. Modules in
 // modules.jsonc, layout reasons in docs/design.md.
 {
   "layer": "top",

@@ -88,8 +88,10 @@ title, AI usage) never do, so the hover tells what reacts to a click. A new clic
 hover rule in `prism.css`; the tooltip says what the click does.
 
 A click on CPU, RAM, GPU, the network or the volume opens a detail card under the pill
-(`waybar/scripts/panel.py`), a click on the VPN the list of WireGuard tunnels to switch, the clock
-opens the calendar (`calendar.py`). The key overview (`keys.py`, `Super` + `F1`) is the
+(`waybar/scripts/panel.py`), a click on the VPN the list of WireGuard tunnels to switch, on the
+media the player card (cover, seek bar, transport buttons with the play button in the clock's
+gradient, the player's own volume, the list of players to switch). The clock opens the calendar
+(`calendar.py`). The key overview (`keys.py`, `Super` + `F1`) is the
 same kind of card in the middle of the monitor. All of them use
 `waybar/scripts/popup.py`: one transparent window over the monitor that draws the card (frame of a
 focused window: 2 px gradient, 10 px radius, soft purple glow) and closes on a click outside, Escape or

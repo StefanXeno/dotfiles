@@ -5,8 +5,10 @@ Prints a JSON line every half second for a "custom/media" module (return-type js
 player icon, "Title · Artist" and, if the player reports it, "1:23 / 3:45".
 The cover art is copied to $XDG_RUNTIME_DIR/waybar-cover.png for the "image#cover" module,
 which is told to reload with SIGRTMIN+8. Nothing playing gives empty text, so Waybar hides it.
-The shown player is written to $XDG_RUNTIME_DIR/waybar-media-player for the click actions,
-its title to $XDG_RUNTIME_DIR/waybar-media-title for the window title module (window.py).
+The shown player is written to $XDG_RUNTIME_DIR/waybar-media-player for the click actions and the
+media card (panel.py media), its title to $XDG_RUNTIME_DIR/waybar-media-title for the window title
+module (window.py). A playing player comes first; among players of the same status, the one picked
+last in the media card ($XDG_RUNTIME_DIR/waybar-media-pinned).
 
 Browsers (Firefox, Chrome) report the length of a web video only after a play/pause, so the
 script does a short pause + play when a new track starts (see nudge_for_length). Players that still
@@ -39,13 +41,15 @@ RUNTIME = os.environ.get("XDG_RUNTIME_DIR", "/tmp")
 COVER = os.path.join(RUNTIME, "waybar-cover.png")
 CACHE = os.path.join(RUNTIME, "waybar-covers")
 PLAYER_FILE = os.path.join(RUNTIME, "waybar-media-player")
+PIN_FILE = os.path.join(RUNTIME, "waybar-media-pinned")
 # Raw title of the shown track, so the window title module (window.py) can leave out a title
 # that only repeats it
 TITLE_FILE = os.path.join(RUNTIME, "waybar-media-title")
 # Larger square copy of the current cover for the lock screen (hypr/.config/hypr/hyprlock.conf),
 # kept up to date so hyprlock shows it at once instead of after its first reload
 LOCK_COVER = os.path.expanduser("~/.cache/hyprlock/cover.png")
-FIELDS = ["status", "playerName", "title", "artist", "album", "position", "mpris:length", "mpris:artUrl"]
+FIELDS = ["status", "playerName", "title", "artist", "album", "position", "mpris:length", "mpris:artUrl",
+          "playerInstance"]
 SEP = "\x1f"
 
 PLAYER_ICONS = {
@@ -261,7 +265,13 @@ def main():
     shown_title = None
     while True:
         lead = leader.check()
-        found = [p for p in players() if p["status"] in ("Playing", "Paused")]
+        try:
+            with open(PIN_FILE) as f:
+                pinned = f.read().strip()
+        except OSError:
+            pinned = ""
+        found = sorted((p for p in players() if p["status"] in ("Playing", "Paused")),
+                       key=lambda p: (p["status"] != "Playing", p["playerName"] != pinned))
         if not found:
             out = {"text": "", "class": "stopped"}
             if lead:
