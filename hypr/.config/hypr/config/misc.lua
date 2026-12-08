@@ -1,3 +1,9 @@
+-- The CachyOS EAC kernel (anti-cheat games, started from the power menu) runs without VRR:
+-- Fortnite flickered heavily with VRR on the NVIDIA card. The normal boot keeps it.
+local osrelease = io.open("/proc/sys/kernel/osrelease", "r")
+local eac_boot = osrelease ~= nil and osrelease:read("*l"):match("%-eac$") ~= nil
+if osrelease then osrelease:close() end
+
 hl.config({
     dwindle = {
         preserve_split = true,
@@ -18,7 +24,7 @@ hl.config({
         background_color = "rgb(000000)",
         enable_swallow = true,
         swallow_regex = "(kitty|ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal)",
-        vrr = 3,
+        vrr = eac_boot and 0 or 3,
     },
     render = {
         direct_scanout = 2,
