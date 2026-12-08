@@ -121,9 +121,12 @@ row:selected .item-box {
 .item-text-box {
 }
 
+/* 13px, not 12px: at 12px GTK drew Mona Sans with the top pixel row of capitals and ascenders
+   missing (padding, line-height and color instead of opacity did not help). Dimmed to the 60 %
+   of docs/design.md */
 .item-subtext {
-  font-size: 12px;
-  opacity: 0.5;
+  font-size: 13px;
+  color: alpha(@theme_fg_color, 0.6);
 }
 
 .providerlist .item-subtext {
