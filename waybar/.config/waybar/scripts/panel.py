@@ -966,6 +966,9 @@ class MediaCard(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.set_size_request(380, -1)
         self.get_style_context().add_class("audio")
+        # Track clocks (media.remember_times), started from the pill's, for players that drop
+        # their position and length (Firefox with YouTube)
+        self.clocks = media.load_clock()
         title = header("Media", "")
         title.set_margin_start(6)
         title.set_margin_end(6)
@@ -1094,6 +1097,7 @@ class MediaCard(Gtk.Box):
             self.selected = (pill or found)[0]["playerInstance"]
         p = self.player = found[instances.index(self.selected)]
         name = p["playerName"]
+        media.remember_times(p, self.clocks)
 
         self.source.set_label(name[:1].upper() + name[1:])
         self.track.set_label(media.NOISE.sub("", p["title"]).strip() or name)

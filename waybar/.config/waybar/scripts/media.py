@@ -12,7 +12,9 @@ last in the media card ($XDG_RUNTIME_DIR/waybar-media-pinned).
 
 Browsers (Firefox, Chrome) report the length of a web video only after a play/pause, so the
 script does a short pause + play when a new track starts (see nudge_for_length). Players that still
-report no length get only the title instead of a time stuck at 00:00.
+report no length get only the title instead of a time stuck at 00:00. Firefox also drops length
+and position again later (YouTube): once a track had real values, the script keeps its clock
+(see remember_times) and shares it with the media card ($XDG_RUNTIME_DIR/waybar-media-clock.json).
 """
 import contextlib
 import fcntl
@@ -45,6 +47,7 @@ PIN_FILE = os.path.join(RUNTIME, "waybar-media-pinned")
 # Raw title of the shown track, so the window title module (window.py) can leave out a title
 # that only repeats it
 TITLE_FILE = os.path.join(RUNTIME, "waybar-media-title")
+CLOCK_FILE = os.path.join(RUNTIME, "waybar-media-clock.json")  # the shown track's clock, for the card
 # Larger square copy of the current cover for the lock screen (hypr/.config/hypr/hyprlock.conf),
 # kept up to date so hyprlock shows it at once instead of after its first reload
 LOCK_COVER = os.path.expanduser("~/.cache/hyprlock/cover.png")
@@ -115,25 +118,59 @@ def progress(p):
     return f"{fmt_time(position)} / {fmt_time(length)}"
 
 
-NUDGE_AFTER = 1.0     # seconds a new track plays before the first nudge (it must really play)
-NUDGE_EVERY = 2.5     # seconds between tries while the length is still missing
-NUDGE_TRIES = 3
+# Seconds after a new track starts playing at which to nudge while its length is still missing.
+# The first tries come quick; YouTube's autoplay often still loads the video (or shows an ad) then,
+# and the nudge only helps once the video plays, so later tries follow at growing gaps.
+NUDGE_AT = (1.0, 3.5, 6.0, 10.0, 15.0, 25.0, 40.0, 60.0)
+
+
+def remember_times(p, known):
+    """Firefox keeps the length and position of a YouTube video only for moments: after a nudge
+    it reported them for a second, then dropped the length and reset the position to 0 (also in
+    the middle of a track). Once a track had real values, keep its clock here: count on while it
+    plays, hold while paused, and resync whenever the player reports real values again.
+    known maps (player, title) -> [position in us, length in us, time of position, status]."""
+    key = (p["playerName"], p["title"])
+    now = time.monotonic()
+    if p["mpris:length"].isdigit() and int(p["mpris:length"]) > 0 and p["position"].isdigit():
+        known[key] = [int(p["position"]), int(p["mpris:length"]), now, p["status"]]
+        return
+    clock = known.get(key)
+    if clock is None:
+        return
+    position, length, since, status = clock
+    if status == "Playing":
+        position = min(position + int((now - since) * 1_000_000), length)
+    known[key] = [position, length, now, p["status"]]
+    p["position"], p["mpris:length"] = str(position), str(length)
+
+
+def load_clock():
+    """The shown track's clock as remember_times keeps it, from CLOCK_FILE (time.monotonic is the
+    same in every process); empty without one."""
+    try:
+        with open(CLOCK_FILE) as f:
+            player, title, clock = json.load(f)
+        return {(player, title): clock}
+    except (OSError, ValueError):
+        return {}
 
 
 def nudge_for_length(p, nudges):
     """Browsers report the length of a web video only after a play/pause: do a short pause +
-    play (a 0.1 s gap) once the new track plays, and again a few times if the length is still
-    missing, so the time shows without a click. nudges maps track -> (first seen, tries, last try)."""
+    play (a 0.1 s gap) at the NUDGE_AT times while the length is still missing, so the time shows
+    without a click. nudges maps track -> (first seen, tries)."""
     if p["status"] != "Playing" or progress(p):
         return
     if not any(b in p["playerName"].lower() for b in BROWSERS):
         return
     key = (p["playerName"], p["title"])
     now = time.monotonic()
-    seen, tries, last = nudges.setdefault(key, (now, 0, 0.0))
-    if tries >= NUDGE_TRIES or now - seen < NUDGE_AFTER or now - last < NUDGE_EVERY:
+    seen, tries = nudges.setdefault(key, (now, 0))
+    if tries >= len(NUDGE_AT) or now - seen < NUDGE_AT[tries]:
         return
-    nudges[key] = (seen, tries + 1, now)
+    # A late start (a poll missed) counts as one try, not as a burst of them
+    nudges[key] = (seen, sum(1 for at in NUDGE_AT if at <= now - seen))
     player = ["playerctl", "--player", p["playerName"]]
     subprocess.run(player + ["pause"], check=False)
     time.sleep(0.1)
@@ -262,6 +299,7 @@ def main():
     covers = Covers()
     leader = Leader()
     nudges = {}
+    known_times = {}
     shown_title = None
     while True:
         lead = leader.check()
@@ -278,7 +316,13 @@ def main():
                 covers.show("")
         else:
             p = found[0]
+            remember_times(p, known_times)
             if lead:
+                # The media card picks the clock up, so it shows the time Firefox dropped too
+                clock = known_times.get((p["playerName"], p["title"]))
+                with open(CLOCK_FILE + ".tmp", "w") as f:
+                    json.dump([p["playerName"], p["title"], clock], f)
+                os.replace(CLOCK_FILE + ".tmp", CLOCK_FILE)
                 # The click actions (play/pause, next, ...) act on the player shown here
                 with open(PLAYER_FILE, "w") as f:
                     f.write(p["playerName"])
