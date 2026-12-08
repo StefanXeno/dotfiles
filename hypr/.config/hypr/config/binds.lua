@@ -177,7 +177,7 @@ hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special(),           
 ---- SUPER + A: TMUX-LIKE PREFIX ----
 ---------------------------------
 
--- Like tmux's Ctrl + A: press Super + A, then one key. Esc leaves without doing anything.
+-- Like tmux's Ctrl + A: press Super + A, then one key. Esc or any unbound key leaves without doing anything.
 --   r: resize mode (h/j/k/l or arrows, Esc or Enter leaves)   z: zoom (fullscreen with bar)
 --   t: pick a look (zsh/bin/hypr-look)   p: power menu (zsh/bin/hypr-power)   1-9: workspace 1-9
 --   n: night light on/off (zsh/bin/hypr-nightlight)
@@ -200,6 +200,9 @@ hl.define_submap("prefix", function()
         hl.bind(digitCode(i), then_reset(hl.dsp.focus({ workspace = i })),                                          { description = "Super + A: Workspace N" })
     end
     hl.bind("Escape", hl.dsp.submap("reset"),                                                                        { description = "Super + A: Leave the prefix" })
+    -- Any other key leaves too: in the prefix every normal bind is off, so a typo there left all
+    -- shortcuts dead until Escape
+    hl.bind("catchall", hl.dsp.submap("reset"),                                                                      { description = "Super + A: Any other key leaves the prefix" })
 end)
 
 hl.define_submap("resize", function()

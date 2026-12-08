@@ -66,6 +66,8 @@ CSS = b"""
 def key_name(bind):
     """Readable name; binds by keycode (the number row, the keypad) come with an empty key."""
     key, code = bind.get("key", ""), bind.get("keycode", 0)
+    if bind.get("catch_all"):  # a catchall bind has no key of its own
+        return "any key"
     if not key and 10 <= code <= 19:
         return str((code - 9) % 10)
     if not key:
