@@ -4,7 +4,8 @@ paths:
   - "zsh/bin/ollama-*"
   - "zsh/bin/ai-*"
   - "zsh/bin/tmux-ai-status"
-  - "zsh/bin/claude-usage"
+  - "zsh/bin/claude-*"
+  - "opencode/**"
   - "zsh/.zsh/ollama.zsh"
   - "zsh/.zsh/fzf.zsh"
   - "starship/**"
@@ -45,6 +46,12 @@ paths:
   need a re-stow before `~/bin/<name>` exists. `tmux-ai-status` prints nothing when there is nothing to show.
 - **Prompt:** the starship modules `custom.claude` / `custom.ollama` use `when = '[ -z "${TMUX:-}" ]'`; inside
   tmux the status bar shows the same values.
+- **Context size of local models:** Ollama picks a VRAM-based default `num_ctx` (32768 on a 24 GB
+  GPU), and opencode talks to the OpenAI-compatible `/v1` API, which cannot pass `num_ctx`. Bake it into
+  the model instead (`ollama create <tag>` from a Modelfile `FROM <tag>` + `PARAMETER num_ctx N`) and set
+  `limit.context` in `opencode.json` to exactly that value: a higher limit means no auto-compaction and
+  silent truncation (`truncated = 1` in the Ollama journal). `ollama pull` of the tag resets `num_ctx`;
+  re-run the create afterwards. Pick N so the model stays 100% on the GPU (`ollama ps`).
 - **Answer cache:** everything the answer depends on belongs into the cache key; bump `PROMPT_VERSION` in
   `ollama-ai` when the prompt or the output format changes.
 - **Card renderer:** it reads the whole answer first (columns are aligned across rows), moves `⚠` lines below
