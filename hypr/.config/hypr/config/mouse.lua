@@ -16,7 +16,13 @@ end
 -- `hyprpm reload` in autostart.lua. Shake the mouse or tap Ctrl twice to enlarge the cursor.
 -- Guarded, because the plugin is not loaded yet when Hyprland parses the config the first time.
 if hl.plugin.dynamic_cursors then
-    hl.config({ plugin = { dynamic_cursors = { mode = "none", shake = { enabled = not in_fullscreen() } } } })
+    -- X11 apps (Steam, games) draw their cursor themselves as a small image, which got pixelated
+    -- when enlarged. While enlarged they get the theme's arrow, drawn sharp at the large size.
+    hl.config({ plugin = { dynamic_cursors = {
+        mode = "none",
+        shake = { enabled = not in_fullscreen() },
+        hyprcursor = { fallback = "left_ptr" },
+    } } })
 
     -- The plugin has no fullscreen exception for shaking: switch it off while a fullscreen window
     -- has the focus. Checked a moment after the event, once the new state is in place.
