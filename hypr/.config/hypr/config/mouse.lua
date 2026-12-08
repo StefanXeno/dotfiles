@@ -1,4 +1,12 @@
--- Mouse utilities: replacements for PowerToys Find My Mouse and cursor wrap
+-- Mouse utilities: replacements for PowerToys Find My Mouse and cursor wrap. Both stay out of
+-- the way while the focused window is really fullscreen (games): shaking the mouse to aim or
+-- tapping Ctrl to crouch must not enlarge the cursor.
+
+-- The fullscreen state is a bit mask: 1 maximized, 2 fullscreen; a maximized window does not count
+local function in_fullscreen()
+    local win = hl.get_active_window()
+    return win ~= nil and (tonumber(win.fullscreen) or 0) >= 2
+end
 
 -----------------------
 ---- FIND MY MOUSE ----
@@ -8,13 +16,33 @@
 -- `hyprpm reload` in autostart.lua. Shake the mouse or tap Ctrl twice to enlarge the cursor.
 -- Guarded, because the plugin is not loaded yet when Hyprland parses the config the first time.
 if hl.plugin.dynamic_cursors then
-    hl.config({ plugin = { dynamic_cursors = { mode = "none", shake = { enabled = true } } } })
+    hl.config({ plugin = { dynamic_cursors = { mode = "none", shake = { enabled = not in_fullscreen() } } } })
+
+    -- The plugin has no fullscreen exception for shaking: switch it off while a fullscreen window
+    -- has the focus. Checked a moment after the event, once the new state is in place.
+    local shake_on = not in_fullscreen()
+    local function update_shake()
+        hl.timer(function()
+            local want = not in_fullscreen()
+            if want ~= shake_on then
+                shake_on = want
+                hl.config({ plugin = { dynamic_cursors = { shake = { enabled = want } } } })
+            end
+        end, { timeout = 50, type = "oneshot" })
+    end
+    for _, event in ipairs({ "window.active", "window.fullscreen", "window.close", "workspace.active", "monitor.focused" }) do
+        hl.on(event, update_shake)
+    end
 
     local DOUBLE_TAP_MS = 300
     local armed = false
     local tap = 0 -- counts taps, so the timer of an older tap cannot disarm a newer one
 
     hl.bind("CONTROL + Control_L", function()
+        if in_fullscreen() then
+            armed = false
+            return
+        end
         if armed then
             armed = false
             hl.dispatch(hl.plugin.dynamic_cursors.dsp_magnify({ duration = 1000, size = 4.0 }))
@@ -83,13 +111,9 @@ local function wrap_cursor()
         dist = math.min(dist, y - b.min_y, b.max_y - 1 - y)
     end
     -- Only warp to a point that is really on a monitor (layouts are not always rectangular), and
-    -- not while the focused window is fullscreen (games). The fullscreen state is a bit mask:
-    -- 1 maximized, 2 fullscreen; a maximized window must not stop the wrap.
-    if (nx ~= x or ny ~= y) and on_a_monitor(nx, ny) then
-        local win = hl.get_active_window()
-        if not (win and (tonumber(win.fullscreen) or 0) >= 2) then
-            hl.dispatch(hl.dsp.cursor.move({ x = nx, y = ny }))
-        end
+    -- not while the focused window is fullscreen (games)
+    if (nx ~= x or ny ~= y) and on_a_monitor(nx, ny) and not in_fullscreen() then
+        hl.dispatch(hl.dsp.cursor.move({ x = nx, y = ny }))
     end
     return math.floor(math.max(WRAP_MIN_MS, math.min(WRAP_MAX_MS, dist / WRAP_SPEED)))
 end
