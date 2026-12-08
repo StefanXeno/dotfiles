@@ -87,12 +87,13 @@ can switch, with power at the edge:
 - right, controls: VPN (icon only, green while a tunnel is up), volume, headset battery (only with a
   wireless headset, red at 20 % and below, with a critical notification at 20 and 10 %), keep awake
   (coffee cup), night light
-- right, session: tray (one pill with the number of tray apps, on the primary monitor only),
+- right, session: EAC (green gamepad with "EAC", only in the EAC boot of anti-cheat games),
+  tray (one pill with the number of tray apps, on the primary monitor only),
   notifications (the unread count next to the bell, none while 0), power
 
 Only clickable segments light up on hover (surface color): workspaces, track, clock, CPU, RAM,
 GPU, network, keep awake, night light, volume, VPN, tray, notifications, power. Read-only ones (window
-title, AI usage) never do, so the hover tells what reacts to a click. A new clickable module needs its
+title, AI usage, EAC) never do, so the hover tells what reacts to a click. A new clickable module needs its
 hover rule in `prism.css`; the tooltip says what the click does.
 
 A click on CPU, RAM, GPU, the network or the volume opens a detail card under the pill

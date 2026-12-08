@@ -104,6 +104,14 @@
     "on-click": "swaync-client -t -sw",
     "on-click-right": "swaync-client -d -sw"
   },
+  // EAC boot (CachyOS EAC kernel, started from the power menu): a green gamepad with "EAC" while
+  // anti-cheat games can start; hidden in the normal boot. Read-only, checked once at start.
+  "custom/eac": {
+    "exec": "uname -r | grep -q -- '-eac$' && echo EAC",
+    "interval": "once",
+    "format": "<span color='#50fa7b'>\udb80\ude97</span> {}",
+    "tooltip-format": "EAC boot: anti-cheat games (Fortnite) can start\nA normal reboot returns to the regular kernel"
+  },
   // Power menu: lock, log out, suspend, reboot, reboot to EAC, shut down (zsh/bin/hypr-power)
   "custom/power": {
     "format": "\uf011",

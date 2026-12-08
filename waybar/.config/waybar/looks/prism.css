@@ -66,6 +66,7 @@ window#waybar > box {
 #custom-headset,
 #idle_inhibitor,
 #custom-nightlight,
+#custom-eac,
 #custom-tray,
 #custom-notification,
 #custom-power {
@@ -280,6 +281,12 @@ box:hover > #custom-power {
 
 #custom-headset.low {
   color: @red;
+}
+
+/* EAC boot: icon green in the module's format (modules.jsonc), the label in the text color.
+   Read-only, so no hover rule */
+#custom-eac {
+  color: @foreground;
 }
 
 /* Keep awake: empty cup while off, full green cup while on */
