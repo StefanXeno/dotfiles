@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Choose the AI provider and control Ollama via an fzf menu. Ollama runs on the Windows host (WSL)
 # or locally (native Linux, usually as the systemd service "ollama").
-# The chosen provider serves every AI request: opencode and the shell helpers (ollama-ai).
+# The chosen provider serves every AI request: opencode and the shell helpers (ai).
 # Providers are defined in ~/.config/ai/providers.local.json (see ai-lib.sh); "ollama" is built in.
 #
 #   ai-chooser              interactive menu (Ctrl+, in zsh)
@@ -19,16 +19,16 @@ set -uo pipefail
 
 # -1 = stay loaded until switched off in this menu (also accepts durations like "30m").
 AI_CHOOSER_KEEP_ALIVE="${AI_CHOOSER_KEEP_ALIVE:--1}"
-# The stowed repo config. Not $OPENCODE_CONFIG: the opencode wrapper (ollama.zsh) sets that to the
+# The stowed repo config. Not $OPENCODE_CONFIG: the opencode wrapper (ai.zsh) sets that to the
 # generated override below, so every shell opencode starts would read the override twice.
 OPENCODE_REPO_CONFIG="$HOME/.config/opencode/opencode.json"
 SELF="$(realpath "${BASH_SOURCE[0]}")"
-# shellcheck source=zsh/bin/ai-lib.sh
+# shellcheck source=shell-ai/bin/ai-lib.sh
 source "$(dirname "$SELF")/ai-lib.sh"
 # This script always controls Ollama, whichever provider is active.
 ai_load ollama
 OLLAMA_URL="$P_URL"
-# opencode reads this generated file on top of its repo config (passed as OPENCODE_CONFIG, see ollama.zsh):
+# opencode reads this generated file on top of its repo config (passed as OPENCODE_CONFIG, see ai.zsh):
 # the repo file stays a neutral template. OLLAMA_MODEL_FILE remembers the Ollama model that
 # opencode uses whenever the provider is ollama.
 OPENCODE_OVERRIDE="$AI_STATE_DIR/opencode.json"
@@ -72,7 +72,7 @@ else
 fi
 
 # True when Ollama is installed as a systemd system service (the distro packages ship one).
-has_ollama_service() {
+has_ai_service() {
     command -v systemctl >/dev/null && systemctl cat ollama.service >/dev/null 2>&1
 }
 
@@ -91,7 +91,7 @@ linux_up() {
     # Without a terminal (menu callbacks) fail right away instead of waiting for a password.
     local ask=()
     [[ -t 0 && -t 2 ]] || ask=(--no-ask-password)
-    if has_ollama_service; then
+    if has_ai_service; then
         echo "Starting the Ollama service ..." >&2
         systemctl start "${ask[@]}" ollama.service \
             || die "could not start ollama.service — start it: sudo systemctl enable --now ollama"
@@ -108,7 +108,7 @@ linux_up() {
 linux_down() {
     local ask=()
     [[ -t 0 && -t 2 ]] || ask=(--no-ask-password)
-    if has_ollama_service && systemctl is-active --quiet ollama.service; then
+    if has_ai_service && systemctl is-active --quiet ollama.service; then
         systemctl stop "${ask[@]}" ollama.service \
             || die "could not stop ollama.service — stop it: sudo systemctl stop ollama"
     else

@@ -40,11 +40,11 @@ export FZF_DEFAULT_OPTS="
 # never more than half of the screen (FZF_LINES excludes 8 rows of margin/border/padding; 2 rows are
 # prompt and header), and at least 8 rows. On resize (terminal, tmux split) the window is recomputed
 # and the preview re-run, so the card gets the new width and height.
-# Preview: ollama-ai explains the command when a local model is switched on (see ollama.zsh).
+# Preview: ai explains the command when a local model is switched on (see ai.zsh).
 export FZF_CTRL_R_OPTS="
 --prompt='📖 Commands: '
 --header='🔍 History Search · Ctrl+/ preview · Shift+↑↓ scroll preview'
---preview 'if command -v ollama-ai >/dev/null 2>&1; then ollama-ai explain {2..}; else echo {} | fold -sw 120; fi'
+--preview 'if command -v ai >/dev/null 2>&1; then ai explain {2..}; else echo {} | fold -sw 120; fi'
 --preview-window down:60%:wrap:border-none
 --bind 'start,resize:transform:echo \"change-preview-window(down,\$(( p = FZF_LINES - ${FZF_HISTORY_LIST_ROWS:-10} - 2, h = (FZF_LINES + 8) / 2, n = p > h ? h : p, n < 8 ? 8 : n )),wrap,border-none)+refresh-preview\"'
 --bind 'ctrl-/:toggle-preview'

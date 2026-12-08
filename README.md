@@ -39,11 +39,8 @@ dotfiles/
 │   ├── bin/
 │   │   ├── cs-parse-cheatsheets.awk  # Markdown table parser for cs / Ctrl+H
 │   │   ├── notify-send               # WSL/Linux notify-send shim (on PATH via ~/bin)
-│   │   ├── ai-chooser                # AI provider + Ollama model menu (Ctrl+,)
-│   │   ├── ai-lib.sh                 # Provider config lookup shared by ai-chooser and ollama-ai (sourced)
-│   │   ├── ollama-ai                 # Local-AI explain / autocomplete helpers (Ctrl+R, Ctrl+.)
 │   │   ├── claude-usage              # Claude 5h rate-limit usage for the starship prompt
-│   │   ├── tmux-ai-status            # Claude usage + loaded Ollama model as tmux status segments
+│   │   ├── tmux-ai-status            # Claude usage + active AI model as tmux status segments
 │   │   ├── hypr-*, hyprlock-media    # Hyprland helpers: tmux-aware focus, looks, power menu, autologin lock
 │   │   └── wt-settings               # Sync Windows Terminal settings.json (push/pull)
 │   └── .zsh/
@@ -53,8 +50,14 @@ dotfiles/
 │       ├── tmux.zsh            # tmux helpers: ta, tn, tl
 │       ├── cheatsheets.zsh     # cs / cso / Ctrl+H cheatsheet search
 │       ├── completions.zsh     # Lazy-loaded tool completions
-│       ├── ollama.zsh          # Ollama host, opencode wrapper, Ctrl+, / Ctrl+. widgets, AI autosuggest
 │       └── k9s-functions.zsh   # Custom k9s helper functions
+├── shell-ai/                   # AI layer for the shell (see shell-ai/README.md)
+│   ├── bin/
+│   │   ├── ai                  # explain / autocomplete helpers (Ctrl+R, Ctrl+.)
+│   │   ├── ai-chooser          # Provider, per-feature and model menu (Ctrl+,)
+│   │   └── ai-lib.sh           # Provider config and state, shared by ai and ai-chooser (sourced)
+│   └── .zsh/
+│       └── ai.zsh              # Ollama host, opencode wrapper, Ctrl+, / Ctrl+. widgets, AI autosuggest
 ├── tmux/
 │   └── .tmux.conf
 ├── nvim/

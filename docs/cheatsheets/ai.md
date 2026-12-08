@@ -38,8 +38,8 @@ Ollama runs locally on native Linux (on the Windows host under WSL), opencode ne
 | `ai-chooser up` | Start Ollama on Windows if it is not reachable |
 | `ai-chooser down` | Stop Ollama on Windows |
 | `ai-chooser default MODEL` | Set the Ollama model MODEL as the opencode default, make ollama the active provider and reload opencode |
-| `ollama-ai active` | Print the model of the active provider (the loaded one for Ollama) |
-| `ollama-ai explain CMD` | Explain a shell command with the active model |
+| `ai active` | Print the model of the active provider (the loaded one for Ollama) |
+| `ai explain CMD` | Explain a shell command with the active model |
 | `opencode` | Start opencode; starts Ollama and preloads the configured model first |
 | `opencode run "PROMPT"` | One-shot prompt without the TUI |
 | `opencode service get` | Show the env of the opencode background service (Ollama host, web search) |

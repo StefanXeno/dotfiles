@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034 # the P_* variables are read by the scripts that source this file
-# Shared AI provider lookup for ai-chooser and ollama-ai. Sourced, never executed.
+# Shared AI provider lookup for ai-chooser and ai. Sourced, never executed.
 #
 # Providers come from a machine-local file (never committed: it holds endpoints and key names):
 #   ~/.config/ai/providers.local.json
@@ -115,7 +115,7 @@ ai_load() {
         return 1
     fi
     if [[ "$P_TYPE" == ollama && -z "$P_URL" ]]; then
-        # Normally exported by ollama.zsh. WSL2 NAT mode: the Windows host is the default gateway
+        # Normally exported by ai.zsh. WSL2 NAT mode: the Windows host is the default gateway
         # (changes after reboots); native Linux: Ollama runs locally.
         if [[ -z "${OLLAMA_HOST:-}" ]]; then
             if grep -qi microsoft /proc/version 2>/dev/null; then

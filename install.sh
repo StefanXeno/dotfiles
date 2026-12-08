@@ -58,7 +58,7 @@ declare -A TPM_PLUGIN_REFS=(
 )
 
 # Stow packages to install (= top-level directories in this repo)
-STOW_PACKAGES=(git zsh tmux starship mise nvim opencode lazygit claude btop fastfetch)
+STOW_PACKAGES=(git zsh shell-ai tmux starship mise nvim opencode lazygit claude btop fastfetch)
 # Desktop packages, stowed only where Hyprland is installed (not on WSL or servers)
 DESKTOP_STOW_PACKAGES=(hypr waybar ghostty walker swaync gtk qt6ct qt5ct kvantum kde fontconfig swayosd cava vesktop uwsm xcompose)
 
@@ -486,11 +486,11 @@ stow_dotfiles() {
     fi
 
     local bin_script
-    for bin_script in notify-send ai-chooser ollama-ai wt-settings claude-usage claude-automode tmux-ai-status hypr-nav hyprpm-sync hypr-look hypr-power hypr-autolock; do
+    for bin_script in zsh/bin/{notify-send,wt-settings,claude-usage,claude-automode,tmux-ai-status,hypr-nav,hyprpm-sync,hypr-look,hypr-power,hypr-autolock} shell-ai/bin/{ai,ai-chooser}; do
         # Only when needed: chmod fails with EPERM on files we do not own (rootless Docker maps
         # the host user to root, so the repo mount is not owned by the container user).
-        if [[ -f "$DOTFILES_DIR/zsh/bin/$bin_script" && ! -x "$DOTFILES_DIR/zsh/bin/$bin_script" ]]; then
-            chmod +x "$DOTFILES_DIR/zsh/bin/$bin_script"
+        if [[ -f "$DOTFILES_DIR/$bin_script" && ! -x "$DOTFILES_DIR/$bin_script" ]]; then
+            chmod +x "$DOTFILES_DIR/$bin_script"
         fi
     done
 
@@ -498,6 +498,10 @@ stow_dotfiles() {
     if command_exists Hyprland; then
         packages+=("${DESKTOP_STOW_PACKAGES[@]}")
     fi
+
+    # Links left behind by files that moved or were renamed in the repo (stow only manages
+    # files that still exist). Only dangling links that point into this repo are removed.
+    find "$HOME/bin" "$HOME/.zsh" -maxdepth 1 -xtype l -lname "*${DOTFILES_DIR##*/}/*" -delete 2>/dev/null || true
 
     for package in "${packages[@]}"; do
         info "Stowing: $package"

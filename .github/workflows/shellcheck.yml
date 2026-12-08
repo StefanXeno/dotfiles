@@ -6,9 +6,9 @@ on:
       - '**.sh'
       - '**.zsh'
       - 'zsh/bin/notify-send'
-      - 'zsh/bin/ai-chooser'
-      - 'zsh/bin/ollama-ai'
-      - 'zsh/bin/ai-lib.sh'
+      - 'shell-ai/bin/ai-chooser'
+      - 'shell-ai/bin/ai'
+      - 'shell-ai/bin/ai-lib.sh'
       - 'zsh/bin/claude-usage'
       - 'zsh/bin/claude-automode'
       - 'zsh/bin/tmux-ai-status'
@@ -26,9 +26,9 @@ on:
       - '**.sh'
       - '**.zsh'
       - 'zsh/bin/notify-send'
-      - 'zsh/bin/ai-chooser'
-      - 'zsh/bin/ollama-ai'
-      - 'zsh/bin/ai-lib.sh'
+      - 'shell-ai/bin/ai-chooser'
+      - 'shell-ai/bin/ai'
+      - 'shell-ai/bin/ai-lib.sh'
       - 'zsh/bin/claude-usage'
       - 'zsh/bin/claude-automode'
       - 'zsh/bin/tmux-ai-status'
@@ -60,8 +60,8 @@ jobs:
             zsh/.zsh/cheatsheets.zsh \
             zsh/.zsh/fzf.zsh \
             zsh/.zsh/k9s-functions.zsh \
-            zsh/.zsh/ollama.zsh \
+            shell-ai/.zsh/ai.zsh \
             zsh/.zsh/tmux.zsh
 
       - name: Run shellcheck on zsh/bin scripts
-        run: shellcheck -x zsh/bin/notify-send zsh/bin/ai-chooser zsh/bin/ollama-ai zsh/bin/ai-lib.sh zsh/bin/wt-settings zsh/bin/claude-usage zsh/bin/claude-automode zsh/bin/tmux-ai-status zsh/bin/hypr-nav zsh/bin/hyprpm-sync zsh/bin/hypr-look zsh/bin/hypr-power zsh/bin/hypr-autolock ai/sync ai/link-skills
+        run: shellcheck -x zsh/bin/notify-send shell-ai/bin/ai-chooser shell-ai/bin/ai shell-ai/bin/ai-lib.sh zsh/bin/wt-settings zsh/bin/claude-usage zsh/bin/claude-automode zsh/bin/tmux-ai-status zsh/bin/hypr-nav zsh/bin/hyprpm-sync zsh/bin/hypr-look zsh/bin/hypr-power zsh/bin/hypr-autolock ai/sync ai/link-skills

@@ -1,8 +1,8 @@
 # dotfiles
 
 Public GNU Stow dotfiles for Ubuntu (native and WSL2) and Arch / CachyOS: zsh + oh-my-zsh, tmux, starship, mise,
-git, Neovim, lazygit, opencode, a Hyprland desktop, plus a local AI layer (Ollama on localhost on native
-Linux, on the Windows host under WSL).
+git, Neovim, lazygit, opencode, a Hyprland desktop, plus a provider-agnostic AI layer for the shell
+(`shell-ai/`: local Ollama, on the Windows host under WSL, or any OpenAI-compatible server).
 
 ## Layout
 - Top-level directories are Stow packages mirroring `~/...`, listed in `install.sh`:
@@ -11,7 +11,8 @@ Linux, on the Windows host under WSL).
   new files or packages need a re-stow (`make stow`).
 - Not stowed: `docs/`, `test/`, `ai/`, `install.sh`, `windows-terminal/` (synced with
   `zsh/bin/wt-settings`) and the tooling files in the root.
-- `zsh/bin/*` ends up in `~/bin`; `zsh/.zsh/*.zsh` are the modules `zsh/.zshrc` loads.
+- `zsh/bin/*` and `shell-ai/bin/*` end up in `~/bin`; `zsh/.zsh/*.zsh` and `shell-ai/.zsh/ai.zsh` are the
+  modules `zsh/.zshrc` loads.
 
 ## Commands
 - `make lint` (shellcheck, shfmt, gitleaks on every file), `make secrets`, `make rules`,

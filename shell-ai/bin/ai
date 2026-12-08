@@ -3,34 +3,34 @@
 # model that is switched on, or the model of an OpenAI-compatible server.
 # Never loads a model: without an active model every command degrades gracefully.
 #
-#   ollama-ai active [FEATURE]    print the active model (exit 1 if none); FEATURE is one of
+#   ai active [FEATURE]    print the active model (exit 1 if none); FEATURE is one of
 #                                 opencode, explain, history, autosuggest
-#   ollama-ai explain CMD         print CMD, then stream an explanation (Ctrl+R preview)
-#   ollama-ai explain -q CMD      explanation only; exit 3 if no model is on (Ctrl+.)
-#   ollama-ai complete BUFFER     print a completion for BUFFER (zsh-autosuggestions);
+#   ai explain CMD         print CMD, then stream an explanation (Ctrl+R preview)
+#   ai explain -q CMD      explanation only; exit 3 if no model is on (Ctrl+.)
+#   ai complete BUFFER     print a completion for BUFFER (zsh-autosuggestions);
 #                                 recent commands are read from stdin
-#   ollama-ai bubble [--plain] WIDTH TITLE <text
+#   ai bubble [--plain] WIDTH TITLE <text
 #                                 draw text in a rounded, colored box (Ctrl+. / Ctrl+R)
 set -uo pipefail
 # No pathname expansion: word-splitting text like "du -sh *" must not glob.
 set -f
 
 HERE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
-# shellcheck source=zsh/bin/ai-lib.sh
+# shellcheck source=shell-ai/bin/ai-lib.sh
 source "$HERE/ai-lib.sh"
-OLLAMA_AI_LANG="${OLLAMA_AI_LANG:-English}"
+AI_LANG="${AI_LANG:-English}"
 # Answer budget: short commands get a compact answer, big ones (multi-line, long, many pipes)
 # may list more parts and use more tokens. Override via the environment.
-OLLAMA_AI_PARTS_SHORT="${OLLAMA_AI_PARTS_SHORT:-5}"
-OLLAMA_AI_PARTS_LONG="${OLLAMA_AI_PARTS_LONG:-14}"
-OLLAMA_AI_TOKENS_SHORT="${OLLAMA_AI_TOKENS_SHORT:-300}"
-OLLAMA_AI_TOKENS_LONG="${OLLAMA_AI_TOKENS_LONG:-1000}"
-OLLAMA_AI_LONG_CHARS="${OLLAMA_AI_LONG_CHARS:-120}" # commands longer than this count as "big"
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ollama-explain"
+AI_PARTS_SHORT="${AI_PARTS_SHORT:-5}"
+AI_PARTS_LONG="${AI_PARTS_LONG:-14}"
+AI_TOKENS_SHORT="${AI_TOKENS_SHORT:-300}"
+AI_TOKENS_LONG="${AI_TOKENS_LONG:-1000}"
+AI_LONG_CHARS="${AI_LONG_CHARS:-120}" # commands longer than this count as "big"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ai-explain"
 # Bump when the explain prompt/format changes: it is part of the cache key, so old answers are skipped.
 PROMPT_VERSION=8
-# Aliases / functions of the interactive shell, written by ollama.zsh (this script cannot see them).
-CONTEXT_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ollama-context"
+# Aliases / functions of the interactive shell, written by ai.zsh (this script cannot see them).
+CONTEXT_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ai-context"
 # Card height bookkeeping: rows printed so far, and the height to pad the card to (0 = no padding).
 ROW_COUNT=0
 PAD_TO=0
@@ -66,7 +66,7 @@ fi
 # instead of the 5m default. OpenAI-compatible server: the configured model, keep_alive -1 (unused).
 # A dead provider (not installed, stopped, a host that drops packets) would cost a connect timeout on
 # every prompt, status refresh and keystroke. Remember "down" for a few seconds instead.
-DOWN_FLAG="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ollama-down"
+DOWN_FLAG="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ai-down"
 DOWN_TTL=5
 
 mark_down() {
@@ -498,12 +498,12 @@ cmd_explain() {
     local cmd="${1:-}" active model keep key cache tmp parts tokens pipes prompt
     # Big command: several lines, very long, or a long pipeline.
     pipes="${cmd//[^|]/}"
-    if (($(wc -l <<<"$cmd") > 1 || ${#cmd} > OLLAMA_AI_LONG_CHARS || ${#pipes} >= 3)); then
-        parts=$OLLAMA_AI_PARTS_LONG
-        tokens=$OLLAMA_AI_TOKENS_LONG
+    if (($(wc -l <<<"$cmd") > 1 || ${#cmd} > AI_LONG_CHARS || ${#pipes} >= 3)); then
+        parts=$AI_PARTS_LONG
+        tokens=$AI_TOKENS_LONG
     else
-        parts=$OLLAMA_AI_PARTS_SHORT
-        tokens=$OLLAMA_AI_TOKENS_SHORT
+        parts=$AI_PARTS_SHORT
+        tokens=$AI_TOKENS_SHORT
     fi
     command_context "$cmd"
     local width
@@ -540,7 +540,7 @@ cmd_explain() {
         bubble_top "$width" "$model"
         bubble_command "$width" "$cmd"
     fi
-    key="$(printf '%s\0%s\0%s\0%s\0%s' "$PROMPT_VERSION" "$parts/$tokens" "$P_NAME/$model" "$OLLAMA_AI_LANG" "$cmd$CTX_MODEL" | sha1sum | cut -c1-40)"
+    key="$(printf '%s\0%s\0%s\0%s\0%s' "$PROMPT_VERSION" "$parts/$tokens" "$P_NAME/$model" "$AI_LANG" "$cmd$CTX_MODEL" | sha1sum | cut -c1-40)"
     cache="$CACHE_DIR/$key"
     if [[ -f "$cache" ]]; then
         if $quiet; then
@@ -559,7 +559,7 @@ cmd_explain() {
     # The header (model, command) shows at once; the rows follow when the answer is complete,
     # because aligning the parts needs all of them. fzf kills us on focus change.
     generate "$model" "$keep" true \
-        "You explain shell commands to an experienced Linux user. Answer in $OLLAMA_AI_LANG, plain text, no markdown, no bullets. Format: first one short summary sentence. Only if the command deletes, overwrites or changes something irreversibly, add an empty line and one line starting with ⚠ that names the risk, directly after the summary and before the parts. Otherwise there is no ⚠ line at all; changing the directory or only listing/reading is no risk. Write the warning text on the same line as the ⚠. Then an empty line. Then at most $parts lines for the important parts (flags, pipes, side effects, and for scripts the main steps in order); each line starts with two spaces, then the part, then two spaces, then a short meaning, e.g. '  -r  recursive'. Nothing after the parts. The user's shell is zsh with AUTO_CD: typing only the path of a directory changes into it. If the message has a context section about the user's own aliases, functions or a directory, use it: say what the shortcut expands to, then explain the expanded command; for a bare directory say that it changes into it and what the directory holds." \
+        "You explain shell commands to an experienced Linux user. Answer in $AI_LANG, plain text, no markdown, no bullets. Format: first one short summary sentence. Only if the command deletes, overwrites or changes something irreversibly, add an empty line and one line starting with ⚠ that names the risk, directly after the summary and before the parts. Otherwise there is no ⚠ line at all; changing the directory or only listing/reading is no risk. Write the warning text on the same line as the ⚠. Then an empty line. Then at most $parts lines for the important parts (flags, pipes, side effects, and for scripts the main steps in order); each line starts with two spaces, then the part, then two spaces, then a short meaning, e.g. '  -r  recursive'. Nothing after the parts. The user's shell is zsh with AUTO_CD: typing only the path of a directory changes into it. If the message has a context section about the user's own aliases, functions or a directory, use it: say what the shortcut expands to, then explain the expanded command; for a bare directory say that it changes into it and what the directory holds." \
         "$prompt" "{\"temperature\":0.2,\"num_predict\":$tokens}" \
         | jq --unbuffered -j '.response // empty' | tee "$tmp" \
         | if $quiet; then cat; else bubble_body "$width"; fi
@@ -612,7 +612,7 @@ case "${1:-}" in
         cmd_bubble "$@"
         ;;
     *)
-        echo "usage: ollama-ai active | explain CMD | complete BUFFER [CWD] <history" >&2
+        echo "usage: ai active | explain CMD | complete BUFFER [CWD] <history" >&2
         exit 2
         ;;
 esac

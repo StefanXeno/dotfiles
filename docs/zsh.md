@@ -75,7 +75,7 @@ Update them by bumping `OMZ_CUSTOM_PLUGIN_REFS` and re-running `install.sh`.
 
 On native Linux Ollama runs **locally** (systemd service `ollama`, `localhost:11434`); under WSL it runs on the
 **Windows host** (exposed to the network). [opencode](https://opencode.ai) runs next to the shell.
-`ollama.zsh` exports `OLLAMA_HOST`: `127.0.0.1` on native Linux, the WSL2 NAT default gateway under WSL (it
+`ai.zsh` exports `OLLAMA_HOST`: `127.0.0.1` on native Linux, the WSL2 NAT default gateway under WSL (it
 changes after reboots).
 
 | Keys / Command | Action |
@@ -124,15 +124,15 @@ The active provider serves every AI request: opencode, the `Ctrl+.` and `Ctrl+R`
 
 Uses the active provider (never loads an Ollama model) and keeps the model's keep-alive:
 
-- **Ctrl+R preview** — `ollama-ai explain` streams an explanation of the focused command into a rounded, colored box (cached in `~/.cache/dotfiles/ollama-explain`).
+- **Ctrl+R preview** — `ai explain` streams an explanation of the focused command into a rounded, colored box (cached in `~/.cache/dotfiles/ai-explain`).
 - **Ctrl+.** — explains the current command line: a spinner runs behind the cursor while the answer streams uncolored below the prompt (`zle -M` prints escape codes raw), then the colored box is printed into the scrollback; any key cancels. Without an active model it says so behind the cursor.
-- **Autosuggestions** — `ZSH_AUTOSUGGEST_STRATEGY=(history ollama)`: when history has no match, the model completes the line from this session's recent commands (debounced, async, cancelled on the next key).
+- **Autosuggestions** — `ZSH_AUTOSUGGEST_STRATEGY=(history ai)`: when history has no match, the model completes the line from this session's recent commands (debounced, async, cancelled on the next key).
 - **opencode web search** — `OPENCODE_ENABLE_EXA=1` enables the `websearch` tool (Exa, no API key; queries leave the machine). The wrapper syncs it and `OLLAMA_HOST` into the opencode background service env.
-- `OLLAMA_AI_LANG` sets the explanation language (default English).
-- **Your shortcuts** — `ollama.zsh` writes your aliases and the functions from `~/.zsh/` / `~/.zshrc*` to `~/.cache/dotfiles/ollama-context/` (once after the first prompt, and before every `Ctrl+.`). `ollama-ai` looks up the first word of every command in a pipeline/list there, plus `git` aliases from `.gitconfig`, and hands the definitions to the model. The card shows them as `↳ alias lg → lazygit`. Typing only a directory name is understood as zsh `AUTO_CD` (`cd`), together with a short listing of the directory.
+- `AI_LANG` sets the explanation language (default English).
+- **Your shortcuts** — `ai.zsh` writes your aliases and the functions from `~/.zsh/` / `~/.zshrc*` to `~/.cache/dotfiles/ai-context/` (once after the first prompt, and before every `Ctrl+.`). `ai` looks up the first word of every command in a pipeline/list there, plus `git` aliases from `.gitconfig`, and hands the definitions to the model. The card shows them as `↳ alias lg → lazygit`. Typing only a directory name is understood as zsh `AUTO_CD` (`cd`), together with a short listing of the directory.
 - **Ctrl+R layout** — the preview sits below the list and takes the space left after `FZF_HISTORY_LIST_ROWS` list rows (default 10), but never more than half of the screen (and at least 8 rows); the card is drawn exactly that tall and as wide as the pane. The header and command appear at once, the explanation when the model is done.
 - **Usage and model in tmux** — inside tmux the starship prompt hides the Claude usage (`✻ 23% 3h03m`) and the loaded Ollama model; the tmux status bar shows them instead (`zsh/bin/tmux-ai-status`, appended to `status-right` after the Dracula theme). Each part appears only while it exists: no Claude window with usage, no loaded model, no segment (and no empty colored block).
-- **Answer size** — short commands get up to 5 parts / 300 tokens; "big" ones (several lines, more than 120 characters, or 3+ pipes) get up to 14 parts / 1000 tokens. Tune with `OLLAMA_AI_PARTS_SHORT`, `OLLAMA_AI_PARTS_LONG`, `OLLAMA_AI_TOKENS_SHORT`, `OLLAMA_AI_TOKENS_LONG` and `OLLAMA_AI_LONG_CHARS` (e.g. in `~/.zshrc.local`).
+- **Answer size** — short commands get up to 5 parts / 300 tokens; "big" ones (several lines, more than 120 characters, or 3+ pipes) get up to 14 parts / 1000 tokens. Tune with `AI_PARTS_SHORT`, `AI_PARTS_LONG`, `AI_TOKENS_SHORT`, `AI_TOKENS_LONG` and `AI_LONG_CHARS` (e.g. in `~/.zshrc.local`).
 
 ### Ctrl+, key path
 
@@ -140,7 +140,7 @@ Terminals do not send distinct sequences for `Ctrl+,` / `Ctrl+.`, and Windows Te
 
 1. **Windows Terminal** ([`windows-terminal/settings.json`](../windows-terminal/settings.json), action `User.sendInput.AiChooser`) sends CSI-u `\e[44;5u` instead of opening *Settings*.
 2. **tmux** parses it as `C-,` and would only pass `,` to the pane, so it re-sends the full sequence (`send-keys`).
-3. **zsh**: `ollama.zsh` binds `\e[44;5u` to a zle widget that runs `ai-chooser` inline (like `Ctrl+T`).
+3. **zsh**: `ai.zsh` binds `\e[44;5u` to a zle widget that runs `ai-chooser` inline (like `Ctrl+T`).
 
 ## Windows Terminal settings
 

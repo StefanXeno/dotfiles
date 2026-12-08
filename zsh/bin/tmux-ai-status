@@ -14,7 +14,7 @@ HERE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 usage="$("$HERE/claude-usage" show --terminal 2>/dev/null)"
 # Not while the Waybar pill shows the model (Hyprland)
 model=""
-"$HERE/waybar-shows" ai-model || model="$("$HERE/ollama-ai" active 2>/dev/null)"
+"$HERE/waybar-shows" ai-model || model="$("$HOME/bin/ai" active 2>/dev/null)"
 
 out=""
 # '#' starts a tmux format sequence, so literal ones in the text are doubled.

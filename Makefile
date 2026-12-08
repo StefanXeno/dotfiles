@@ -1,5 +1,5 @@
 # Dev shortcuts for this repo. Tools (pre-commit, gitleaks, shellcheck, shfmt) come from mise.
-SHELL_FILES := install.sh ai/sync ai/link-skills $(wildcard test/*.sh) zsh/bin/notify-send zsh/bin/ai-chooser zsh/bin/ollama-ai zsh/bin/ai-lib.sh zsh/bin/wt-settings zsh/bin/claude-usage zsh/bin/claude-automode zsh/bin/tmux-ai-status zsh/bin/hypr-nav zsh/bin/hyprpm-sync zsh/bin/hypr-look zsh/bin/hypr-power zsh/bin/hypr-clipboard zsh/bin/hypr-nightlight zsh/bin/hypr-autolock
+SHELL_FILES := install.sh ai/sync ai/link-skills $(wildcard test/*.sh) zsh/bin/notify-send shell-ai/bin/ai-chooser shell-ai/bin/ai shell-ai/bin/ai-lib.sh zsh/bin/wt-settings zsh/bin/claude-usage zsh/bin/claude-automode zsh/bin/tmux-ai-status zsh/bin/hypr-nav zsh/bin/hyprpm-sync zsh/bin/hypr-look zsh/bin/hypr-power zsh/bin/hypr-clipboard zsh/bin/hypr-nightlight zsh/bin/hypr-autolock
 STOW_PACKAGES := $(shell sed -n 's/^STOW_PACKAGES=(\(.*\))/\1/p' install.sh)
 # Desktop packages only where Hyprland is installed (same rule as install.sh)
 STOW_PACKAGES += $(if $(shell command -v Hyprland),$(shell sed -n 's/^DESKTOP_STOW_PACKAGES=(\(.*\))/\1/p' install.sh))
@@ -24,6 +24,7 @@ secrets: ## Scan the full git history and the working tree for secrets
 	gitleaks dir --redact --no-banner .
 
 stow: ## Re-stow all packages listed in install.sh
+	@find "$$HOME/bin" "$$HOME/.zsh" -maxdepth 1 -xtype l -lname "*$(notdir $(CURDIR))/*" -delete 2>/dev/null || true
 	@for p in $(STOW_PACKAGES); do echo "stow $$p"; stow --no-folding -d "$(CURDIR)" -t "$$HOME" "$$p"; done
 	@ai/link-skills
 
