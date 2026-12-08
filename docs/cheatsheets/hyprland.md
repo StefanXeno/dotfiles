@@ -42,7 +42,7 @@
 |---|---|---|
 | Resize mode | `Super` + `A`, then `r` | `h`/`j`/`k`/`l` or arrows resize the window; `Esc` or `Enter` leaves |
 | Zoom | `Super` + `A`, then `z` | Maximize the window with the bar visible (toggle) |
-| Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot or shut down |
+| Power menu | `Super` + `A`, then `p` | Lock, log out, suspend, reboot, reboot to EAC (anti-cheat games) or shut down |
 | Switch look | `Super` + `A`, then `t` | Pick a desktop look (only prism for now); the lock screen uses its wallpaper |
 | Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor; its slideshow (waypaperd, started at login) changes it on a timer; the images live only locally in `~/.config/hypr/wallpapers` |
 | VPN | `Super` + `A`, then `v` | Pick a WireGuard tunnel to connect or disconnect |
@@ -107,7 +107,7 @@
 | VPN | Click the shield in Waybar | Click lists the WireGuard tunnels, a click on one connects or disconnects it; right-click switches on/off at once; green while connected |
 | Calendar | Click the clock in Waybar | Opens a calendar with week numbers, click again, Escape or click outside to close; arrows or scrolling change the month, a click on the month goes back to today |
 | Media | Click the track in Waybar | Click play/pause, right-click next, middle-click previous, scroll seeks |
-| Power | Click the power button in Waybar | Lock, log out, suspend, reboot or shut down |
+| Power | Click the power button in Waybar | Lock, log out, suspend, reboot, reboot to EAC (anti-cheat games) or shut down |
 
 ## Commands
 

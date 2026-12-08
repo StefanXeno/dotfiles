@@ -1,21 +1,36 @@
 #!/usr/bin/env bash
-# Power menu: lock, log out, suspend, reboot or shut down. Opened by the power button in Waybar
-# and by Super + A, then p (hypr/.config/hypr/config/binds.lua).
+# Power menu: lock, log out, suspend, reboot, reboot into the CachyOS EAC entry (anti-cheat games,
+# only with eac-setup installed) or shut down. Opened by the power button in Waybar and by
+# Super + A, then p (hypr/.config/hypr/config/binds.lua).
 set -uo pipefail
 
-LOCK=$'\uf023  Lock'
-LOGOUT=$'\uf2f5  Log out'
-SUSPEND=$'\uf186  Suspend'
-REBOOT=$'\uf2f9  Reboot'
-POWEROFF=$'\uf011  Shut down'
+LOCK=$'\uf023   Lock'
+LOGOUT=$'\uf2f5   Log out'
+SUSPEND=$'\uf186   Suspend'
+REBOOT=$'\uf2f9   Reboot'
+EAC=$'\U000f0297   Reboot to EAC'
+POWEROFF=$'\uf011   Shut down'
 
-choice="$(printf '%s\n' "$LOCK" "$LOGOUT" "$SUSPEND" "$REBOOT" "$POWEROFF" \
-    | walker --dmenu --placeholder "Power")" || exit 0
+entries=("$LOCK" "$LOGOUT" "$SUSPEND" "$REBOOT")
+[ -x /usr/bin/eac-setup ] && entries+=("$EAC")
+entries+=("$POWEROFF")
+
+# Narrower than the launcher: the labels are short
+choice="$(printf '%s\n' "${entries[@]}" | walker --dmenu --width 420 --placeholder "Power")" || exit 0
 
 case "$choice" in
     "$LOCK") exec hyprlock ;;
     "$LOGOUT") exec uwsm stop ;;
     "$SUSPEND") exec systemctl suspend ;;
     "$REBOOT") exec systemctl reboot ;;
+    # Sets BootNext to the CachyOS-signed systemd-boot and reboots once; needs root, so polkit asks
+    # for the password (126: dialog dismissed)
+    "$EAC")
+        pkexec /usr/bin/eac-setup boot
+        status=$?
+        if [ "$status" -ne 0 ] && [ "$status" -ne 126 ]; then
+            notify-send -u critical "Reboot to EAC failed" "eac-setup boot exited with $status"
+        fi
+        ;;
     "$POWEROFF") exec systemctl poweroff ;;
 esac

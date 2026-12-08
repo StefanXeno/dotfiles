@@ -104,7 +104,7 @@
     "on-click": "swaync-client -t -sw",
     "on-click-right": "swaync-client -d -sw"
   },
-  // Power menu: lock, log out, suspend, reboot, shut down (zsh/bin/hypr-power)
+  // Power menu: lock, log out, suspend, reboot, reboot to EAC, shut down (zsh/bin/hypr-power)
   "custom/power": {
     "format": "\uf011",
     "tooltip-format": "Power menu",
