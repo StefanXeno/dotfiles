@@ -18,6 +18,11 @@
   --bg-selected: rgb(189, 147, 249);
   --border: 2px solid var(--noti-border-color);
   --border-radius: 10px;
+  /* The frame of the Waybar popup cards (waybar/scripts/popup.py) and of the focused window:
+     purple, pink, cyan from the top left to the bottom right, with a soft purple glow */
+  --frame-gradient: linear-gradient(to bottom right, rgb(189, 147, 249), rgb(255, 121, 198), rgb(139, 233, 253));
+  --frame-fill: linear-gradient(rgb(40, 42, 54), rgb(40, 42, 54));
+  --frame-glow: 0 0 12px rgba(189, 147, 249, 0.35);
 }
 
 /* Mona Sans for the text like the rest of the desktop (GTK, fontconfig); the Nerd Font as fallback
@@ -26,12 +31,65 @@
   font-family: "Mona Sans", "MonaspiceNe Nerd Font";
 }
 
-/* Critical notifications (failed VPN connect, ...) stand out with a red border */
-.notification-row .notification-background .notification.critical {
-  border: 2px solid rgb(255, 85, 85);
+/* Notifications and the panel wear the popup card frame. GTK cannot round a border-image, so the
+   frame is two background layers: the opaque fill inside the border (padding-box) over the
+   gradient, which shows only under the transparent 2px border (border-box). The radius rounds
+   both. Room for the glow comes from the padding around each notification (6px 12px, swaync
+   default). */
+.notification-row .notification-background .notification,
+.control-center {
+  border: 2px solid transparent;
+  background-color: transparent;
+  background-image: var(--frame-fill), var(--frame-gradient);
+  background-clip: padding-box, border-box;
+  background-origin: padding-box, border-box;
+  box-shadow: var(--frame-glow);
 }
 
-/* The panel gets the same frame as the notifications and the Waybar calendar popup */
-.control-center {
-  border: var(--border);
+/* Critical notifications (failed VPN connect, ...) get the frame and glow in red */
+.notification-row .notification-background .notification.critical {
+  background-image: var(--frame-fill), linear-gradient(rgb(255, 85, 85), rgb(255, 85, 85));
+  box-shadow: 0 0 12px rgba(255, 85, 85, 0.35);
+}
+
+/* The age ("now", "5 min") is secondary: small and dim next to the bold title. swaync has no app
+   name label, so the age is all the header it can show. */
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-size: 12px;
+  font-weight: normal;
+  color: rgba(248, 248, 242, 0.6);
+}
+
+/* Time left before a popup closes: a thin purple line along the bottom edge that runs out with the
+   timeout of config.json (normal 6 s, low 4 s; critical ones stay and get none). Popups only
+   (notificationwindow), not the panel. swaync does not tell CSS about its timer: the line starts
+   when the popup appears and pauses while hovered, while swaync starts the full timeout again
+   once the pointer leaves, so after a hover it runs out early. */
+@keyframes timeout-line {
+  from {
+    background-size: 100% 2px, auto, auto;
+  }
+
+  to {
+    background-size: 0% 2px, auto, auto;
+  }
+}
+
+notificationwindow .notification-row .notification-background .notification.normal,
+notificationwindow .notification-row .notification-background .notification.low {
+  background-image: linear-gradient(rgb(189, 147, 249), rgb(189, 147, 249)), var(--frame-fill), var(--frame-gradient);
+  background-clip: padding-box, padding-box, border-box;
+  background-origin: padding-box, padding-box, border-box;
+  background-repeat: no-repeat;
+  background-position: left bottom, 0 0, 0 0;
+  background-size: 0% 2px, auto, auto;
+  animation: timeout-line 6s linear;
+}
+
+notificationwindow .notification-row .notification-background .notification.low {
+  animation-duration: 4s;
+}
+
+notificationwindow .notification-row:hover .notification-background .notification {
+  animation-play-state: paused;
 }

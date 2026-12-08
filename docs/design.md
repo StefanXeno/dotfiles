@@ -19,8 +19,8 @@ Dracula (https://draculatheme.com/contribute). The palette lives in
 | Surface | `#44475a` | Sliders, hover, inactive window border |
 | Text | `#f8f8f2` | All text |
 | Dim text | text at 60 % | Secondary text: paused track, inactive network, VPN off. Keeps at least 4.3:1 on surfaces |
-| Accent | `#bd93f9` (purple) | Focus: selection, notification frame, workspace shown on the other monitor, glow of the focused window |
-| Border gradient | purple → pink `#ff79c6` → cyan `#8be9fd`, 45° | Border of the focused window and of popup cards; fill of the active workspace and the clock (the bar's only two filled accents) |
+| Accent | `#bd93f9` (purple) | Focus: selection, workspace shown on the other monitor, glow of the focused window and of cards, the time-left line of notifications |
+| Border gradient | purple → pink `#ff79c6` → cyan `#8be9fd`, 45° | Border of the focused window, of popup cards, notifications and the notification center (`swaync/style.css`); fill of the active workspace and the clock (the bar's only two filled accents) |
 | Status | green `#50fa7b`, orange `#ffb86c`, red `#ff5555` | Running / connected, warning, critical or failed |
 | Claude | `#d97757` | Claude usage pill, as in the tmux status bar |
 
@@ -52,7 +52,7 @@ stays installed: fontconfig falls back to it.
 | Inner radius | 6 px | Elements inside a rounded surface: bar segments, workspace buttons, the clock, launcher items and search, calendar days |
 | Gaps | 6 px inside, 14 px outside | Between windows and to the screen edges; floating Dolphin keeps the outer gap |
 | Border | 2 px | Focused window: gradient; other windows: surface color |
-| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards the same purple glow | None under the bar (with the bar blur it made its bottom edge look heavier) |
+| Shadow | Focused window: purple glow (range 20, `#bd93f9` at 35 %); other windows black at 27 %; popup cards, notifications and the notification center the same purple glow (critical notifications in red) | None under the bar (with the bar blur it made its bottom edge look heavier) |
 | Opacity | Every window opaque, Ghostty included (`background-opacity = 1`) | Blur only shows behind layers (bar, launcher, notifications) |
 | Dimming | 6 % on inactive windows | Light on purpose: GTK already fades inactive header bars |
 
@@ -96,6 +96,16 @@ a second click on the pill. One popup at a time; data is read once a second only
 GPU and network graphs: `waybar-stats.service` (`scripts/stats-history.py`) keeps their last minute in
 `$XDG_RUNTIME_DIR/waybar-stats.json`, so the graphs open full.
 A click on an empty part of the bar does not close it (the bar is a separate layer).
+
+## Notifications (swaync)
+
+420 px wide, top right under the bar. Each notification and the notification center wear the
+popup card frame (gradient border, purple glow; red for critical ones), drawn as two background
+layers because GTK cannot round a border-image. The age next to the title is small and dim. A thin
+purple line along the bottom edge runs out with the timeout (6 s, low 4 s); critical ones stay
+until closed and have none. swaync has no app name label and no timer that CSS can see: the line is
+a CSS animation and runs out early after a hover.
+
 
 ## Tray on one monitor
 
