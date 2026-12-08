@@ -14,8 +14,14 @@ set -uo pipefail
 ICON="󰖂"
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}"
 
-tunnels() { nmcli -t -f NAME,TYPE connection show | awk -F: '$2 == "wireguard" { print $1 }'; }
-active() { nmcli -t -f NAME,TYPE connection show --active | awk -F: '$2 == "wireguard" { print $1 }'; }
+# nmcli -t escapes ":" and "\" in values with a backslash: TYPE first, so the name is the rest of
+# the line after the first ":", then unescaped
+wireguard_names() { awk '/^wireguard:/ { sub(/^wireguard:/, ""); print }' | sed -E 's/\\(.)/\1/g'; }
+tunnels() { nmcli -t -f TYPE,NAME connection show | wireguard_names; }
+active() { nmcli -t -f TYPE,NAME connection show --active | wireguard_names; }
+
+# Waybar line; jq escapes tunnel names with quotes or backslashes
+module() { jq -cn --arg text "$ICON" --arg tooltip "$1" --arg class "$2" '{$text, $tooltip, $class}'; }
 
 switch() {
     local name="$1"
@@ -35,9 +41,9 @@ cmd_status() {
     while true; do
         up="$(active | paste -sd ' ')"
         if [[ -n "$up" ]]; then
-            printf '{"text": "%s", "tooltip": "VPN connected: %s\\nClick: tunnels, right click: off", "class": "up"}\n' "$ICON" "$up"
+            module "VPN connected: $up"$'\n'"Click: tunnels, right click: off" up
         else
-            printf '{"text": "%s", "tooltip": "VPN off\\nClick: tunnels, right click: on", "class": "down"}\n' "$ICON"
+            module "VPN off"$'\n'"Click: tunnels, right click: on" down
         fi
         if [[ "$up" != "$last" ]] && flock -n "$lock_fd"; then
             if [[ -n "$up" ]]; then

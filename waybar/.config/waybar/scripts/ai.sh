@@ -12,7 +12,8 @@ set -uo pipefail
 json() {
     local text=""
     [[ -n "$3" ]] && text="<span color='$2'>$1</span> $3"
-    printf '{"text": "%s", "tooltip": "%s", "class": "%s"}\n' "$text" "$4" "${5:-}"
+    # jq escapes quotes and backslashes in the values
+    jq -cn --arg text "$text" --arg tooltip "$4" --arg class "${5:-}" '{$text, $tooltip, $class}'
 }
 
 case "${1:-}" in
@@ -34,7 +35,6 @@ case "${1:-}" in
     model)
         touch "${XDG_RUNTIME_DIR:-/tmp}/waybar-ai-model"
         model="$("$HOME/bin/ollama-ai" active 2>/dev/null)"
-        model="${model//\"/}"
         json "󰧑" "#bd93f9" "$model" "Local AI model loaded in Ollama"
         ;;
     *)
