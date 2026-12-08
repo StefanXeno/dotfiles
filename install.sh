@@ -119,6 +119,10 @@ backup_stow_conflicts() {
     while IFS= read -r src_file; do
         local rel_path="${src_file#"$package_dir/"}"
         local target="$HOME/$rel_path"
+        # Stow's default ignore list: these never become links, so there is nothing to back up.
+        case "$rel_path" in
+            README.* | LICENSE.* | COPYING) continue ;;
+        esac
         backup_if_exists "$target"
     done < <(find "$package_dir" -type f)
 }
