@@ -10,7 +10,7 @@ $XDG_RUNTIME_DIR/waybar-stats.json (tmpfs, gone after logout) once a second:
 
 Runs as the user unit waybar-stats.service (started by the Hyprland autostart). Cheap on purpose:
 /proc/stat for the CPU and one long-running "nvidia-smi -lms" for the GPU instead of starting
-nvidia-smi every second. Without nvidia-smi the GPU list stays empty.
+nvidia-smi every second. Without nvidia-smi, or once it ends, the GPU list stays empty.
 """
 import ctypes
 import glob
@@ -97,6 +97,8 @@ def main():
                 line = gpu_proc.stdout.readline()
                 if not line:  # nvidia-smi ended (driver update, ...): go on with the CPU only
                     selector.unregister(gpu_proc.stdout)
+                    # Drop its last value and history, else the card shows a flat line of an old load
+                    gpu_now, gpu = None, []
                     break
                 try:
                     gpu_now = float(line.strip())
