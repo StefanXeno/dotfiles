@@ -31,6 +31,12 @@ Qt apps use Kvantum `Dracula-Solid` with two local changes: the window and base 
 Dracula background (the theme ships a darker `#1e1f29`), and the focus frame is a solid line
 instead of dashes, as in `gtk/.config/gtk-4.0/gtk.css`.
 
+One cursor everywhere: Bibata-Modern-Ice (white, rounded), 24 px. Hyprland reads it as hyprcursor
+theme, X11 apps and Steam games as XCursor theme (`uwsm/.config/uwsm/env`), GTK from its settings
+files, xsettingsd and gsettings (`install.sh`); `gtk/.icons/default` is the fallback for apps that
+ignore all of these. A theme without hyprcursor files (Dracula-cursors) made Hyprland fall back to
+another one, so windows and X11 apps showed two different cursors.
+
 ## Typography
 
 | Role | Font | Size | Files |

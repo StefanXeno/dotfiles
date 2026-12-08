@@ -1,0 +1,6 @@
+# Fallback cursor theme for apps that ignore XCURSOR_THEME (games in the Steam runtime, some X11
+# apps): the same cursor as everywhere else (uwsm/env, gtk settings, xsettingsd)
+[Icon Theme]
+Name=Default
+Comment=Default Cursor Theme
+Inherits=Bibata-Modern-Ice

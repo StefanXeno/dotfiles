@@ -532,20 +532,21 @@ link_ai_skills() {
 # ---------- 7b2. Desktop theme ----------
 
 # GTK apps read the theme from dconf (gsettings), which stow cannot manage. The theme packages
-# (Dracula GTK, icons, cursors) come from atlas-setup. Only where Hyprland is installed.
+# (Dracula GTK and icons) come from atlas-setup; the Bibata-Modern-Ice cursor (with its hyprcursor
+# files) lives in ~/.local/share/icons, installed by hand. Only where Hyprland is installed.
 configure_desktop_theme() {
     if ! command_exists Hyprland || ! command_exists gsettings; then
         return
     fi
     section "Desktop Theme"
     local key value
-    for key in gtk-theme:Dracula icon-theme:Dracula cursor-theme:Dracula-cursors color-scheme:prefer-dark \
+    for key in gtk-theme:Dracula icon-theme:Dracula cursor-theme:Bibata-Modern-Ice color-scheme:prefer-dark \
         "font-name:Mona Sans 11" "document-font-name:Mona Sans 11" "monospace-font-name:MonaspiceNe Nerd Font 11"; do
         value="${key#*:}"
         key="${key%%:*}"
         gsettings set org.gnome.desktop.interface "$key" "$value"
     done
-    log "GTK theme, icons and cursor set to Dracula, interface font to Mona Sans."
+    log "GTK theme and icons set to Dracula, cursor to Bibata-Modern-Ice, interface font to Mona Sans."
 }
 
 # Firefox opens links and local HTML files (xdg-open, other apps). Chrome registers itself for
