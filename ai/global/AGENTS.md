@@ -29,7 +29,8 @@ add to them and win where they are more specific.
 
 ## Git
 - Commit finished, verified work on your own, in sensible focused commits (one concern each;
-  several small ones rather than one big one). Do not push unless I ask. In repos I don't own
+  several small ones rather than one big one). Do not push unless I ask; in a repo without a remote,
+  do not ask or offer to push at all. In repos I don't own
   (third-party clones), commit nothing and open no issues or PRs unless I ask; follow their rules.
 - Commits are signed: never bypass signing or hooks. Stage explicit paths and look at
   `git status` first: changes you did not make are not yours to commit.
