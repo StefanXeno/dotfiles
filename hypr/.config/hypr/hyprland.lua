@@ -14,7 +14,7 @@ if local_file then
     local_file:close()
     dofile(local_config)
 end
--- Publish the primary monitor for tools outside Hyprland: hypr-look shows the Waybar tray only
+-- Publish the primary monitor for tools outside Hyprland: hypr-look shows the Waybar tray pill only
 -- there. A "desc:" rule becomes the bare description, which Waybar's "output" also matches.
 local primary_file = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/hypr-primary-monitor"
 local primary = (PRIMARY_MONITOR or ""):gsub("^desc:", "")

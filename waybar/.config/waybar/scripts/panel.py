@@ -1,9 +1,10 @@
 #!/usr/bin/python3
 """Detail popups for the Waybar pills: "cpu", "ram", "gpu" and "net" show a card with more
 numbers, "audio" a mixer (output device, master volume, one slider per app, microphone), "vpn" the
-WireGuard tunnels to switch, "media" the player controls (seek, volume, switching players).
+WireGuard tunnels to switch, "media" the player controls (seek, volume, switching players) and
+"tray" the tray apps with their menus.
 
-    panel.py cpu|ram|gpu|net|audio|vpn|media
+    panel.py cpu|ram|gpu|net|audio|vpn|media|tray
 
 A click on a pill opens its card, a second click on the same pill closes it; a click on another
 pill swaps the card. Escape or a click outside closes it too (popup.py); moving the mouse away
@@ -17,6 +18,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -33,12 +35,13 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango, PangoCairo  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo  # noqa: E402
 
 import media  # noqa: E402  (scripts/media.py: the players and their cover cache)
 import popup  # noqa: E402  (scripts/popup.py: one popup at a time, closes on a click outside)
+import tray  # noqa: E402  (scripts/tray.py: the tray items)
 
-KINDS = ("cpu", "ram", "gpu", "net", "audio", "vpn", "media")
+KINDS = ("cpu", "ram", "gpu", "net", "audio", "vpn", "media", "tray")
 CLASS = "waybar-panel"
 GLib.set_prgname(CLASS)  # the Wayland app id (Hyprland's window class)
 
@@ -60,13 +63,14 @@ CSS = b"""
     .val { font-family: "MonaspiceNe Nerd Font"; font-feature-settings: "tnum"; }
     .procs { border-top: 1px solid rgba(248, 248, 242, 0.08); padding-top: 8px; margin-top: 8px; }
     .icon { font-family: "MonaspiceNe Nerd Font Propo"; min-width: 20px; }
-    button.device, button.mute, button.tunnel, button.control {
+    button.device, button.mute, button.tunnel, button.control, button.entry {
         min-height: 0; min-width: 0; padding: 6px; border: none; border-radius: 6px;
         background: none; box-shadow: none; outline: none;
     }
     /* pressed looks like hover: the theme's pressed style moved the icon off center */
     button.device:hover, button.device:active, button.mute:hover, button.mute:active,
-    button.tunnel:hover, button.tunnel:active, button.control:hover, button.control:active {
+    button.tunnel:hover, button.tunnel:active, button.control:hover, button.control:active,
+    button.entry:hover, button.entry:active {
         background: #44475a; border: none; box-shadow: none; outline: none; padding: 6px;
     }
     /* Media: the track, the transport buttons and the big play button in the clock's gradient */
@@ -82,6 +86,13 @@ CSS = b"""
     }
     button.play:hover { box-shadow: 0 0 12px rgba(189, 147, 249, 0.6); }
     .time { font-size: 12px; color: rgba(248, 248, 242, 0.6); }
+    /* Tray: the app menus open inline under their app, behind a thin line */
+    .attention { color: #ff79c6; }
+    /* "tray-menu", not "menu": the GTK theme styles .menu as a dark popup box */
+    .tray-menu { margin: 0 0 4px 22px; padding-left: 8px; border-left: 1px solid rgba(248, 248, 242, 0.12); }
+    button.entry { padding: 4px 8px; }
+    button.entry:hover, button.entry:active { padding: 4px 8px; }
+    .tray-menu separator { margin: 4px 8px; background: rgba(248, 248, 242, 0.08); min-height: 1px; }
     /* "current", not GTK's own "default" class, which the theme styles */
     button.device.current { background: rgba(189, 147, 249, 0.16); }
     .muted { color: rgba(248, 248, 242, 0.35); }
@@ -1163,6 +1174,191 @@ class MediaCard(Gtk.Box):
             self.players.pack_start(button, False, False, 0)
 
 
+# ---------- tray ----------
+
+DBUSMENU = "com.canonical.dbusmenu"
+DOTS, CHECK, CHEVRON = "\U000f01d8", "\U000f012c", "\U000f0142"
+
+
+def item_icon(item, size=28):
+    """The item's icon as a pixbuf: its pixmap, saved as PNG by tray.py, or its icon name from
+    the theme."""
+    name = item["icon"] or item["icon_name"]
+    if not name:
+        return None
+    if name.startswith("/"):
+        try:
+            return GdkPixbuf.Pixbuf.new_from_file_at_size(name, size, size)
+        except GLib.Error:
+            return None
+    theme = Gtk.IconTheme.get_default()
+    if item["icon_theme_path"]:
+        theme.append_search_path(item["icon_theme_path"])
+    try:
+        return theme.load_icon(name, size, Gtk.IconLookupFlags.FORCE_SIZE)
+    except GLib.Error:
+        return None
+
+
+def tray_items(bus):
+    """The tray apps as tray.py last saw them; over D-Bus when it has not saved them (slower)."""
+    try:
+        with open(tray.CACHE_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return [tray.read_item(bus, entry) for entry in tray.entries(bus)]
+
+
+def app_window(item, clients):
+    """The app's window in Hyprland, matched by the first word of the item id or name
+    ("vesktop_status_icon_1" -> class "vesktop")."""
+    word = re.split(r"[\s_.\-]+", (item["id"] or item["name"]).lower())[0]
+    return next((c for c in clients if word and word in c.get("class", "").lower()), None) if word else None
+
+
+def has_menu(item):
+    """Items without a menu say so with no path or "/NO_DBUSMENU"."""
+    return item["menu"] not in ("", "/", "/NO_DBUSMENU")
+
+
+def menu_text(text):
+    """Menu labels mark their shortcut key with "_" ("_Quit"); "__" is a real underscore."""
+    return re.sub(r"_(_?)", r"\1", text or "")
+
+
+class TrayCard(Gtk.Box):
+    """The tray apps: icon, name and where the app is (its workspace, or the background). A click
+    calls the app's own tray action (usually: show the window), a right click or the dots open
+    its tray menu inline, a middle click its secondary action."""
+
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+        self.set_size_request(340, -1)
+        self.get_style_context().add_class("audio")
+        title = header("Tray", "right click: menu")
+        title.set_margin_start(6)
+        title.set_margin_end(6)
+        self.pack_start(title, False, False, 0)
+        self.list = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.pack_start(self.list, False, False, 0)
+        self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        self.open, self.expanded, self.shown, self.icons = None, set(), None, {}
+
+    def update(self):
+        items = tray_items(self.bus)
+        clients = run_json("hyprctl", "-j", "clients")
+        workspaces = [(window := app_window(item, clients)) and window["workspace"]["name"] for item in items]
+        state = (json.dumps(items), tuple(workspaces), self.open, tuple(sorted(self.expanded)))
+        if state == self.shown:
+            return
+        self.shown = state
+        for child in self.list.get_children():
+            child.destroy()
+        if not items:
+            self.list.pack_start(label("No app in the tray", "key"), False, False, 6)
+        for item, workspace in zip(items, workspaces):
+            self.list.pack_start(self.app_row(item, workspace), False, False, 0)
+            if item["entry"] == self.open:
+                self.list.pack_start(self.menu(item), False, False, 0)
+        self.list.show_all()
+
+    def app_row(self, item, workspace):
+        entry, status = item["entry"], item["status"]
+        button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+        button.set_can_focus(False)
+        button.get_style_context().add_class("device")
+        if entry == self.open:
+            button.get_style_context().add_class("current")
+        row = Gtk.Box(spacing=10)
+        key = item["icon"] or item["icon_name"]
+        if key not in self.icons:
+            self.icons[key] = item_icon(item)
+        icon = Gtk.Image.new_from_pixbuf(self.icons[key]) if self.icons[key] else label("", "icon", xalign=0.5)
+        row.pack_start(icon, False, False, 0)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        text.set_valign(Gtk.Align.CENTER)
+        text.pack_start(label(item["name"], ellipsize=True), False, False, 0)
+        if status == "NeedsAttention":
+            where = label("needs attention", "sub attention")
+        else:
+            where = label(f"window on workspace {workspace}" if workspace else
+                          "idle" if status == "Passive" else "in the background", "sub")
+        text.pack_start(where, False, False, 0)
+        row.pack_start(text, True, True, 0)
+        if has_menu(item):
+            row.pack_end(control(DOTS, lambda: self.toggle(entry), css="mute"), False, False, 0)
+        button.add(row)
+        button.connect("button-release-event", lambda _b, e: self.clicked(item, e.button))
+        return button
+
+    def clicked(self, item, button):
+        if button == 3 or (button == 1 and item["item_is_menu"]):
+            if has_menu(item):
+                self.toggle(item["entry"])
+            return True
+        service, path = tray.split_entry(item["entry"])
+        method = "SecondaryActivate" if button == 2 else "Activate"
+        tray.call(self.bus, service, path, tray.ITEM, method, GLib.Variant("(ii)", (0, 0)))
+        Gtk.main_quit()
+        return True
+
+    def toggle(self, entry):
+        self.open = None if self.open == entry else entry
+        self.expanded.clear()
+        self.update()
+
+    def menu(self, item):
+        """The app's tray menu (com.canonical.dbusmenu), read when it opens."""
+        service, menu_path = tray.split_entry(item["entry"])[0], item["menu"]
+        tray.call(self.bus, service, menu_path, DBUSMENU, "AboutToShow", GLib.Variant("(i)", (0,)))
+        result = tray.call(self.bus, service, menu_path, DBUSMENU, "GetLayout", GLib.Variant("(iias)", (0, -1, [])))
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.get_style_context().add_class("tray-menu")
+        if result:
+            self.fill_menu(box, service, menu_path, result.unpack()[1])
+        return box
+
+    def fill_menu(self, box, service, menu_path, node):
+        for item_id, props, children in node[2]:
+            if not props.get("visible", True):
+                continue
+            if props.get("type") == "separator":
+                box.pack_start(Gtk.Separator(), False, False, 0)
+                continue
+            button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+            button.set_can_focus(False)
+            button.get_style_context().add_class("entry")
+            button.set_sensitive(props.get("enabled", True))
+            row = Gtk.Box(spacing=8)
+            toggle = props.get("toggle-type")
+            if toggle:
+                mark = label(CHECK if props.get("toggle-state") == 1 else "", "icon", xalign=0.5)
+                row.pack_start(mark, False, False, 0)
+            row.pack_start(label(menu_text(props.get("label"))), True, True, 0)
+            if children:
+                row.pack_end(label(CHEVRON, "icon sub", xalign=0.5), False, False, 0)
+            button.add(row)
+            if children:
+                button.connect("clicked", lambda _b, i=item_id: self.expand(i))
+            else:
+                button.connect("clicked", lambda _b, i=item_id: self.activate(service, menu_path, i))
+            box.pack_start(button, False, False, 0)
+            if children and item_id in self.expanded:
+                sub = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                sub.get_style_context().add_class("tray-menu")
+                self.fill_menu(sub, service, menu_path, (item_id, props, children))
+                box.pack_start(sub, False, False, 0)
+
+    def expand(self, item_id):
+        self.expanded ^= {item_id}
+        self.update()
+
+    def activate(self, service, menu_path, item_id):
+        tray.call(self.bus, service, menu_path, DBUSMENU, "Event",
+                  GLib.Variant("(isvu)", (item_id, "clicked", GLib.Variant("i", 0), int(time.time()))))
+        Gtk.main_quit()
+
+
 # ---------- window ----------
 
 def main():
@@ -1180,9 +1376,9 @@ def main():
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     card = {"cpu": CpuCard, "ram": RamCard, "gpu": GpuCard, "net": NetCard, "audio": AudioCard,
-            "vpn": VpnCard, "media": MediaCard}[kind]()
+            "vpn": VpnCard, "media": MediaCard, "tray": TrayCard}[kind]()
     card.get_style_context().add_class("panel-card")
-    if kind not in ("audio", "vpn", "media"):
+    if kind not in ("audio", "vpn", "media", "tray"):
         card.set_size_request(330, -1)
     elif kind == "vpn":
         card.set_size_request(300, -1)

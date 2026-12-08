@@ -25,7 +25,7 @@ Dracula (https://draculatheme.com/contribute). The palette lives in
 | Claude | `#d97757` | Claude usage pill, as in the tmux status bar |
 
 Every bar module keeps its own icon color (CPU orange, RAM yellow, GPU green, volume cyan, VPN
-green, notification bell purple or pink while unread, ...); their detail cards (`scripts/panel.py`) use the same color. Values (volume and the unread count included) stay in the text color and only turn red when something runs hot.
+green, tray cyan, notification bell purple, both pink while something waits, ...); their detail cards (`scripts/panel.py`) use the same color. Values (volume and the unread count included) stay in the text color and only turn red when something runs hot.
 
 Qt apps use Kvantum `Dracula-Solid` with two local changes: the window and base color is the
 Dracula background (the theme ships a darker `#1e1f29`), and the focus frame is a solid line
@@ -79,19 +79,19 @@ can switch, with power at the edge:
   read, the hardware ones open a detail card. CPU and GPU show their temperature only when it is
   critical (85 / 83 °C), in red; the tooltip always has it
 - right, controls: VPN (icon only, green while a tunnel is up), volume, keep awake (coffee cup), night light
-- right, session: tray (on the primary monitor only), notifications (the unread count next to the
-  bell, none while 0), power
+- right, session: tray (one pill with the number of tray apps, on the primary monitor only),
+  notifications (the unread count next to the bell, none while 0), power
 
 Only clickable segments light up on hover (surface color): workspaces, track, clock, CPU, RAM,
-GPU, network, keep awake, night light, volume, VPN, notifications, power. Read-only ones (window
+GPU, network, keep awake, night light, volume, VPN, tray, notifications, power. Read-only ones (window
 title, AI usage) never do, so the hover tells what reacts to a click. A new clickable module needs its
 hover rule in `prism.css`; the tooltip says what the click does.
 
 A click on CPU, RAM, GPU, the network or the volume opens a detail card under the pill
 (`waybar/scripts/panel.py`), a click on the VPN the list of WireGuard tunnels to switch, on the
 media the player card (cover, seek bar, transport buttons with the play button in the clock's
-gradient, the player's own volume, the list of players to switch). The clock opens the calendar
-(`calendar.py`). The key overview (`keys.py`, `Super` + `F1`) is the
+gradient, the player's own volume, the list of players to switch), on the tray the tray card. The
+clock opens the calendar (`calendar.py`). The key overview (`keys.py`, `Super` + `F1`) is the
 same kind of card in the middle of the monitor. All of them use
 `waybar/scripts/popup.py`: one transparent window over the monitor that draws the card (frame of a
 focused window: 2 px gradient, 10 px radius, soft purple glow) and closes on a click outside, Escape or
@@ -109,14 +109,20 @@ purple line along the bottom edge runs out with the timeout (6 s, low 4 s); crit
 until closed and have none. swaync has no app name label and no timer that CSS can see: the line is
 a CSS animation and runs out early after a hover.
 
+## Tray
 
-## Tray on one monitor
+No row of app icons in the bar: their colors and styles never matched the bar's glyphs. One pill
+(`scripts/tray.py`) shows the tray icon and the number of tray apps; a click opens the tray card
+with each app's own icon, its name and where it is (its workspace, or the background). A click on
+an app runs its tray action (usually: show the window), a right click opens its tray menu inline in
+the card. `tray.py` is also the StatusNotifierWatcher apps register with, which Waybar's own tray
+module would otherwise provide.
 
-Waybar draws a tray on every bar, so the icons showed twice. `hyprland.lua` writes
+The pill shows only on the primary monitor. `hyprland.lua` writes
 `PRIMARY_MONITOR` (from `hyprland.local`) to `$XDG_RUNTIME_DIR/hypr-primary-monitor`; `hypr-look`
 then starts one bar on that output and one on every other output with the overrides of
 `looks/<look>.secondary.jsonc` (prism: the session section without the tray). Without a primary
-monitor, or while it is not connected, every monitor gets the plain look with the tray.
+monitor, or while it is not connected, every monitor gets the plain look with the tray pill.
 
 ## Motion
 

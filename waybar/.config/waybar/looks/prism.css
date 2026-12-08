@@ -65,7 +65,7 @@ window#waybar > box {
 #pulseaudio,
 #idle_inhibitor,
 #custom-nightlight,
-#tray,
+#custom-tray,
 #custom-notification,
 #custom-power {
   background-color: transparent;
@@ -87,6 +87,7 @@ window#waybar > box {
 #pulseaudio,
 #idle_inhibitor,
 #custom-nightlight,
+#custom-tray,
 #custom-notification,
 #custom-power {
   transition: background-color 150ms ease, color 150ms ease;
@@ -103,6 +104,7 @@ box:hover > #custom-vpn,
 #pulseaudio:hover,
 #idle_inhibitor:hover,
 box:hover > #custom-nightlight,
+box:hover > #custom-tray,
 box:hover > #custom-notification,
 box:hover > #custom-power {
   background-color: @current-line;
@@ -290,8 +292,9 @@ box:hover > #custom-power {
 
 /* ---------- session: tray, notifications, power ---------- */
 
-/* The bell takes its color in the module's format-icons (modules.jsonc): purple, pink while
-   unread. The unread count next to it stays in the text color. */
+/* The tray and the bell take their color in the modules' format-icons (modules.jsonc): tray cyan,
+   bell purple, both pink while something waits. The counts next to them stay in the text color. */
+#custom-tray,
 #custom-notification {
   color: @foreground;
 }

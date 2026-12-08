@@ -67,7 +67,20 @@
     "return-type": "json",
     "on-click": "~/.config/waybar/scripts/panel.py net"
   },
-  "tray": { "spacing": 8 },
+  // Tray: one pill for all tray apps instead of their icons (scripts/tray.py, which is also the
+  // tray service apps register with); the number of apps next to the icon, pink while one needs
+  // attention. Click opens the tray card (scripts/panel.py tray): click an app for its own action
+  // (usually its window), right click for its menu.
+  "custom/tray": {
+    "exec": "~/.config/waybar/scripts/tray.py",
+    "return-type": "json",
+    "format": "{icon} {0}",
+    "format-icons": {
+      "default": "<span color='#8be9fd'>\udb80\udc3b</span>",
+      "attention": "<span color='#ff79c6'>\udb80\udc3b</span>"
+    },
+    "on-click": "~/.config/waybar/scripts/panel.py tray"
+  },
   // Notification center (swaync): click opens the panel, right click toggles do-not-disturb.
   // Only the bell carries the color (pink while unread, purple otherwise); the unread count next to
   // it stays in the text color like the other values. jq drops the count while it is 0 and gives it
