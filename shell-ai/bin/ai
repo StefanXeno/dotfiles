@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Shell helpers backed by the AI provider that is currently chosen (see ai-chooser): the Ollama
-# model that is switched on, or the model of an OpenAI-compatible server.
+# Shell helpers backed by the AI provider each feature uses (see ai-chooser and ai-lib.sh): for
+# example the model that is switched on in Ollama, or the model of an OpenAI-compatible server.
 # Never loads a model: without an active model every command degrades gracefully.
 #
 #   ai active [FEATURE]    print the active model (exit 1 if none); FEATURE is one of
@@ -45,113 +45,36 @@ case "${1:-}" in
     explain) [[ "${2:-}" == -q ]] && FEATURE=explain || FEATURE=history ;;
     complete) FEATURE=autosuggest ;;
 esac
-# BLOCKED: the feature's provider is a cloud one that was not confirmed (see ai-chooser).
+# BLOCKED: the feature's provider is a cloud one that was not confirmed (see ai-chooser). Without
+# any provider P_TYPE stays empty and the commands degrade (bubble needs no provider at all).
 BLOCKED=0
 if [[ -n "$FEATURE" ]]; then
     ai_load_for "$FEATURE"
-    case $? in
-        0) ;;
-        2) BLOCKED=1 ;;
-        *) exit 1 ;;
-    esac
-else
-    ai_load || exit 1
+    [[ $? != 2 ]] || BLOCKED=1
+elif [[ "${1:-}" == active ]]; then
+    # No feature: the active provider (prompt, tmux and Waybar segments).
+    ai_load 2>/dev/null
 fi
 
 # ${#var} must count characters, not bytes, for the bubble padding.
 [[ "$(locale charmap 2>/dev/null)" == UTF-8 ]] || export LC_ALL=C.UTF-8
 
-# Active model and the keep_alive that preserves its current lifetime: name<TAB>keep_alive.
-# Ollama: the loaded model. Every request resets keep_alive, so pass the remaining time back
-# instead of the 5m default. OpenAI-compatible server: the configured model, keep_alive -1 (unused).
-# A dead provider (not installed, stopped, a host that drops packets) would cost a connect timeout on
-# every prompt, status refresh and keystroke. Remember "down" for a few seconds instead.
-DOWN_FLAG="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/ai-down"
-DOWN_TTL=5
-
-mark_down() {
-    mkdir -p "${DOWN_FLAG%/*}"
-    printf '%s' "$P_URL" >"$DOWN_FLAG"
-}
-
+# Active model and its keep_alive: name<TAB>keep_alive (see <type>_active in ai-lib.sh). A dead
+# provider is skipped for a few seconds instead of costing a timeout on every prompt and keystroke.
 active_model() {
-    local ps name expires now
     ((BLOCKED)) && return 1
-    printf -v now '%(%s)T' -1
-    if [[ -f "$DOWN_FLAG" && "$(<"$DOWN_FLAG")" == "$P_URL" ]] \
-        && ((now - $(stat -c %Y "$DOWN_FLAG" 2>/dev/null || echo 0) < DOWN_TTL)); then
-        return 1
-    fi
-    if [[ "$P_TYPE" == openai ]]; then
-        # No probe: a request that fails sets the down flag (see generate). A missing key would
-        # only produce a 401 for every keystroke, so do not ask at all.
-        [[ -n "$P_MODEL" ]] || return 1
-        [[ -z "$P_KEY_ENV" || -n "${!P_KEY_ENV:-}" ]] || return 1
-        printf '%s\t-1\n' "$P_MODEL"
-        return
-    fi
-    if ! ps="$(curl -s --connect-timeout 0.15 -m 0.5 "$P_URL/api/ps")"; then
-        mark_down
-        return 1
-    fi
-    [[ ! -f "$DOWN_FLAG" ]] || rm -f "$DOWN_FLAG"
-    name="$(jq -r '.models[0].name // empty' <<<"$ps" 2>/dev/null)"
-    [[ -n "$name" ]] || return 1
-    expires="$(jq -r '.models[0].expires_at' <<<"$ps")"
-    if ((${expires:0:4} > 2100)); then
-        printf '%s\t-1\n' "$name"
-    else
-        expires="$(date -d "$expires" +%s 2>/dev/null || echo "$now")"
-        printf '%s\t%s\n' "$name" "$((expires > now ? expires - now : 1))"
-    fi
+    [[ -n "$P_TYPE" ]] || return 1
+    ai_down_recent && return 1
+    ai_call active
 }
 
 # generate MODEL KEEP_ALIVE STREAM SYSTEM PROMPT [OPTIONS_JSON]
-# Prints JSON lines with a "response" field for both provider types. OPTIONS_JSON uses Ollama's
-# names (temperature, num_predict, stop); they are mapped for OpenAI-compatible servers.
+# Prints JSON lines with a "response" field. OPTIONS_JSON: temperature, max_tokens, stop.
 generate() {
-    local opts="${6:-}" rc
-    if [[ "$P_TYPE" == openai ]]; then
-        generate_openai "$1" "$3" "$4" "$5" "$opts"
-        rc=$?
-    else
-        jq -nc --arg m "$1" --argjson k "$2" --argjson s "$3" --arg sys "$4" --arg p "$5" \
-            --argjson o "${opts:-"{}"}" \
-            '{model: $m, keep_alive: $k, stream: $s, think: false, system: $sys, prompt: $p, options: $o}' \
-            | curl -sN -m 120 "$P_URL/api/generate" -d @-
-        rc=$?
-    fi
-    ((rc == 0)) || mark_down
+    ai_call generate "$@"
+    local rc=$?
+    ((rc == 0)) || ai_mark_down
     return "$rc"
-}
-
-# generate for an OpenAI-compatible server: POST /chat/completions. The key goes through a
-# curl header file on a pipe, not the command line (visible in ps).
-generate_openai() {
-    local model="$1" stream="$2" system="$3" prompt="$4" opts="$5" key body
-    key="$(ai_key)"
-    body="$(jq -nc --arg m "$model" --argjson s "$stream" --arg sys "$system" --arg p "$prompt" \
-        --argjson o "${opts:-"{}"}" --argjson x "$P_EXTRA" '
-        {model: $m, stream: $s, messages: [{role: "system", content: $sys}, {role: "user", content: $p}]}
-        + (if $o.temperature != null then {temperature: $o.temperature} else {} end)
-        + (if $o.num_predict != null then {max_tokens: $o.num_predict} else {} end)
-        + (if $o.stop != null then {stop: $o.stop} else {} end)
-        + $x')" || return 1
-    {
-        if [[ -n "$key" ]]; then
-            curl -sN --connect-timeout 3 -m 120 -H @<(printf 'Authorization: Bearer %s\n' "$key") \
-                -H 'Content-Type: application/json' "$P_URL/chat/completions" -d "$body"
-        else
-            curl -sN --connect-timeout 3 -m 120 \
-                -H 'Content-Type: application/json' "$P_URL/chat/completions" -d "$body"
-        fi
-    } | if [[ "$stream" == true ]]; then
-        jq --unbuffered -Rc 'select(startswith("data:")) | ltrimstr("data:") | ltrimstr(" ")
-            | select(. != "[DONE]") | fromjson?
-            | {response: (.choices[0].delta.content // "")}'
-    else
-        jq -c '{response: (.choices[0].message.content // "")}'
-    fi
 }
 
 cmd_active() {
@@ -521,7 +444,7 @@ cmd_explain() {
             bubble_top "$width" "not confirmed"
             bubble_command "$width" "$cmd"
             printf '%s is a cloud provider: confirm it for this feature with Ctrl+,\n' "$P_NAME" | bubble_body "$width"
-        elif [[ "$P_TYPE" == openai && -n "$P_KEY_ENV" && -z "${!P_KEY_ENV:-}" ]]; then
+        elif [[ -n "$P_TYPE" ]] && ai_key_missing; then
             bubble_top "$width" "no API key"
             bubble_command "$width" "$cmd"
             printf '$%s is not set in this shell (provider %s).\n' "$P_KEY_ENV" "$P_NAME" | bubble_body "$width"
@@ -560,7 +483,7 @@ cmd_explain() {
     # because aligning the parts needs all of them. fzf kills us on focus change.
     generate "$model" "$keep" true \
         "You explain shell commands to an experienced Linux user. Answer in $AI_LANG, plain text, no markdown, no bullets. Format: first one short summary sentence. Only if the command deletes, overwrites or changes something irreversibly, add an empty line and one line starting with ⚠ that names the risk, directly after the summary and before the parts. Otherwise there is no ⚠ line at all; changing the directory or only listing/reading is no risk. Write the warning text on the same line as the ⚠. Then an empty line. Then at most $parts lines for the important parts (flags, pipes, side effects, and for scripts the main steps in order); each line starts with two spaces, then the part, then two spaces, then a short meaning, e.g. '  -r  recursive'. Nothing after the parts. The user's shell is zsh with AUTO_CD: typing only the path of a directory changes into it. If the message has a context section about the user's own aliases, functions or a directory, use it: say what the shortcut expands to, then explain the expanded command; for a bare directory say that it changes into it and what the directory holds." \
-        "$prompt" "{\"temperature\":0.2,\"num_predict\":$tokens}" \
+        "$prompt" "{\"temperature\":0.2,\"max_tokens\":$tokens}" \
         | jq --unbuffered -j '.response // empty' | tee "$tmp" \
         | if $quiet; then cat; else bubble_body "$width"; fi
     local status="${PIPESTATUS[0]}"
@@ -589,7 +512,7 @@ Recent commands in this session (oldest first):
 $history
 
 Partial input: $buffer" \
-            '{"temperature":0,"num_predict":48,"stop":["\n"]}' \
+            '{"temperature":0,"max_tokens":48,"stop":["\n"]}' \
             | jq -r '.response // empty'
     )" || return 1
     # Models sometimes wrap the answer in backticks; drop them and surrounding blanks.

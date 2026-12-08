@@ -1,38 +1,32 @@
 #!/usr/bin/env bash
-# Choose the AI provider and control Ollama via an fzf menu. Ollama runs on the Windows host (WSL)
-# or locally (native Linux, usually as the systemd service "ollama").
-# The chosen provider serves every AI request: opencode and the shell helpers (ai).
-# Providers are defined in ~/.config/ai/providers.local.json (see ai-lib.sh); "ollama" is built in.
+# Choose the AI provider (per feature, too) and control its models via an fzf menu. What the menu
+# offers for models and servers comes from the provider's module (ai-providers/<type>.sh): Ollama
+# can be started, stopped and load models; an OpenAI-compatible server lists its models.
+# Providers are defined in ~/.config/ai/providers.local.json (see ai-lib.sh); a local Ollama is
+# detected without any config.
 #
-#   ai-chooser              interactive menu (Ctrl+, in zsh)
-#   ai-chooser provider [P] list the providers, or make P the active one
-#   ai-chooser use [F [P]]  list the providers per feature (opencode, explain, history,
-#                           autosuggest), or give feature F provider P ("follow" = the active one)
-#   ai-chooser up           start Ollama (Windows or Linux) if it is not reachable
-#   ai-chooser down         stop Ollama
-#   ai-chooser load MODEL   load MODEL into (V)RAM, unloading all others
-#   ai-chooser unload [M]   unload MODEL (or all models)
-#   ai-chooser status       list models, ● = loaded
-#   ai-chooser info MODEL   model details (menu preview)
-#   ai-chooser default M    set M as the opencode default model
+#   ai-chooser [-p P] ...     act on provider P instead of the active one
+#   ai-chooser                interactive menu (Ctrl+, in zsh)
+#   ai-chooser provider [P]   list the providers, or make P the active one
+#   ai-chooser use [F [P]]    list the providers per feature (opencode, explain, history,
+#                             autosuggest), or give feature F provider P ("follow" = the active one)
+#   ai-chooser default MODEL  make MODEL the provider's default model (opencode) and the provider active
+#   ai-chooser status         list the provider's models, ● = loaded, ★ = default
+#   ai-chooser info MODEL     model details (menu preview)
+#   ai-chooser up | down      start / stop the provider's server (Ollama)
+#   ai-chooser load MODEL     load MODEL into (V)RAM, unloading all others (Ollama)
+#   ai-chooser unload [M]     unload MODEL (or all models)
+#   ai-chooser opencode-prep [PROVIDER/MODEL]
+#                             before opencode starts: start the server of its provider, regenerate
+#                             the opencode config (model autodiscovery), preload the model
 set -uo pipefail
 
-# -1 = stay loaded until switched off in this menu (also accepts durations like "30m").
-AI_CHOOSER_KEEP_ALIVE="${AI_CHOOSER_KEEP_ALIVE:--1}"
-# The stowed repo config. Not $OPENCODE_CONFIG: the opencode wrapper (ai.zsh) sets that to the
-# generated override below, so every shell opencode starts would read the override twice.
-OPENCODE_REPO_CONFIG="$HOME/.config/opencode/opencode.json"
 SELF="$(realpath "${BASH_SOURCE[0]}")"
 # shellcheck source=shell-ai/bin/ai-lib.sh
 source "$(dirname "$SELF")/ai-lib.sh"
-# This script always controls Ollama, whichever provider is active.
-ai_load ollama
-OLLAMA_URL="$P_URL"
 # opencode reads this generated file on top of its repo config (passed as OPENCODE_CONFIG, see ai.zsh):
-# the repo file stays a neutral template. OLLAMA_MODEL_FILE remembers the Ollama model that
-# opencode uses whenever the provider is ollama.
+# the repo file stays a neutral template.
 OPENCODE_OVERRIDE="$AI_STATE_DIR/opencode.json"
-OLLAMA_MODEL_FILE="$AI_STATE_DIR/ollama-model"
 FEATURES_FILE="$AI_STATE_DIR/features"
 ACK_FILE="$AI_STATE_DIR/ack"
 
@@ -45,210 +39,103 @@ for _dep in curl jq; do
     command -v "$_dep" >/dev/null || die "$_dep not found"
 done
 
-api_up() {
-    curl -s -m 2 "$OLLAMA_URL/api/version" >/dev/null
-}
-
-# All installed models: name<TAB>size in bytes
-installed_models() {
-    curl -s -m 5 "$OLLAMA_URL/api/tags" | jq -r '.models[] | "\(.name)\t\(.size)"' | sort
-}
-
-loaded_models() {
-    curl -s -m 5 "$OLLAMA_URL/api/ps" | jq -r '.models[].name'
-}
-
-win_ps() {
-    powershell.exe -NoProfile -NonInteractive -Command "$1" >/dev/null 2>&1
-}
-
-# Where Ollama runs: "windows" (WSL with interop) or "linux" (native, local Ollama).
-if command -v powershell.exe >/dev/null; then
-    OLLAMA_HOST_OS=windows
-    OLLAMA_HOST_LABEL=Windows
-else
-    OLLAMA_HOST_OS=linux
-    OLLAMA_HOST_LABEL=Linux
+# -p NAME: the provider the commands act on; exported so the fzf callbacks inherit it.
+if [[ "${1:-}" == -p ]]; then
+    [[ -n "${2:-}" ]] || die "usage: ai-chooser -p PROVIDER COMMAND"
+    export AI_CHOOSER_PROVIDER="$2"
+    shift 2
 fi
 
-# True when Ollama is installed as a systemd system service (the distro packages ship one).
-has_ai_service() {
-    command -v systemctl >/dev/null && systemctl cat ollama.service >/dev/null 2>&1
+# Earlier versions kept the opencode model of Ollama in "ollama-model".
+if [[ -s "$AI_STATE_DIR/ollama-model" && ! -e "$AI_STATE_DIR/model.ollama" ]]; then
+    mv "$AI_STATE_DIR/ollama-model" "$AI_STATE_DIR/model.ollama"
+fi
+
+# Load the provider the menu and the commands act on (P_TYPE stays empty when there is none).
+load_target() {
+    ai_load "${AI_CHOOSER_PROVIDER:-$(ai_active)}" 2>/dev/null || true
 }
 
-wait_api_up() {
-    local _
-    for _ in {1..30}; do
-        api_up && return 0
-        sleep 1
-    done
-    die "Ollama still unreachable at $OLLAMA_URL after 30 s"
+# Display name of the loaded provider.
+plabel() {
+    if ai_can label; then ai_call label; else printf '%s' "${P_NAME:-no provider}"; fi
 }
 
-# Native Linux: start the system service (polkit asks for the password on a terminal; the menu has
-# none, so it fails there unless polkit allows it), or "ollama serve" as this user without a service.
-linux_up() {
-    # Without a terminal (menu callbacks) fail right away instead of waiting for a password.
-    local ask=()
-    [[ -t 0 && -t 2 ]] || ask=(--no-ask-password)
-    if has_ai_service; then
-        echo "Starting the Ollama service ..." >&2
-        systemctl start "${ask[@]}" ollama.service \
-            || die "could not start ollama.service — start it: sudo systemctl enable --now ollama"
-    elif command -v ollama >/dev/null; then
-        echo "Starting ollama serve ..." >&2
-        nohup ollama serve >/dev/null 2>&1 &
-        disown
-    else
-        die "Ollama unreachable at $OLLAMA_URL and not installed"
-    fi
-    wait_api_up
-}
-
-linux_down() {
-    local ask=()
-    [[ -t 0 && -t 2 ]] || ask=(--no-ask-password)
-    if has_ai_service && systemctl is-active --quiet ollama.service; then
-        systemctl stop "${ask[@]}" ollama.service \
-            || die "could not stop ollama.service — stop it: sudo systemctl stop ollama"
-    else
-        # Only the server started by linux_up, not "ollama pull" or "ollama run" clients.
-        pkill -u "$USER" -f '^(\S*/)?ollama serve$' || true
-    fi
-}
-
-cmd_up() {
-    api_up && return 0
-    if [[ "$OLLAMA_HOST_OS" == linux ]]; then
-        linux_up
-        return
-    fi
-    # Start the server directly instead of the tray app: the app does not bring up its server when
-    # it is launched through WSL interop. Per-user and machine-wide installs are both found.
-    # shellcheck disable=SC2016 # the variables are expanded by PowerShell, not bash
-    local find='$p = @("$env:LOCALAPPDATA\Programs\Ollama\ollama.exe", "$env:ProgramFiles\Ollama\ollama.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1; if (-not $p) { exit 1 }; '
-    win_ps "$find"'exit 0' \
-        || die "Ollama is not installed on Windows (no ollama.exe in %LOCALAPPDATA%\\Programs\\Ollama or %ProgramFiles%\\Ollama)"
-    echo "Starting Ollama on Windows ..." >&2
-    # shellcheck disable=SC2016 # same here
-    win_ps "$find"'Start-Process -FilePath $p -ArgumentList serve -WindowStyle Hidden'
-    wait_api_up
-}
-
-cmd_down() {
-    if [[ "$OLLAMA_HOST_OS" == linux ]]; then
-        linux_down
-        return
-    fi
-    win_ps "Stop-Process -Name 'ollama app','ollama' -ErrorAction SilentlyContinue"
-}
-
-# keep_alive: 0 unloads immediately, -1 keeps the model loaded, "30m" sets a timeout.
-# An empty prompt only loads the model (or just updates keep_alive if already loaded).
-# Fails when Ollama is unreachable or answers with an error; LAST_ERROR then holds the reason
-# (for example a missing runner or too little memory) so the menu can show it.
-LAST_ERROR=""
-set_keep_alive() {
-    local keep="$2" resp
-    [[ "$keep" =~ ^-?[0-9]+$ ]] || keep="\"$keep\""
-    LAST_ERROR=""
-    resp="$(curl -s -m 600 "$OLLAMA_URL/api/generate" \
-        -d "$(jq -nc --arg m "$1" --argjson k "$keep" '{model: $m, keep_alive: $k}')")" || {
-        LAST_ERROR="Ollama unreachable"
-        return 1
-    }
-    LAST_ERROR="$(jq -r '.error // empty' <<<"$resp" 2>/dev/null)"
-    [[ -z "$LAST_ERROR" ]]
+# True when the loaded provider has a server that is not running.
+server_down() {
+    ai_can running && ! ai_call running
 }
 
 is_loaded() {
-    loaded_models | grep -qxF "$1"
+    local loaded
+    ai_can loaded || return 1
+    loaded="$(ai_call loaded)"
+    grep -qxF "$1" <<<"$loaded"
 }
 
-cmd_unload() {
-    local model
-    if [[ -n "${1:-}" ]]; then
-        set_keep_alive "$1" 0
-        return
-    fi
-    while IFS= read -r model; do
-        [[ -n "$model" ]] && set_keep_alive "$model" 0
-    done < <(loaded_models)
-}
-
-# One active model at a time — local VRAM rarely fits two.
-cmd_load() {
-    local target="${1:?model name required}" keep="${2:-$AI_CHOOSER_KEEP_ALIVE}" model
-    while IFS= read -r model; do
-        [[ -n "$model" && "$model" != "$target" ]] && set_keep_alive "$model" 0
-    done < <(loaded_models)
-    set_keep_alive "$target" "$keep"
-}
-
-# Model opencode starts with: the generated override wins over the repo config.
-opencode_default() {
-    local f model
-    for f in "$OPENCODE_OVERRIDE" "$OPENCODE_REPO_CONFIG"; do
-        model="$(jq -r '.model // empty' "$f" 2>/dev/null)"
-        [[ -n "$model" ]] && {
-            printf '%s\n' "$model"
-            return
-        }
-    done
-}
-
+# True when opencode can use MODEL (modules without the check: every model).
 has_tools() {
-    curl -s -m 5 "$OLLAMA_URL/api/tags" \
-        | jq -e --arg n "$1" '.models[] | select(.name == $n) | (.capabilities // []) | index("tools")' >/dev/null
+    ! ai_can tools || ai_call tools "$1"
 }
 
-# Regenerate the opencode override for the active provider.
+fmt_size() {
+    if [[ "$1" =~ ^[1-9][0-9]*$ ]]; then numfmt --to=si --suffix=B "$1"; else printf '%s' "-"; fi
+}
+
+# One opencode provider block per provider: discovered or built from the config by its module. A
+# provider that cannot answer right now (Ollama stopped) keeps its block from the last run.
+opencode_blocks() {
+    local name block blocks="{}"
+    while IFS= read -r name; do
+        block="$(
+            ai_load "$name" 2>/dev/null || exit 0
+            ai_call opencode 2>/dev/null
+        )"
+        if [[ -z "$block" ]]; then
+            block="$(jq -c --arg n "$name" '.provider[$n] // empty' "$OPENCODE_OVERRIDE" 2>/dev/null)"
+        fi
+        [[ -n "$block" ]] || continue
+        blocks="$(jq -c --arg n "$name" --argjson b "$block" '. + {($n): $b}' <<<"$blocks")"
+    done < <(ai_names)
+    printf '%s' "$blocks"
+}
+
+# Regenerate the opencode override: every provider with its models, and as the model the default of
+# the provider that serves opencode. Without a default the model that is loaded right now is used, if
+# opencode can use it; else opencode lets you pick one (/models).
 write_opencode_config() {
-    local active tmp name ctx
+    local target model blocks tmp
     mkdir -p "$AI_STATE_DIR"
-    active="$(ai_provider_name opencode)"
-    tmp="$(mktemp "$OPENCODE_OVERRIDE.XXXXXX")"
-    if [[ "$active" == ollama ]]; then
-        name=""
-        [[ -s "$OLLAMA_MODEL_FILE" ]] && name="$(<"$OLLAMA_MODEL_FILE")"
-        if [[ -z "$name" ]]; then
-            # No Ollama model chosen yet: the repo config applies unchanged.
-            rm -f "$tmp" "$OPENCODE_OVERRIDE"
+    blocks="$(opencode_blocks)"
+    target="$(ai_provider_name opencode)"
+    model=""
+    if [[ -n "$target" ]]; then
+        model="$(ai_default_model "$target")"
+        if [[ -z "$model" ]]; then
+            model="$( (ai_load "$target" 2>/dev/null && ai_call active 2>/dev/null) | cut -f1)"
+        fi
+        jq -e --arg n "$target" --arg m "$model" '.[$n].models[$m]' <<<"$blocks" >/dev/null 2>&1 || model=""
+    fi
+    if [[ "$blocks" == "{}" && -z "$model" ]]; then
+        # Nothing to add: the repo config applies unchanged.
+        if [[ -e "$OPENCODE_OVERRIDE" ]]; then
+            rm -f "$OPENCODE_OVERRIDE"
             reload_opencode
-            return 0
         fi
-        if jq -e --arg n "$name" '.provider.ollama.models[$n]' "$OPENCODE_REPO_CONFIG" >/dev/null 2>&1; then
-            # Already listed in the repo config: keep its limits, only select it.
-            jq -n --arg n "$name" '{model: ("ollama/" + $n), small_model: ("ollama/" + $n)}' >"$tmp"
-        else
-            ctx="$(curl -s -m 5 "$OLLAMA_URL/api/tags" \
-                | jq -r --arg n "$name" '.models[] | select(.name == $n) | .details.context_length // 131072' 2>/dev/null)"
-            jq -n --arg n "$name" --argjson ctx "${ctx:-131072}" '
-                {model: ("ollama/" + $n), small_model: ("ollama/" + $n),
-                 provider: {ollama: {models: {($n): {name: $n, limit: {context: $ctx, output: 16384}}}}}}' >"$tmp"
-        fi
-    else
-        ai_load "$active" || {
-            rm -f "$tmp"
-            return 1
-        }
-        # The key is referenced as {env:NAME}, never written into the file.
-        jq -n --arg id "$active" --arg model "$P_MODEL" --arg url "$P_URL" --arg keyenv "$P_KEY_ENV" \
-            --slurpfile cfg "$AI_CONFIG_FILE" '
-            $cfg[0][$id] as $c
-            | {model: ($id + "/" + $model), small_model: ($id + "/" + $model),
-               provider: {($id): {
-                   npm: "@ai-sdk/openai-compatible",
-                   name: ($c.name // $id),
-                   options: ({baseURL: $url}
-                       + (if $keyenv != "" then {apiKey: ("{env:" + $keyenv + "}")} else {} end)
-                       + (if $c.timeout then {timeout: $c.timeout} else {} end)),
-                   models: ($c.models // {($model): {name: $model}})}}}' >"$tmp"
-    fi || {
+        return 0
+    fi
+    tmp="$(mktemp "$OPENCODE_OVERRIDE.XXXXXX")"
+    jq -n --argjson p "$blocks" --arg id "$target" --arg m "$model" '
+        {provider: $p}
+        + (if $m != "" then {model: ($id + "/" + $m), small_model: ($id + "/" + $m)} else {} end)' >"$tmp" || {
         rm -f "$tmp"
         return 1
     }
     chmod 600 "$tmp"
+    if cmp -s "$tmp" "$OPENCODE_OVERRIDE"; then
+        rm -f "$tmp"
+        return 0
+    fi
     mv "$tmp" "$OPENCODE_OVERRIDE"
     reload_opencode
 }
@@ -307,19 +194,24 @@ is_feature() {
     return 1
 }
 
+# Not "ai_names | grep -q": grep exits on the first match and pipefail turns the SIGPIPE into a failure.
+known_provider() {
+    local names
+    names="$(ai_names)"
+    grep -qxF "$1" <<<"$names" || {
+        echo "unknown provider: $1 (defined in $AI_CONFIG_FILE)" >&2
+        return 1
+    }
+}
+
 # Make NAME the active provider: it serves every feature that has no provider of its own. A cloud
 # provider needs a confirmation for the shell features that would switch to it; without one they
 # stay on the provider they used before.
 set_provider() {
-    local name="$1" names f
+    local name="$1" f
     local -A prev=()
     local -a inherit=()
-    names="$(ai_names)"
-    # Not "ai_names | grep -q": grep exits on the first match and pipefail turns the SIGPIPE into a failure.
-    grep -qxF "$name" <<<"$names" || {
-        echo "unknown provider: $name (defined in $AI_CONFIG_FILE)" >&2
-        return 1
-    }
+    known_provider "$name" || return 1
     for f in "${AI_FEATURES[@]}"; do
         prev[$f]="$(ai_provider_name "$f")"
     done
@@ -344,7 +236,7 @@ set_provider() {
 # Give FEATURE the provider P ("follow": the active one). A cloud provider for a shell feature
 # needs a confirmation.
 set_feature() {
-    local f="$1" p="$2" target names
+    local f="$1" p="$2" target
     is_feature "$f" || {
         echo "unknown feature: $f (${AI_FEATURES[*]})" >&2
         return 1
@@ -352,11 +244,7 @@ set_feature() {
     if [[ "$p" == follow ]]; then
         target="$(ai_active)"
     else
-        names="$(ai_names)"
-        grep -qxF "$p" <<<"$names" || {
-            echo "unknown provider: $p (defined in $AI_CONFIG_FILE)" >&2
-            return 1
-        }
+        known_provider "$p" || return 1
         target="$p"
     fi
     if ai_is_shell_feature "$f" && [[ "$(ai_trust_of "$target")" == cloud ]]; then
@@ -374,13 +262,13 @@ set_feature() {
     echo "⚙ $f now uses $(ai_provider_name "$f")"
 }
 
-# Make an Ollama model opencode's default. That also makes ollama the active provider: one
+# Make MODEL the default of the loaded provider. That also makes the provider the active one: one
 # provider serves every request.
 cmd_default() {
     local name="${1:?model name required}"
-    mkdir -p "$AI_STATE_DIR"
-    printf '%s\n' "$name" >"$OLLAMA_MODEL_FILE"
-    set_provider ollama
+    [[ -n "$P_NAME" ]] || die "no provider"
+    ai_set_default_model "$P_NAME" "$name"
+    set_provider "$P_NAME"
 }
 
 # Start opencode with MODEL in the calling shell: the command is written to
@@ -392,57 +280,39 @@ start_opencode() {
     return 1 # close the menu
 }
 
-# Preview pane: live status + details for a model, short help for action rows.
+# Preview pane: details for a model, short help for action rows.
 cmd_info() {
     local name="${1:-}" action="${2:-}"
     if [[ -z "$name" ]]; then
         case "$action" in
-            unload) printf '⏹ Unload all models\n\nFrees all (V)RAM.\nOllama itself keeps running.\n' ;;
             provider) cmd_provider_info ;;
             features) cmd_feature_info ;;
-            down)
-                if [[ "$OLLAMA_HOST_OS" == linux ]]; then
-                    printf '⏻ Stop Ollama\n\nStops the Ollama server (systemd service "ollama" if installed).\nStopping the service needs root (polkit).\nStart it again from this menu or via "opencode".\n'
-                else
-                    printf '⏻ Stop Ollama\n\nStops the Ollama server (and the tray app, if running) on Windows.\nStart it again from this menu or via "opencode".\n'
-                fi
-                ;;
-            up)
-                if [[ "$OLLAMA_HOST_OS" == linux ]]; then
-                    printf '▶ Start Ollama\n\nStarts the systemd service "ollama" (or "ollama serve" without one).\nThe service needs root: if it fails here, run\n  sudo systemctl enable --now ollama\nReachable at %s\n' "$OLLAMA_URL"
-                else
-                    printf '▶ Start Ollama\n\nStarts "ollama.exe serve" hidden on Windows (no tray app).\nReachable at %s\n' "$OLLAMA_URL"
-                fi
-                ;;
+            setup) setup_help ;;
+            *) ai_call help "$action" ;;
         esac
-        return
+        return 0
     fi
-    local tags ps
-    tags="$(curl -s -m 5 "$OLLAMA_URL/api/tags")"
-    ps="$(curl -s -m 5 "$OLLAMA_URL/api/ps")"
-    jq -nr --arg n "$name" --arg def "$(opencode_default)" --argjson tags "$tags" --argjson ps "$ps" '
-        def gb: (. / 1e9 * 10 | round / 10 | tostring) + " GB";
-        ($tags.models[] | select(.name == $n)) as $m
-        | ([$ps.models[] | select(.name == $n)] | first) as $p
-        | ($m.capabilities // []) as $caps
-        | [
-            $n,
-            "────────────────────────────",
-            (if $p then
-                "Status:        ● ON  (" + ($p.size_vram | gb) + " VRAM)",
-                "Stays on:      " + (if ($p.expires_at[0:4] | tonumber) > 2100 then "until switched off"
-                                     else "until " + $p.expires_at[11:16] + " (then unloads automatically)" end)
-             else "Status:        ○ OFF" end),
-            "",
-            "Parameter:     " + ($m.details.parameter_size // "?"),
-            "Quantization:  " + ($m.details.quantization_level // "?"),
-            "Size:          " + ($m.size | gb),
-            "Context:       " + (($m.details.context_length // "?") | tostring) + " Tokens",
-            "Capabilities:  " + ($caps | join(", ")),
-            "",
-            "opencode:      " + (if ($caps | index("tools")) then "✓ usable (tool calling)" else "✗ no tool calling" end),
-            (if $def == "ollama/" + $n then "               ★ default model" else empty end)
-          ] | .[]'
+    if ai_can info; then
+        ai_call info "$name"
+    else
+        printf '%s\n' "$name"
+    fi
+}
+
+setup_help() {
+    printf 'No AI provider\n\nNo Ollama was found and %s\ndefines no provider.\n\nInstall Ollama, or add an OpenAI-compatible server:\n\n' "$AI_CONFIG_FILE"
+    printf '{\n  "my-server": {\n    "type": "openai",\n    "url": "https://ai.example.com/v1",\n    "model": "my-model",\n    "key_env": "MY_SERVER_KEY",\n    "trust": "trusted"\n  }\n}\n'
+}
+
+# What a provider's shell features use, for the provider list and preview.
+model_desc() {
+    local def
+    def="$(ai_default_model "$P_NAME")"
+    if ai_can load; then
+        printf '%s' "the loaded model${def:+ (opencode: $def)}"
+    else
+        printf '%s' "${P_MODEL:-no model chosen}"
+    fi
 }
 
 # One line per provider: name<TAB>label. The active one is marked ●.
@@ -451,10 +321,10 @@ provider_rows() {
     active="$(ai_active)"
     while IFS= read -r name; do
         (
-            ai_load "$name" || exit 0
+            ai_load "$name" 2>/dev/null || exit 0
             mark="○"
             [[ "$name" == "$active" ]] && mark="●"
-            printf '%s\t%s %-14s %-7s %-8s %s\n' "$name" "$mark" "$name" "$P_TYPE" "$P_TRUST" "${P_MODEL:-(loaded model)}"
+            printf '%s\t%s %-14s %-7s %-8s %s\n' "$name" "$mark" "$name" "$P_TYPE" "$P_TRUST" "$(model_desc)"
         )
     done < <(ai_names)
 }
@@ -467,24 +337,28 @@ cmd_provider_info() {
         printf '↩ follow the active provider\n\nThe feature uses whichever provider is active (row "AI provider").\n'
         return
     fi
+    if [[ -z "$name" ]]; then
+        setup_help
+        return
+    fi
     for f in "${AI_FEATURES[@]}"; do
         [[ "$(ai_provider_name "$f")" == "$name" ]] && serves+=("$f")
     done
     (
-        ai_load "$name" || {
+        ai_load "$name" 2>/dev/null || {
             echo "unknown provider: $name"
             exit 0
         }
         printf '⇄ %s\n────────────────────────────\n' "$name"
         printf 'Type:     %s\n' "$P_TYPE"
         printf 'URL:      %s\n' "$P_URL"
-        printf 'Model:    %s\n' "${P_MODEL:-the model switched on in Ollama}"
+        printf 'Model:    %s\n' "$(model_desc)"
         printf 'Trust:    %s\n' "$P_TRUST"
         if [[ -n "$P_KEY_ENV" ]]; then
-            if [[ -n "$(ai_key)" ]]; then
-                printf 'API key:  ✓ $%s is set\n' "$P_KEY_ENV"
-            else
+            if ai_key_missing; then
                 printf 'API key:  ✗ $%s is not set in this shell\n' "$P_KEY_ENV"
+            else
+                printf 'API key:  ✓ $%s is set\n' "$P_KEY_ENV"
             fi
         fi
         printf '\nServes:   %s\n' "${serves[*]:-nothing right now}"
@@ -508,62 +382,71 @@ cmd_provider() {
     set_provider "$name" || return 1
     (
         ai_load "$name"
-        echo "⇄ $name is now the active AI provider (${P_MODEL:-Ollama})"
+        echo "⇄ $name is now the active AI provider ($(model_desc))"
         if ai_insecure "$P_URL"; then
             echo "⚠ $P_URL is plain http:// to another host: prompts and the key are not encrypted" >&2
         fi
-        if [[ -n "$P_KEY_ENV" && -z "$(ai_key)" ]]; then
+        if ai_key_missing; then
             echo "⚠ \$$P_KEY_ENV is not set in this shell: requests will fail until it is" >&2
         fi
     )
 }
 
+# The provider's models: "● name size" (● = loaded, ★ = default).
 cmd_status() {
-    local loaded name size mark
-    loaded="$(loaded_models)"
+    local loaded="" def name size mark
+    ai_can models || return 0
+    ai_can loaded && loaded="$(ai_call loaded)"
+    def="$(ai_default_model "$P_NAME")"
     while IFS=$'\t' read -r name size; do
+        [[ -n "$name" ]] || continue
         mark="○"
         grep -qxF "$name" <<<"$loaded" && mark="●"
-        printf '%s %-28s %6s\n' "$mark" "$name" "$(numfmt --to=si --suffix=B "$size")"
-    done < <(installed_models)
+        printf '%s %-28s %6s%s\n' "$mark" "$name" "$(fmt_size "$size")" "$([[ "$name" == "$def" ]] && printf ' ★')"
+    done < <(ai_call models)
 }
 
 # Main menu rows: action<TAB>argument<TAB>label (only the label is shown).
 menu_rows() {
-    local line name def active
-    active="$(ai_active)"
-    printf 'provider\t\t⇄ AI provider: %s (change)\n' "$active"
-    printf 'features\t\t⚙ AI per feature (opencode, explain, history, autosuggest)\n'
-    if ! api_up; then
-        printf 'up\t\t▶ Start Ollama (%s)\n' "$OLLAMA_HOST_LABEL"
+    local line name
+    load_target
+    if [[ -z "$P_TYPE" ]]; then
+        printf 'setup\t\t⚠ No AI provider: install Ollama or configure one\n'
         return
     fi
-    def="$(opencode_default)"
+    printf 'provider\t\t⇄ AI provider: %s (change)\n' "$P_NAME"
+    printf 'features\t\t⚙ AI per feature (opencode, explain, history, autosuggest)\n'
+    if server_down; then
+        ai_can up && printf 'up\t\t▶ Start %s\n' "$(plabel)"
+        return
+    fi
     while IFS= read -r line; do
         name="$(awk '{print $2}' <<<"$line")"
-        [[ "$def" == "ollama/$name" ]] && line="$line ★"
         printf 'model\t%s\t%s\n' "$name" "$line"
     done < <(cmd_status)
-    printf 'unload\t\t⏹ Unload all models\n'
-    printf 'down\t\t⏻ Stop Ollama (%s)\n' "$OLLAMA_HOST_LABEL"
+    ai_can unload && printf 'unload\t\t⏹ Unload all models\n'
+    ai_can down && printf 'down\t\t⏻ Stop %s\n' "$(plabel)"
+    return 0
 }
 
 # Model menu rows: id<TAB>action<TAB>label. On/off share the id "power" so the
 # cursor stays on that row when it flips after a reload.
 model_rows() {
     local name="$1"
-    if is_loaded "$name"; then
-        printf 'power\toff\t⏹ Switch off\n'
-        printf 'restart\trestart\t↻ Restart\n'
-    else
-        printf 'power\ton\t● Switch on\n'
+    if ai_can load; then
+        if is_loaded "$name"; then
+            printf 'power\toff\t⏹ Switch off\n'
+            printf 'restart\trestart\t↻ Restart\n'
+        else
+            printf 'power\ton\t● Switch on\n'
+        fi
+        printf 'keep:-1\tkeep:-1\t∞ Keep on: until switched off\n'
+        printf 'keep:1h\tkeep:1h\t⏱ Keep on: 1 hour\n'
+        printf 'keep:30m\tkeep:30m\t⏱ Keep on: 30 minutes\n'
+        printf 'keep:5m\tkeep:5m\t⏱ Keep on: 5 minutes\n'
     fi
-    printf 'keep:-1\tkeep:-1\t∞ Keep on: until switched off\n'
-    printf 'keep:1h\tkeep:1h\t⏱ Keep on: 1 hour\n'
-    printf 'keep:30m\tkeep:30m\t⏱ Keep on: 30 minutes\n'
-    printf 'keep:5m\tkeep:5m\t⏱ Keep on: 5 minutes (Ollama default)\n'
     if has_tools "$name"; then
-        [[ "$(opencode_default)" == "ollama/$name" ]] || printf 'default\tdefault\t★ Set as opencode default\n'
+        [[ "$(ai_default_model "$P_NAME")" == "$name" ]] || printf 'default\tdefault\t★ Set as default model\n'
         printf 'opencode\topencode\t🚀 Set as default and start opencode\n'
     fi
     printf 'back\tback\t← Back\n'
@@ -573,25 +456,48 @@ model_rows() {
 run_model_action() {
     local name="$1" action="$2" start=$SECONDS
     case "$action" in
-        on) cmd_load "$name" && echo "● $name switched on ($((SECONDS - start)) s)" || echo "✗ $name could not be loaded${LAST_ERROR:+: ${LAST_ERROR:0:120}}" ;;
-        off) cmd_unload "$name" && echo "⏹ $name switched off" ;;
+        on) ai_call load "$name" && echo "● $name switched on ($((SECONDS - start)) s)" || echo "✗ $name could not be loaded${AI_ERROR:+: ${AI_ERROR:0:120}}" ;;
+        off) ai_call unload "$name" && echo "⏹ $name switched off" ;;
         restart)
-            cmd_unload "$name"
-            cmd_load "$name" && echo "↻ $name restarted ($((SECONDS - start)) s)" || echo "✗ $name could not be loaded${LAST_ERROR:+: ${LAST_ERROR:0:120}}"
+            ai_call unload "$name"
+            ai_call load "$name" && echo "↻ $name restarted ($((SECONDS - start)) s)" || echo "✗ $name could not be loaded${AI_ERROR:+: ${AI_ERROR:0:120}}"
             ;;
         keep:*)
-            if cmd_load "$name" "${action#keep:}"; then
+            if ai_call load "$name" "${action#keep:}"; then
                 [[ "${action#keep:}" == "-1" ]] && echo "∞ $name stays on until switched off" || echo "⏱ $name stays on for ${action#keep:}"
             else
-                echo "✗ $name could not be loaded${LAST_ERROR:+: ${LAST_ERROR:0:120}}"
+                echo "✗ $name could not be loaded${AI_ERROR:+: ${AI_ERROR:0:120}}"
             fi
             ;;
-        default) cmd_default "$name" && echo "★ $name is now the opencode default" ;;
+        default) cmd_default "$name" && echo "★ $name is now the default model of $P_NAME" ;;
         opencode)
-            is_loaded "$name" || (cmd_load "$name" >/dev/null 2>&1 &)
+            if ai_can load && ! is_loaded "$name"; then
+                (ai_call load "$name" >/dev/null 2>&1 &)
+            fi
             start_opencode "$name" || return 1
             ;;
     esac
+}
+
+# Before opencode starts (called by the wrapper in ai.zsh): start the server of the provider opencode
+# uses (or of the one in PROVIDER/MODEL from `opencode -m`), regenerate the config with the models
+# discovered right now, and preload the model in the background so the first answer does not wait.
+cmd_opencode_prep() {
+    local spec="${1:-}" name model
+    if [[ "$spec" == */* ]]; then
+        name="${spec%%/*}" model="${spec#*/}"
+    else
+        name="$(ai_provider_name opencode)" model=""
+    fi
+    if [[ -n "$name" ]] && ai_load "$name" 2>/dev/null && server_down && ai_can up; then
+        ai_call up || true
+    fi
+    write_opencode_config
+    [[ -n "$model" ]] || model="$(jq -r --arg n "$name/" '.model // "" | select(startswith($n)) | ltrimstr($n)' "$OPENCODE_OVERRIDE" 2>/dev/null)"
+    if [[ -n "$model" && "$P_NAME" == "$name" ]] && ai_can load && ! is_loaded "$model"; then
+        (ai_call load "$model" >/dev/null 2>&1 &)
+    fi
+    return 0
 }
 
 # ── fzf callbacks ─────────────────────────────────────────────────────────────
@@ -601,8 +507,8 @@ run_model_action() {
 
 header_hints() {
     case "$1" in
-        main) echo "🦙 Enter: options · Ctrl+O: on/off · Esc: close" ;;
-        model) echo "🦙 Enter: run · Esc: back" ;;
+        main) echo "🤖 Enter: options$(ai_can load && printf ' · Ctrl+O: on/off') · Esc: close" ;;
+        model) echo "🤖 Enter: run · Esc: back" ;;
     esac
 }
 
@@ -640,6 +546,7 @@ cb_main_key() {
     case "$key:$action" in
         enter:model | enter:provider | enter:features) printf 'accept' ;;
         ctrl-o:model)
+            ai_can load || return 0
             if is_loaded "$arg"; then
                 busy "Switching off $arg …" main "'$SELF' _do main '$arg' off"
             else
@@ -647,8 +554,8 @@ cb_main_key() {
             fi
             ;;
         enter:unload) busy "Unloading all models …" main "'$SELF' _do main '' unload" ;;
-        enter:up) busy "Starting Ollama on $OLLAMA_HOST_LABEL …" main "'$SELF' _do main '' up" ;;
-        enter:down) busy "Stopping Ollama …" main "'$SELF' _do main '' down" ;;
+        enter:up) busy "Starting $(plabel) …" main "'$SELF' _do main '' up" ;;
+        enter:down) busy "Stopping $(plabel) …" main "'$SELF' _do main '' down" ;;
     esac
 }
 
@@ -669,13 +576,11 @@ cb_model_key() {
 # above the live status. The action list sits on the right, so the focus appears
 # to move from the model row into its preview.
 cb_model_side() {
-    local name="$1" cols="${FZF_PREVIEW_COLUMNS:-60}" def line row
+    local name="$1" cols="${FZF_PREVIEW_COLUMNS:-60}" line row
     local hl=$'\e[48;2;68;71;90m' pink=$'\e[38;2;255;121;198m' fg=$'\e[38;2;248;248;242m'
     local dim=$'\e[38;2;98;114;164m' reset=$'\e[0m'
-    def="$(opencode_default)"
     while IFS= read -r line; do
         row="$(awk '{print $2}' <<<"$line")"
-        [[ "$def" == "ollama/$row" ]] && line="$line ★"
         if [[ "$row" == "$name" ]]; then
             printf '%s%s▶ %s%-*s%s\n' "$hl" "$pink" "$fg" "$((cols - 2))" "$line" "$reset"
         else
@@ -690,9 +595,9 @@ cb_model_side() {
 cb_do() {
     local scope="$1" name="$2" action="$3" msg=""
     case "$action" in
-        unload) cmd_unload && msg="⏹ All models unloaded" ;;
-        up) (cmd_up) 2>/dev/null && msg="▶ Ollama is running" || msg="✗ Ollama did not start" ;;
-        down) (cmd_down) 2>/dev/null && msg="⏻ Ollama stopped" || msg="✗ Ollama did not stop" ;;
+        unload) ai_call unload && msg="⏹ All models unloaded" ;;
+        up) ai_call up 2>/dev/null && msg="▶ $(plabel) is running" || msg="✗ $(plabel) did not start" ;;
+        down) ai_call down 2>/dev/null && msg="⏻ $(plabel) stopped" || msg="✗ $(plabel) did not stop" ;;
         *) msg="$(run_model_action "$name" "$action" 2>/dev/null)" ;;
     esac
     set_msg "$msg"
@@ -856,6 +761,7 @@ menu_loop() {
         )" || return 0
         action="$(cut -f1 <<<"$selected")"
         arg="$(cut -f2 <<<"$selected")"
+        [[ "$action" == setup ]] && continue
         if [[ "$action" == provider || "$action" == features ]]; then
             arg=""
             if [[ "$action" == provider ]]; then provider_menu; else features_menu; fi
@@ -865,20 +771,36 @@ menu_loop() {
     done
 }
 
+load_target
 case "${1:-menu}" in
     menu) cmd_menu ;;
-    up) cmd_up ;;
-    down) cmd_down ;;
-    load) cmd_up && { cmd_load "${2:-}" || die "could not load ${2:-}: ${LAST_ERROR:-unknown error}"; } ;;
-    unload) cmd_unload "${2:-}" ;;
+    up)
+        ai_can up || die "${P_NAME:-no provider}: has no server to start"
+        ai_call up || exit 1
+        ;;
+    down)
+        ai_can down || die "${P_NAME:-no provider}: has no server to stop"
+        ai_call down
+        ;;
+    load)
+        ai_can load || die "${P_NAME:-no provider}: does not load models"
+        { ! server_down || ai_call up; } || exit 1
+        ai_call load "${2:-}" || die "could not load ${2:-}: ${AI_ERROR:-unknown error}"
+        ;;
+    unload)
+        ai_can unload || die "${P_NAME:-no provider}: does not load models"
+        ai_call unload "${2:-}"
+        ;;
     status)
-        api_up || die "Ollama unreachable at $OLLAMA_URL"
+        [[ -n "$P_TYPE" ]] || die "no AI provider (see $AI_CONFIG_FILE)"
+        ! server_down || die "$(plabel) unreachable at $P_URL"
         cmd_status
         ;;
     info) cmd_info "${2:-}" "${3:-}" ;;
     default) cmd_default "${2:-}" ;;
     provider) cmd_provider "${2:-}" ;;
     use) cmd_use "${2:-}" "${3:-}" ;;
+    opencode-prep) cmd_opencode_prep "${2:-}" ;;
     _feature-info) cmd_feature_info "${2:-}" ;;
     _provider-info) cmd_provider_info "${2:-}" ;;
     # Internal fzf callbacks (see "fzf callbacks" above).
@@ -888,5 +810,5 @@ case "${1:-menu}" in
     _model-key) cb_model_key "${2:-}" "${3:-}" ;;
     _do) cb_do "${2:-}" "${3:-}" "${4:-}" ;;
     _model-side) cb_model_side "${2:-}" ;;
-    *) die "unknown command: $1 (menu|up|down|load|unload|status|info|default)" ;;
+    *) die "unknown command: $1 (menu|provider|use|default|status|info|up|down|load|unload|opencode-prep)" ;;
 esac

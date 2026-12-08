@@ -71,76 +71,11 @@ Update them by bumping `OMZ_CUSTOM_PLUGIN_REFS` and re-running `install.sh`.
 - Preview shows the command on top and a longer description below
 - Override path with `DOTFILES_DIR`
 
-## Local AI (Ollama + opencode)
+## Local AI
 
-On native Linux Ollama runs **locally** (systemd service `ollama`, `localhost:11434`); under WSL it runs on the
-**Windows host** (exposed to the network). [opencode](https://opencode.ai) runs next to the shell.
-`ai.zsh` exports `OLLAMA_HOST`: `127.0.0.1` on native Linux, the WSL2 NAT default gateway under WSL (it
-changes after reboots).
-
-| Keys / Command | Action |
-|---|---|
-| `Ctrl+,` | AI chooser: first row picks the AI provider, then the Ollama model list with live status preview — `Enter` opens model options, `Ctrl+O` toggles on/off |
-| `Ctrl+.` | Explain the current command line with the active model (colored box, stays in the scrollback) |
-| `Ctrl+O` | Start opencode in the current directory |
-| `Enter` / `Ctrl+O` / `Esc` | In the menu: model options / quick on/off / back or close |
-| `ai-chooser provider [NAME]` | List the providers / make NAME the active one |
-| `ai-chooser status` | List models (`●` = loaded) |
-| `ai-chooser load MODEL` / `unload [MODEL]` | Load (unloading all others) / unload without the menu |
-| `opencode` | Starts Ollama if needed and preloads the configured model in the background |
-
-- Model options: switch on/off, restart, keep-alive (until off / 1h / 30m / 5m), set as opencode default, set as default and start opencode.
-- opencode 2 has no per-launch model flag — "start opencode" sets the default and runs `opencode reload` first.
-- Models switched on in the menu stay loaded until switched off (`keep_alive: -1`, override with `AI_CHOOSER_KEEP_ALIVE`).
-- `~/.config/opencode/opencode.json` (tracked) is the shared template; the model and provider picked in the chooser go into the generated, untracked `~/.local/state/ai/opencode.json`, which the `opencode` wrapper passes on top.
-
-### AI providers
-
-The active provider serves every AI request: opencode, the `Ctrl+.` and `Ctrl+R` explanations and the autosuggestions. Each of these four features (`opencode`, `explain`, `history`, `autosuggest`) can also use a provider of its own. `ollama` (local Ollama, or the Windows host under WSL) is built in. More providers go into `~/.config/ai/providers.local.json` — a per-machine file that is never committed, because it holds endpoints and the names of key variables:
-
-```json
-{
-  "my-server": {
-    "type": "openai",
-    "url": "https://ai.example.com/v1",
-    "model": "my-model",
-    "key_env": "MY_SERVER_KEY",
-    "trust": "trusted"
-  }
-}
-```
-
-- `type` is `ollama` or `openai` (any OpenAI-compatible `/chat/completions` server). `key_env` names an environment variable (for example exported in `~/.zshrc.local`); the key itself is never written to a file. `trust` is `local`, `trusted` or `cloud` (default for a provider without it: `cloud`).
-- Optional: `extra_body` is merged into every chat request. For opencode, `name`, `timeout` and a `models` block (limits, capabilities) are copied into its provider.
-- **Per feature:** `Ctrl+,` → "AI per feature", or `ai-chooser use [FEATURE [PROVIDER|follow]]` (`follow` = the active provider again). Overrides live in `~/.local/state/ai/features`.
-- **Cloud confirmation:** a `cloud` provider serves `explain`, `history` and `autosuggest` only after you confirmed it for that feature — they send command lines, history and working directories. The question comes when you pick it for a feature or make it the active provider; if you decline, the shell features stay on their previous provider. Answers are kept in `~/.local/state/ai/ack`; an unconfirmed feature shows "not confirmed". opencode needs no confirmation.
-- A provider whose `key_env` variable is not set is skipped without any request.
-- The active choice is stored in `~/.local/state/ai/active`. For opencode, `ai-chooser` generates `~/.local/state/ai/opencode.json` (key as `{env:NAME}`, mode 600); the `opencode` wrapper passes it as `OPENCODE_CONFIG` on top of the repo config, which stays a neutral template.
-- A plain `http://` URL to another host is flagged: prompts and the key would cross the network unencrypted. A key variable that is not set in the shell is flagged too.
-- Autosuggestions fire after every pause in typing, so an active remote provider receives your command lines and recent history all the time. Pick `ollama` when that is not wanted.
-- The opencode background service does not inherit your shell's key variable. The wrapper deliberately does not copy it there (the service would store it); set it with `opencode service set env NAME VALUE` if opencode cannot see the key.
-
-### AI in the shell
-
-Uses the active provider (never loads an Ollama model) and keeps the model's keep-alive:
-
-- **Ctrl+R preview** — `ai explain` streams an explanation of the focused command into a rounded, colored box (cached in `~/.cache/dotfiles/ai-explain`).
-- **Ctrl+.** — explains the current command line: a spinner runs behind the cursor while the answer streams uncolored below the prompt (`zle -M` prints escape codes raw), then the colored box is printed into the scrollback; any key cancels. Without an active model it says so behind the cursor.
-- **Autosuggestions** — `ZSH_AUTOSUGGEST_STRATEGY=(history ai)`: when history has no match, the model completes the line from this session's recent commands (debounced, async, cancelled on the next key).
-- **opencode web search** — `OPENCODE_ENABLE_EXA=1` enables the `websearch` tool (Exa, no API key; queries leave the machine). The wrapper syncs it and `OLLAMA_HOST` into the opencode background service env.
-- `AI_LANG` sets the explanation language (default English).
-- **Your shortcuts** — `ai.zsh` writes your aliases and the functions from `~/.zsh/` / `~/.zshrc*` to `~/.cache/dotfiles/ai-context/` (once after the first prompt, and before every `Ctrl+.`). `ai` looks up the first word of every command in a pipeline/list there, plus `git` aliases from `.gitconfig`, and hands the definitions to the model. The card shows them as `↳ alias lg → lazygit`. Typing only a directory name is understood as zsh `AUTO_CD` (`cd`), together with a short listing of the directory.
-- **Ctrl+R layout** — the preview sits below the list and takes the space left after `FZF_HISTORY_LIST_ROWS` list rows (default 10), but never more than half of the screen (and at least 8 rows); the card is drawn exactly that tall and as wide as the pane. The header and command appear at once, the explanation when the model is done.
-- **Usage and model in tmux** — inside tmux the starship prompt hides the Claude usage (`✻ 23% 3h03m`) and the loaded Ollama model; the tmux status bar shows them instead (`zsh/bin/tmux-ai-status`, appended to `status-right` after the Dracula theme). Each part appears only while it exists: no Claude window with usage, no loaded model, no segment (and no empty colored block).
-- **Answer size** — short commands get up to 5 parts / 300 tokens; "big" ones (several lines, more than 120 characters, or 3+ pipes) get up to 14 parts / 1000 tokens. Tune with `AI_PARTS_SHORT`, `AI_PARTS_LONG`, `AI_TOKENS_SHORT`, `AI_TOKENS_LONG` and `AI_LONG_CHARS` (e.g. in `~/.zshrc.local`).
-
-### Ctrl+, key path
-
-Terminals do not send distinct sequences for `Ctrl+,` / `Ctrl+.`, and Windows Terminal uses `Ctrl+,` for *Settings*. Both use the same path (`Ctrl+.` sends `\e[46;5u`):
-
-1. **Windows Terminal** ([`windows-terminal/settings.json`](../windows-terminal/settings.json), action `User.sendInput.AiChooser`) sends CSI-u `\e[44;5u` instead of opening *Settings*.
-2. **tmux** parses it as `C-,` and would only pass `,` to the pane, so it re-sends the full sequence (`send-keys`).
-3. **zsh**: `ai.zsh` binds `\e[44;5u` to a zle widget that runs `ai-chooser` inline (like `Ctrl+T`).
+The AI layer (`Ctrl+,` chooser, `Ctrl+.` and `Ctrl+R` explanations, AI autosuggestions, the opencode
+wrapper) is its own package: see [shell-ai/README.md](../shell-ai/README.md) for providers, models,
+opencode and the key path, and the [Local AI Cheatsheet](cheatsheets/ai.md) for the keys.
 
 ## Windows Terminal settings
 

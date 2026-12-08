@@ -27,7 +27,7 @@ repos:
         name: shellcheck (bash scripts)
         entry: shellcheck -x
         language: system
-        files: ^(install\.sh|ai/(sync|link-skills)|test/.*\.sh|shell-ai/bin/(ai|ai-chooser|ai-lib\.sh)|zsh/bin/(notify-send|wt-settings|claude-usage|claude-automode|tmux-ai-status|hypr-nav|hyprpm-sync|hypr-look|hypr-power|hypr-autolock))$
+        files: ^(install\.sh|ai/(sync|link-skills)|test/.*\.sh|shell-ai/bin/(ai|ai-chooser|ai-lib\.sh|ai-providers/[a-z0-9_]+\.sh)|zsh/bin/(notify-send|wt-settings|claude-usage|claude-automode|tmux-ai-status|hypr-nav|hyprpm-sync|hypr-look|hypr-power|hypr-autolock))$
 
       # Same list as .github/workflows/shellcheck.yml — bash-compatible zsh modules only.
       - id: shellcheck-zsh-modules
@@ -49,4 +49,4 @@ repos:
         name: shfmt (options from .editorconfig)
         entry: shfmt -d
         language: system
-        files: ^(install\.sh|ai/(sync|link-skills)|test/.*\.sh|shell-ai/bin/(ai|ai-chooser|ai-lib\.sh)|zsh/bin/(notify-send|wt-settings|claude-usage|claude-automode|tmux-ai-status|hypr-nav|hyprpm-sync|hypr-look|hypr-power|hypr-autolock))$
+        files: ^(install\.sh|ai/(sync|link-skills)|test/.*\.sh|shell-ai/bin/(ai|ai-chooser|ai-lib\.sh|ai-providers/[a-z0-9_]+\.sh)|zsh/bin/(notify-send|wt-settings|claude-usage|claude-automode|tmux-ai-status|hypr-nav|hyprpm-sync|hypr-look|hypr-power|hypr-autolock))$

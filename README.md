@@ -120,6 +120,7 @@ Detailed guides:
 
 - [tmux keys & plugins](docs/tmux.md)
 - [zsh & fzf](docs/zsh.md)
+- [shell-ai: AI in the shell](shell-ai/README.md)
 - [git setup](docs/git.md)
 - [Desktop design system](docs/design.md) — colors, fonts, shapes and motion of the Hyprland desktop
 
@@ -166,7 +167,7 @@ Sensitive and machine-specific configuration is **never committed**.
 `install.sh` creates templates for the local override files: `~/.gitconfig.local`, `~/.zshrc.local`,
 `~/.tmux.local` (weather location of the tmux theme) and, with Hyprland, `~/.config/hypr/hyprland.local`
 (monitor layout). Optional: `~/.config/hypr/weather.local` (one line, the place for the lock screen
-weather) and `~/.config/ai/providers.local.json` (AI providers, see [docs/zsh.md](docs/zsh.md)).
+weather) and `~/.config/ai/providers.local.json` (AI providers, see [shell-ai/README.md](shell-ai/README.md)).
 
 ### `~/.gitconfig.local`
 ```ini

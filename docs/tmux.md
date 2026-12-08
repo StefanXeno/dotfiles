@@ -16,9 +16,9 @@ With only **two panes**, forwards and backwards look identical (both just swap p
 Use it for one-off commands, notes, or `htop` without touching your pane arrangement.
 Close it by exiting the shell (`exit` or `Ctrl+d`) or pressing the binding again.
 
-### Ollama menu
+### AI chooser
 
-`Ctrl+,` and `Ctrl+.` (no prefix) are forwarded to zsh: `Ctrl+,` opens `ai-chooser` inline to switch local AI models on/off, `Ctrl+.` explains the current command line — see [zsh docs](zsh.md#local-ai-ollama--opencode).
+`Ctrl+,` and `Ctrl+.` (no prefix) are forwarded to zsh: `Ctrl+,` opens `ai-chooser` inline to pick the AI provider and its models, `Ctrl+.` explains the current command line — see [shell-ai](../shell-ai/README.md#ctrl-key-path).
 
 ### Zoom
 
@@ -49,7 +49,7 @@ New panes open in the current working directory automatically (via `-c "#{pane_c
 
 ## Status bar
 
-`status-right`, left to right: local AI (Ollama model, purple), Claude Code usage (orange), power, network,
+`status-right`, left to right: AI model (the model of the active provider, purple), Claude Code usage (orange), power, network,
 weather, then date and time (`dd.mm.yyyy hh:mm`). The theme (Dracula) draws power to time in the order of
 `@dracula-plugins`; `tmux.conf` puts the output of `~/bin/tmux-ai-status` in front of them after the theme has
 run. The two AI segments are only drawn while they exist. Outside tmux the same two values appear in the

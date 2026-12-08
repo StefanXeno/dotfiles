@@ -2,7 +2,7 @@
 # Waybar AI modules, the same two parts as the tmux status bar (zsh/bin/tmux-ai-status):
 #
 #   ai.sh claude   Claude Code 5-hour usage and time to the reset ("48% 1h27m", zsh/bin/claude-usage)
-#   ai.sh model    the name of the local Ollama model loaded right now (shell-ai/bin/ai)
+#   ai.sh model    the model the active AI provider uses right now (shell-ai/bin/ai)
 #
 # A part that does not exist prints empty text, so Waybar hides its pill.
 set -uo pipefail
@@ -35,7 +35,7 @@ case "${1:-}" in
     model)
         touch "${XDG_RUNTIME_DIR:-/tmp}/waybar-ai-model"
         model="$("$HOME/bin/ai" active 2>/dev/null)"
-        json "󰧑" "#bd93f9" "$model" "Local AI model loaded in Ollama"
+        json "󰧑" "#bd93f9" "$model" "AI model of the active provider (Ctrl+, to change)"
         ;;
     *)
         echo "usage: ai.sh claude|model" >&2

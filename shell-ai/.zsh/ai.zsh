@@ -1,8 +1,10 @@
 # shellcheck shell=bash
 # Sourced by zsh — keep syntax bash-compatible where possible.
-# Local AI: Ollama runs on the Windows host (WSL) or locally (native Linux). The AI provider (Ollama or an
-# OpenAI-compatible server from ~/.config/ai/providers.local.json) is picked with Ctrl+,
-# (see shell-ai/bin/ai-chooser).
+# AI layer for the shell: Ctrl+, chooser, Ctrl+. explanation, AI autosuggestions and the opencode
+# wrapper. The provider (a detected local Ollama, or one from ~/.config/ai/providers.local.json) is
+# picked with Ctrl+, (see shell-ai/bin/ai-chooser and ai-lib.sh).
+
+# Ollama: where it runs, for the ollama CLI, the ollama provider module and opencode.
 
 # WSL2 NAT mode: the Windows host is the default gateway (changes after reboots).
 # Native Linux: Ollama runs locally. OLLAMA_HOST is also what the ollama CLI reads, so `ollama`
@@ -37,8 +39,9 @@ _opencode_sync_service_env() {
     fi
 }
 
-# opencode wrapper: start Ollama if needed and preload the model in the background,
-# so the first answer does not wait for a cold model load.
+# opencode wrapper: start the server of its provider if needed (Ollama), regenerate the provider
+# config with the models found right now, and preload the model in the background, so the first
+# answer does not wait for a cold model load (ai-chooser opencode-prep).
 opencode() {
     # `type -p` (zsh and bash) only finds the program: `command -v` would find this function.
     if ! type -p opencode &>/dev/null; then
@@ -46,30 +49,24 @@ opencode() {
         return 127
     fi
     local model="" prev="" arg
-    # The provider chosen with Ctrl+, is written to a generated config that opencode reads on top
-    # of its repo config.
-    local override="${XDG_STATE_HOME:-$HOME/.local/state}/ai/opencode.json"
-    if [[ -f "$override" ]]; then
-        local -x OPENCODE_CONFIG="$override"
-    fi
     for arg in "$@"; do
         case "$prev" in -m | --model) model="$arg" ;; esac
         case "$arg" in --model=*) model="${arg#--model=}" ;; esac
         prev="$arg"
     done
-    [[ -z "$model" ]] && model="$(jq -r '.model // empty' "$override" "$HOME/.config/opencode/opencode.json" 2>/dev/null | head -n1)"
-
-    # Start Ollama and preload the model only when opencode will actually use a local model.
-    if [[ "$model" == ollama/* ]] && command -v ai-chooser &>/dev/null; then
-        ai-chooser up
-        (ai-chooser load "${model#ollama/}" >/dev/null 2>&1 &)
+    command -v ai-chooser &>/dev/null && ai-chooser opencode-prep "$model"
+    # The providers and the model chosen with Ctrl+, are written to a generated config that
+    # opencode reads on top of its repo config.
+    local override="${XDG_STATE_HOME:-$HOME/.local/state}/ai/opencode.json"
+    if [[ -f "$override" ]]; then
+        local -x OPENCODE_CONFIG="$override"
     fi
 
     _opencode_sync_service_env
     command opencode "$@"
 }
 
-# Ctrl+, — AI chooser (provider and Ollama models). Windows Terminal (sendInput action) and Ghostty
+# Ctrl+, — AI chooser (providers and their models). Windows Terminal (sendInput action) and Ghostty
 # (keybind) send CSI-u "\e[44;5u" for Ctrl+,; tmux re-sends it to the pane (see tmux/.tmux.conf).
 # shellcheck disable=SC1073,SC1072,SC1009 # zle widget bindings are zsh-only
 _ai_menu_widget() {
@@ -94,7 +91,7 @@ if [[ -o interactive && -t 0 && -o zle ]]; then
     bindkey '\e[44;5u' _ai_menu_widget
 fi
 
-# zsh-autosuggestions strategy: ask the active local model when history has no match.
+# zsh-autosuggestions strategy: ask the AI when history has no match.
 # Runs in the plugin's async child, which is killed on the next keystroke — the sleep
 # debounces typing so only a paused prompt reaches the model.
 _zsh_autosuggest_strategy_ai() {
@@ -112,7 +109,7 @@ if [[ -o interactive ]]; then
     ZSH_AUTOSUGGEST_STRATEGY=(history ai)
 fi
 
-# Ctrl+. — explain the current command line with the active local model.
+# Ctrl+. — explain the current command line with the AI.
 # Windows Terminal and Ghostty send CSI-u "\e[46;5u" (tmux re-sends it). A spinner runs behind the
 # cursor while the answer streams into an uncolored box below the prompt (zle -M prints
 # colors raw); when done, the colored box is printed into the scrollback. Any key cancels

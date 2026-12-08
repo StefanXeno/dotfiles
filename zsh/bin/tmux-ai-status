@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# tmux status-right segments: the local Ollama model, then the Claude Code usage, in the Dracula theme's
-# segment style. A part that does not exist prints nothing - including its colored background -
+# tmux status-right segments: the model of the active AI provider, then the Claude Code usage, in
+# the Dracula theme's segment style. A part that does not exist prints nothing - including its colored background -
 # so with no usage and no model loaded the bar shows nothing extra. Inside tmux, starship hides
 # the same two prompt modules (see starship/.config/starship.toml).
 #
