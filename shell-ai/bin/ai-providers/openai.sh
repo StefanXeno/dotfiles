@@ -10,8 +10,10 @@ openai_init() {
         echo "ai: provider '$P_NAME' has no url" >&2
         return 1
     }
-    local m
-    m="$(ai_default_model "$P_NAME")"
+    # The model picked in the menu wins over "model" from the config (already in P_MODEL). Read
+    # directly, not through ai_default_model: this runs on every keystroke of the autosuggest.
+    local m=""
+    [[ -r "$AI_STATE_DIR/model.$P_NAME" ]] && read -r m <"$AI_STATE_DIR/model.$P_NAME"
     [[ -z "$m" ]] || P_MODEL="$m"
 }
 
