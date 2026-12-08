@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# App settings in walker: which apps start with the session and which app opens which kind of
+# file. Opened by Super + A, then s (autostart) or d (defaults) (hypr/.config/hypr/config/binds.lua).
+#
+#   hypr-apps              pick one of the two menus
+#   hypr-apps autostart    toggle apps that start with the session
+#   hypr-apps defaults     pick the default app per kind of file (browser, PDF, images, ...)
+#
+# Autostart: uwsm runs XDG autostart (xdg-desktop-autostart.target), so an app starts when
+# ~/.config/autostart/<app>.desktop exists without Hidden=true. Switching one on copies its
+# launcher entry there; switching it off sets Hidden=true instead of deleting the file, so changes
+# made to the entry (start flags such as --start-minimized) survive; switching on again drops it.
+# Defaults: xdg-mime writes them to ~/.config/mimeapps.list. Both lists are machine-local, not in
+# the repo. Each menu opens again after a change until Escape.
+set -uo pipefail
+
+AUTOSTART="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+ON=$'\uf058'  # check circle
+OFF=$'\uf10c' # empty circle
+
+# Kinds of files: label, then the MIME types the choice is set for. The first one decides which
+# apps are offered and which one counts as the current default.
+KINDS=(
+    "Web browser|x-scheme-handler/https x-scheme-handler/http text/html application/xhtml+xml x-scheme-handler/about x-scheme-handler/unknown"
+    "File manager|inode/directory"
+    "PDF|application/pdf"
+    "Images|image/png image/jpeg image/gif image/webp image/svg+xml image/bmp image/tiff image/avif"
+    "Videos|video/mp4 video/x-matroska video/webm video/quicktime video/x-msvideo video/mpeg"
+    "Music|audio/mpeg audio/flac audio/ogg audio/x-wav audio/mp4 audio/opus audio/aac"
+    "Text|text/plain text/markdown application/json application/x-shellscript text/x-log"
+    "Archives|application/zip application/x-tar application/x-7z-compressed application/vnd.rar application/gzip application/x-compressed-tar application/x-xz-compressed-tar application/zstd"
+    "Mail|x-scheme-handler/mailto"
+)
+
+# "id<TAB>name<TAB>path<TAB>mime types" of every launcher entry an app menu would show; an entry
+# in ~/.local/share wins over a system one with the same id.
+apps() {
+    local dirs=() d
+    IFS=: read -ra dirs <<<"${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    # shellcheck disable=SC2016 # the $ in the program are awk's
+    for d in "${dirs[@]}"; do
+        compgen -G "$d/applications/*.desktop"
+    done | xargs -r -d '\n' gawk '
+        BEGINFILE { section = ""; name = ""; mime = ""; type = ""; hidden = 0 }
+        /^\[/ { section = $0; next }
+        section != "[Desktop Entry]" { next }
+        /^Name=/ && name == "" { name = substr($0, 6) }
+        /^MimeType=/ { mime = substr($0, 10) }
+        /^Type=/ { type = substr($0, 6) }
+        /^(NoDisplay|Hidden)=true/ { hidden = 1 }
+        ENDFILE {
+            id = FILENAME; sub(/.*\//, "", id)
+            if (type == "Application" && !hidden && name != "" && !seen[id]++)
+                printf "%s\t%s\t%s\t%s\n", id, name, FILENAME, mime
+        }'
+}
+
+menu() { # placeholder, lines...; prints the index of the picked line, fails on Escape
+    local choice i
+    choice="$(printf '%s\n' "${@:2}" | walker --dmenu --placeholder "$1")" || return 1
+    for ((i = 2; i <= $#; i++)); do
+        [[ "${!i}" == "$choice" ]] && echo $((i - 2)) && return 0
+    done
+    return 1
+}
+
+# ---------- autostart ----------
+
+starts() { # does the app (desktop file id) start with the session?
+    [[ -f "$AUTOSTART/$1" ]] && ! grep -q '^Hidden=true' "$AUTOSTART/$1"
+}
+
+autostart() {
+    local list=() lines=() id name path pick
+    while :; do
+        # Apps plus entries only in ~/.config/autostart (scripts without a launcher), the ones
+        # that start first, then by name
+        mapfile -t list < <(
+            {
+                apps | cut -f1-3
+                for path in "$AUTOSTART"/*.desktop; do
+                    [[ -f "$path" ]] || continue
+                    name="$(sed -n 's/^Name=//p' "$path" | head -1)"
+                    printf '%s\t%s\t%s\n' "${path##*/}" "${name:-${path##*/}}" "$path"
+                done
+            } | gawk -F'\t' '!seen[$1]++' | while IFS=$'\t' read -r id name path; do
+                if starts "$id"; then
+                    printf '0\t%s\t%s\t%s\n' "${name,,}" "$id" "$name"
+                else
+                    printf '1\t%s\t%s\t%s\n' "${name,,}" "$id" "$name"
+                fi
+            done | sort -t$'\t' -k1,1 -k2,2 | cut -f3-
+        )
+        lines=()
+        for entry in "${list[@]}"; do
+            id="${entry%%$'\t'*}" name="${entry#*$'\t'}"
+            if starts "$id"; then lines+=("$ON  $name"); else lines+=("$OFF  $name"); fi
+        done
+        pick="$(menu "Autostart: pick an app to switch" "${lines[@]}")" || return 0
+        [[ "$pick" =~ ^[0-9]+$ && -n "${list[$pick]:-}" ]] || return 0
+        id="${list[$pick]%%$'\t'*}" name="${list[$pick]#*$'\t'}"
+        if starts "$id"; then
+            sed -i '/^\[Desktop Entry\]/a Hidden=true' "$AUTOSTART/$id"
+            notify-send -a Autostart "Autostart" "$name no longer starts with the session"
+        elif [[ -f "$AUTOSTART/$id" ]]; then
+            sed -i '/^Hidden=/d' "$AUTOSTART/$id"
+            notify-send -a Autostart "Autostart" "$name starts with the session"
+        else
+            path="$(apps | gawk -F'\t' -v id="$id" '$1 == id { print $3; exit }')"
+            mkdir -p "$AUTOSTART"
+            cp "$path" "$AUTOSTART/$id"
+            notify-send -a Autostart "Autostart" "$name starts with the session"
+        fi
+    done
+}
+
+# ---------- default apps ----------
+
+defaults() {
+    local all labels=() kind label mimes current pick list=() lines=() id name
+    while :; do
+        all="$(apps)"
+        labels=()
+        for kind in "${KINDS[@]}"; do
+            label="${kind%%|*}" mimes="${kind#*|}"
+            current="$(xdg-mime query default "${mimes%% *}" 2>/dev/null)"
+            name="$(gawk -F'\t' -v id="$current" '$1 == id { print $2; exit }' <<<"$all")"
+            labels+=("$label  ·  ${name:-${current:-none}}")
+        done
+        pick="$(menu "Default apps: pick a kind of file" "${labels[@]}")" || return 0
+        [[ "$pick" =~ ^[0-9]+$ && -n "${KINDS[$pick]:-}" ]] || return 0
+        label="${KINDS[$pick]%%|*}" mimes="${KINDS[$pick]#*|}"
+        current="$(xdg-mime query default "${mimes%% *}" 2>/dev/null)"
+
+        # Apps that open the kind's first MIME type, by name
+        mapfile -t list < <(gawk -F'\t' -v mime="${mimes%% *}" \
+            'index(";" $4, ";" mime ";") { printf "%s\t%s\n", $2, $1 }' <<<"$all" | sort -f -u)
+        if ((${#list[@]} == 0)); then
+            notify-send -a "Default apps" "Default apps" "No installed app opens ${label,,}"
+            continue
+        fi
+        lines=()
+        for entry in "${list[@]}"; do
+            name="${entry%%$'\t'*}" id="${entry#*$'\t'}"
+            if [[ "$id" == "$current" ]]; then lines+=("$ON  $name"); else lines+=("$OFF  $name"); fi
+        done
+        pick="$(menu "$label: open with" "${lines[@]}")" || continue
+        [[ "$pick" =~ ^[0-9]+$ && -n "${list[$pick]:-}" ]] || continue
+        name="${list[$pick]%%$'\t'*}" id="${list[$pick]#*$'\t'}"
+        # shellcheck disable=SC2086 # one argument per MIME type
+        xdg-mime default "$id" $mimes \
+            && notify-send -a "Default apps" "Default apps" "$label open with $name"
+    done
+}
+
+case "${1:-}" in
+    autostart) autostart ;;
+    defaults) defaults ;;
+    "")
+        pick="$(menu "Apps" $'\uf135  Autostart' $'\uf15b  Default apps')" || exit 0
+        case "$pick" in
+            0) autostart ;;
+            1) defaults ;;
+        esac
+        ;;
+    *)
+        echo "usage: hypr-apps [autostart|defaults]" >&2
+        exit 2
+        ;;
+esac

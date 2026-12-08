@@ -47,6 +47,8 @@
 | Wallpaper | `Super` + `A`, then `w` | Pick a wallpaper in waypaper, also a different one per monitor; its slideshow (waypaperd, started at login) changes it on a timer; the images live only locally in `~/.config/hypr/wallpapers` |
 | VPN | `Super` + `A`, then `v` | Pick a WireGuard tunnel to connect or disconnect |
 | Night light | `Super` + `A`, then `n` | Warmer colors on or off until the next switch time of the schedule (on at 20:30, off at 7:00) |
+| Autostart | `Super` + `A`, then `s` | Pick apps that start with the session (marked with a check); a pick switches one on or off |
+| Default apps | `Super` + `A`, then `d` | Pick the app that opens a kind of file: browser, file manager, PDF, images, videos, music, text, archives, mail |
 | Workspace 1–9 | `Super` + `A`, then `1`–`9` | Jump to that workspace |
 | Leave the prefix | `Esc` | Back to normal keys without doing anything |
 

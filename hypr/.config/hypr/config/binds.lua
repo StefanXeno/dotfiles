@@ -196,6 +196,8 @@ hl.define_submap("prefix", function()
     hl.bind("W",      then_reset(hl.dsp.exec_cmd("waypaper --folder ~/.config/hypr/wallpapers --backend awww")),    { description = "Super + A: Wallpaper" })
     hl.bind("V",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/waybar/scripts/vpn.sh menu")),      { description = "Super + A: VPN tunnel" })
     hl.bind("N",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-nightlight toggle")),              { description = "Super + A: Night light on / off" })
+    hl.bind("S",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-apps autostart")),                 { description = "Super + A: Autostart apps" })
+    hl.bind("D",      then_reset(hl.dsp.exec_cmd(os.getenv("HOME") .. "/bin/hypr-apps defaults")),                  { description = "Super + A: Default apps per file type" })
     for i = 1, 9 do
         hl.bind(digitCode(i), then_reset(hl.dsp.focus({ workspace = i })),                                          { description = "Super + A: Workspace N" })
     end
