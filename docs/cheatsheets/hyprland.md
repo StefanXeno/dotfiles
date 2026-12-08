@@ -78,7 +78,7 @@
 | Forget the clipboard | `Super` + `Shift` + `V` | Empty the clipboard and the whole history, for example after pasting a password from the browser |
 | Color picker | `Super` + `P` | Click a pixel; the color code goes to the clipboard |
 | Screen zoom | `Super` + `+` / `-` | Magnify around the cursor |
-| Find the mouse | Shake the mouse or tap `Ctrl` twice | The cursor gets big for a moment |
+| Find the mouse | Shake the mouse or tap `Ctrl` twice | The cursor gets big for a moment; off while a fullscreen app (game) has focus |
 | Cursor wrap | Push the cursor past a screen edge | It comes back on the opposite side (`WRAP_VERTICAL` in `mouse.lua`) |
 
 ## Typing special characters (compose key)
