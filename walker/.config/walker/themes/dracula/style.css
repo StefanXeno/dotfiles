@@ -106,12 +106,8 @@ child {
   font-size: 14px;
 }
 
-/* Clicks activate items (single_click_activation), so the pointer gets the surface hover of the
-   rest of the desktop; the keyboard selection is the accent */
-child:hover .item-box {
-  background: alpha(@surface_color, 0.6);
-}
-
+/* No hover rule: walker's list items never get the hover state (child:hover matched nothing, and
+   walker's own default theme has it commented out), so only the selection is styled */
 child:selected .item-box,
 row:selected .item-box {
   background: alpha(@accent_bg_color, 0.22);
