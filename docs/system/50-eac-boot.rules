@@ -1,0 +1,17 @@
+/*
+ * Reboot into the CachyOS EAC boot without a password (docs/eac.md).
+ * The power menu (zsh/bin/hypr-power) runs "pkexec /usr/bin/eac-setup boot", which sets
+ * BootNext to the CachyOS-signed systemd-boot and reboots once. Only that exact command line is
+ * allowed, and only for wheel users at the local, active session: every other eac-setup call
+ * (enrolling keys, installing packages) still asks for the password.
+ * Install: sudo install -m 644 docs/system/50-eac-boot.rules /etc/polkit-1/rules.d/
+ */
+polkit.addRule(function (action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/bin/eac-setup" &&
+        action.lookup("command_line") == "/usr/bin/eac-setup boot" &&
+        subject.isInGroup("wheel") && subject.local && subject.active)
+    {
+        return polkit.Result.YES;
+    }
+});

@@ -24,8 +24,8 @@ elif [ -x /usr/bin/eac-setup ]; then
 fi
 entries+=("$POWEROFF")
 
-# Sets BootNext to the CachyOS-signed systemd-boot and reboots once; needs root, so polkit asks
-# for the password (126: dialog dismissed)
+# Sets BootNext to the CachyOS-signed systemd-boot and reboots once. Needs root: polkit asks for
+# the password unless docs/system/50-eac-boot.rules is installed (docs/eac.md); 126: dismissed
 reboot_eac() {
     pkexec /usr/bin/eac-setup boot
     local status=$?

@@ -83,7 +83,9 @@ dotfiles/
 │   │   └── git.md
 │   ├── tmux.md                 # Full tmux key binding reference
 │   ├── zsh.md                  # Plugins, fzf bindings, shell options
-│   └── git.md                  # SSH signing setup, defaults, private config
+│   ├── git.md                  # SSH signing setup, defaults, private config
+│   ├── eac.md                  # EAC boot for anti-cheat games (power menu, bar, VRR, polkit)
+│   └── system/                 # Files for /etc, installed by hand (polkit rule)
 ├── windows-terminal/
 │   └── settings.json           # Windows Terminal config (synced via wt-settings, not stowed)
 ├── starship/
@@ -123,6 +125,7 @@ Detailed guides:
 - [shell-ai: AI in the shell](shell-ai/README.md)
 - [git setup](docs/git.md)
 - [Desktop design system](docs/design.md) — colors, fonts, shapes and motion of the Hyprland desktop
+- [EAC boot](docs/eac.md) — anti-cheat games (Fortnite) on CachyOS: power menu, bar indicator, polkit rule
 
 ## 🚀 Fresh Machine Setup
 
