@@ -1,19 +1,38 @@
 #!/usr/bin/env bash
-# Power menu: lock, log out, suspend, reboot, reboot into the CachyOS EAC entry (anti-cheat games,
-# only with eac-setup installed) or shut down. Opened by the power button in Waybar and by
-# Super + A, then p (hypr/.config/hypr/config/binds.lua).
+# Power menu: lock, log out, suspend, reboot, switch between the normal boot and the CachyOS EAC
+# boot (anti-cheat games, only with eac-setup installed) or shut down. Opened by the power button
+# in Waybar and by Super + A, then p (hypr/.config/hypr/config/binds.lua).
+# In the EAC boot, Reboot starts the EAC boot again and "Reboot to normal" leaves it.
 set -uo pipefail
 
-LOCK=$'\uf023   Lock'
-LOGOUT=$'\uf2f5   Log out'
-SUSPEND=$'\uf186   Suspend'
-REBOOT=$'\uf2f9   Reboot'
+LOCK=$'   Lock'
+LOGOUT=$'   Log out'
+SUSPEND=$'   Suspend'
+REBOOT=$'   Reboot'
 EAC=$'\U000f0297   Reboot to EAC'
-POWEROFF=$'\uf011   Shut down'
+NORMAL=$'   Reboot to normal'
+POWEROFF=$'   Shut down'
+
+eac_boot=false
+[[ "$(cat /proc/sys/kernel/osrelease)" == *-eac ]] && eac_boot=true
 
 entries=("$LOCK" "$LOGOUT" "$SUSPEND" "$REBOOT")
-[ -x /usr/bin/eac-setup ] && entries+=("$EAC")
+if $eac_boot; then
+    entries+=("$NORMAL")
+elif [ -x /usr/bin/eac-setup ]; then
+    entries+=("$EAC")
+fi
 entries+=("$POWEROFF")
+
+# Sets BootNext to the CachyOS-signed systemd-boot and reboots once; needs root, so polkit asks
+# for the password (126: dialog dismissed)
+reboot_eac() {
+    pkexec /usr/bin/eac-setup boot
+    local status=$?
+    if [ "$status" -ne 0 ] && [ "$status" -ne 126 ]; then
+        notify-send -u critical "Reboot to EAC failed" "eac-setup boot exited with $status"
+    fi
+}
 
 # Narrower than the launcher: the labels are short
 choice="$(printf '%s\n' "${entries[@]}" | walker --dmenu --width 420 --placeholder "Power")" || exit 0
@@ -22,15 +41,15 @@ case "$choice" in
     "$LOCK") exec hyprlock ;;
     "$LOGOUT") exec uwsm stop ;;
     "$SUSPEND") exec systemctl suspend ;;
-    "$REBOOT") exec systemctl reboot ;;
-    # Sets BootNext to the CachyOS-signed systemd-boot and reboots once; needs root, so polkit asks
-    # for the password (126: dialog dismissed)
-    "$EAC")
-        pkexec /usr/bin/eac-setup boot
-        status=$?
-        if [ "$status" -ne 0 ] && [ "$status" -ne 126 ]; then
-            notify-send -u critical "Reboot to EAC failed" "eac-setup boot exited with $status"
+    "$REBOOT")
+        if $eac_boot; then
+            reboot_eac
+        else
+            exec systemctl reboot
         fi
         ;;
+    "$EAC") reboot_eac ;;
+    # BootNext lasts one boot, so a plain reboot returns to the default boot manager (Limine)
+    "$NORMAL") exec systemctl reboot ;;
     "$POWEROFF") exec systemctl poweroff ;;
 esac

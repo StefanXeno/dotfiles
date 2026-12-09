@@ -112,7 +112,7 @@
     "format": "<span color='#50fa7b'>\udb80\ude97</span> {}",
     "tooltip-format": "EAC boot: anti-cheat games (Fortnite) can start\nA normal reboot returns to the regular kernel"
   },
-  // Power menu: lock, log out, suspend, reboot, reboot to EAC, shut down (zsh/bin/hypr-power)
+  // Power menu: lock, log out, suspend, reboot, normal/EAC boot switch, shut down (zsh/bin/hypr-power)
   "custom/power": {
     "format": "\uf011",
     "tooltip-format": "Power menu",
